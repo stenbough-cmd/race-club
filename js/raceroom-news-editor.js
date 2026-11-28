@@ -162,7 +162,7 @@
         form.heroShown = shown;     /* the website address takes a minute or so to go live, so the box shows the picture just chosen */
         /* The hero image is kept apart from the text; it is put on the first line only when the post is saved. */
         form.heroSrc = res.src;
-        message = { text: 'Hero image added. It shows as the banner and on the News tile, not in the text.', kind: 'ok' };
+        message = { text: form.key ? 'Hero image changed. It is not kept until you choose a reason and press Save edit.' : 'Hero image added. It shows as the banner and on the News tile, not in the text.', kind: 'ok' };
       } else message = { text: problem(res), kind: 'warn' };
       draw();
     }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; draw(); });
