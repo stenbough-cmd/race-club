@@ -27,6 +27,8 @@
     D.news.forEach(heroFromBody);
     return D.news.slice().sort(function (x, y) { return stamp(y).localeCompare(stamp(x)); });
   }
+  /* The red tag on a story's tile and in its popup: the league's own posts are Race Club News, every written race story, preview and recap is a Season Story. */
+  function storyTag(n) { return n.kind === 'story' ? 'Season story' : 'Race Club news'; }
   /* A story with no banner picture of its own (a post written by the admin) takes the picture the editor's Hero image button put on the first line of
      the text: it becomes the story's banner and its tile picture, and is taken out of the text. */
   function heroFromBody(n) {
@@ -65,7 +67,7 @@
       var grid = el('div', 'rr-news-grid ' + (p === 1 && !portraitQuery.matches ? 'rr-news-first' : 'rr-news-rest'));
       items.forEach(function (n, i) {
         grid.appendChild(RR.promo({
-          feature: p === 1 && i === 0 && !portraitQuery.matches, eyebrow: n.eyebrow + ' \u00B7 ' + n.date, title: n.title, desc: n.desc,
+          feature: p === 1 && i === 0 && !portraitQuery.matches, tag: storyTag(n), meta: n.date, title: n.title, desc: n.desc,
           photo: n.photos && n.photos[0] && n.photos[0].src ? n.photos[0].src : '',
           href: 'story.html?id=' + encodeURIComponent(n.id)
         }));
@@ -95,7 +97,7 @@
     var hero = allPhotos[0] || null, photos = allPhotos.slice(1);
     var banner = el('div', 'rr-story-hero' + (hero ? ' rr-has-photo' : ''));
     if (hero) banner.style.backgroundImage = 'url("' + hero.src + '")';
-    add(banner, add(el('div', 'rr-article-meta'), el('span', 'rr-label rr-red', n.eyebrow), el('span', 'rr-label', n.date),
+    add(banner, add(el('div', 'rr-article-meta'), RR.tag(storyTag(n)), el('span', 'rr-label', n.date),
       n.byline ? el('span', 'rr-label', 'By ' + n.byline) : null), el('h2', 'rr-story-title', n.title));
     /* A written story: "## Heading" lines are subheadings, **name** is bold, and each photo is placed inside the paragraph number
        photo.at (0 is the first paragraph) with the text wrapping around it. Older posts are plain paragraphs. */

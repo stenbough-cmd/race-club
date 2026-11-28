@@ -860,7 +860,7 @@
     else if (o.tag) a.appendChild(add(el('span', 'rr-tile-corner'), RR.tag(o.tag)));
     /* The eyebrow, title and description are one block, so the title always sits right above the description;
        the button is beside the block at the bottom. A tile with a button and a tile without one are then spaced the same. */
-    var text = add(el('div', 'rr-promo-text'), o.eyebrow ? el('div', 'rr-label rr-red', o.eyebrow) : null,
+    var text = add(el('div', 'rr-promo-text'), o.eyebrow ? el('div', 'rr-label rr-red', o.eyebrow) : null, o.meta ? el('div', 'rr-label', o.meta) : null,
       el('h3', 'rr-tile-title', o.title), el('p', 'rr-body', o.desc || ''));
     a.appendChild(add(el('div', 'rr-promo-foot'), text, soon ? null : el('span', 'rr-btn', o.button || 'Read')));
     return a;
