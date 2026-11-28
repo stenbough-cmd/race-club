@@ -189,24 +189,19 @@
 
   /* The pictures of a written story (race story, season preview or recap): see each one, swap it for a picture from the computer, change its caption. */
   var swapInput = el('input'), swapIndex = -1;
-  var justShown = {};   /* a swapped picture, as just chosen: its website address takes a minute or so to go live, so the list shows this meanwhile */
   swapInput.type = 'file'; swapInput.accept = 'image/*'; swapInput.hidden = true;
   document.body.appendChild(swapInput);
+  /* A swapped picture waits in the form (form.swaps) and is saved with the rest of the story by Save edit. Until then the list shows the picture just chosen. */
   swapInput.addEventListener('change', function () {
-    var f = swapInput.files && swapInput.files[0], at = swapIndex, key = form && form.key;
+    var f = swapInput.files && swapInput.files[0], at = swapIndex;
     swapInput.value = '';
-    if (!f || at < 0 || !key) return;
-    message = { text: 'Saving picture ' + (at + 1) + '...', kind: 'ok' };
-    drawNotice();
-    var shown = '';
+    if (!f || at < 0 || !form || !form.key) return;
     shrink(f).then(function (b64) {
-      shown = 'data:image/jpeg;base64,' + b64;
-      return RR.api('saveStoryPhoto', { key: key, index: at, data: b64, caption: (form.caps || [])[at] });
-    }).then(function (res) {
-      if (res && res.ok) {
-        justShown[key + ':' + at] = shown; message = { text: 'Picture ' + (at + 1) + ' was swapped. The story shows it now.' + publishNote(res), kind: 'ok' }; load(RR.newsEditor.saved); }
-      else { message = { text: problem(res), kind: 'warn' }; draw(); }
-    }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; draw(); });
+      form.swaps = form.swaps || {}; form.shown = form.shown || {};
+      form.swaps[at] = b64; form.shown[at] = 'data:image/jpeg;base64,' + b64;
+      message = { text: 'Picture ' + (at + 1) + ' is changed. It is not kept until you choose a reason and press Save edit.', kind: 'ok' };
+      drawEditorOnly();
+    }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; drawNotice(); });
   });
   /* Move the [image #n] line to the cursor: it is taken out of its old place and put on its own between the paragraphs at the cursor. */
   function moveMarker(n) {
@@ -227,19 +222,14 @@
     if (!form.caps) form.caps = list.map(function (p) { return p.caption || ''; });
     box.appendChild(el('h3', 'rr-card-title', 'Pictures in this story'));
     if (!list.length) { box.appendChild(el('p', 'rr-body', 'This story has no pictures.')); return; }
-    box.appendChild(el('p', 'rr-body', 'The first picture is the banner at the top. Every other picture is a line like [image #2] in the text below, at the paragraph it sits beside. To move a picture, cut that line and paste it between two paragraphs (with a blank line around it), or click in the text where you want it and press Move to cursor. Keep the number as it is. A move is saved with Save edit; swapping a picture or its caption is saved at once and does not need a reason.'));
+    box.appendChild(el('p', 'rr-body', 'The first picture is the banner at the top. Every other picture is a line like [image #2] in the text below, at the paragraph it sits beside. To move a picture, cut that line and paste it between two paragraphs (with a blank line around it), or click in the text where you want it and press Move to cursor. Keep the number as it is. Moving a picture, swapping it and changing a caption are all saved with Save edit at the bottom.'));
     list.forEach(function (p, i) {
       var row = el('div', 'rr-story-photo'), im = el('img');
-      im.src = justShown[item.key + ':' + i] || p.src; im.alt = '';
+      im.src = (form.shown && form.shown[i]) || p.src; im.alt = '';
       row.appendChild(add(el('span', 'rr-story-thumb'), im));
       row.appendChild(RR.input({ label: (i === 0 ? 'Banner picture' : 'Picture ' + (i + 1)) + ' caption', value: form.caps[i], wide: true, onChange: function (v) { form.caps[i] = v; } }));
       row.appendChild(RR.button('Swap picture', function () { swapIndex = i; swapInput.click(); }));
       if (i >= 1) row.appendChild(RR.button('Move to cursor', function () { moveMarker(i + 1); }));
-      row.appendChild(RR.confirmButton('Save caption', 'Confirm: save this caption', function () {
-        RR.api('saveStoryPhoto', { key: item.key, index: i, caption: form.caps[i] }).then(function (res) {
-          if (res && res.ok) { message = { text: 'The caption was saved.' + publishNote(res), kind: 'ok' }; load(RR.newsEditor.saved); } else fail(res);
-        });
-      }));
       box.appendChild(row);
     });
   }
@@ -323,8 +313,22 @@
 
     var save = RR.button(isNew ? 'Publish post' : 'Save edit', null, true);
     RR.arm(save, '', isNew ? 'Confirm: publish this post on the News page' : 'Confirm: save this edit', function () {
-      var call = isNew ? RR.api('savePost', { title: form.title, body: savedBody() })
-        : RR.api('editNewsItem', { key: form.key, title: form.title, standfirst: form.standfirst, body: savedBody(), reason: form.reason });
+      var call;
+      if (isNew) call = RR.api('savePost', { title: form.title, body: savedBody() });
+      else {
+        /* A story's changed pictures and captions are saved first, one at a time, then the text. */
+        var steps = [];
+        if (item.kind !== 'post') (item.photos || []).forEach(function (ph, i) {
+          var swap = form.swaps && form.swaps[i], cap = (form.caps || [])[i];
+          if (swap || (cap !== undefined && cap !== (ph.caption || ''))) steps.push({ key: form.key, index: i, data: swap || undefined, caption: cap });
+        });
+        call = steps.reduce(function (chain, st) {
+          return chain.then(function (r) { return r && r.ok === false ? r : RR.api('saveStoryPhoto', st); });
+        }, Promise.resolve({ ok: true })).then(function (r) {
+          if (!r || r.ok === false) return r;
+          return RR.api('editNewsItem', { key: form.key, title: form.title, standfirst: form.standfirst, body: savedBody(), reason: form.reason });
+        });
+      }
       call.then(function (res) { if (res && res.ok) done(isNew ? 'The post was published.' : 'The edit was saved.', res); else fail(res); });
     }, function () {
       if (!form.title.trim()) { fail({ error: 'no-title' }); return false; }
@@ -372,7 +376,7 @@
 
   /* What the form held when it opened, to tell whether anything has changed since. Closing a popup with changes in it takes two clicks. */
   var opened = '';
-  function snapshot() { return form ? JSON.stringify([form.title, form.standfirst, form.body, form.heroSrc, form.heroCaption]) : ''; }
+  function snapshot() { return form ? JSON.stringify([form.title, form.standfirst, form.body, form.heroSrc, form.heroCaption, form.caps, Object.keys(form.swaps || {})]) : ''; }
   function unsaved() { return !!form && snapshot() !== opened; }
 
   function openItem(item) {
@@ -380,6 +384,7 @@
     form = { key: item ? item.key : '', title: item ? item.title : '', standfirst: item ? item.standfirst : '', body: item ? (item.kind !== 'post' && item.photos && item.photos.length > 1 ? withMarkers(item) : item.body) : '', reason: '', caption: '' };
     /* A post's hero image is saved as the first line of its text; the editor takes it out into its own box. */
     form.heroSrc = ''; form.heroShown = ''; form.heroCaption = '';
+    if (item && item.kind !== 'post') form.caps = (item.photos || []).map(function (p) { return p.caption || ''; });
     var lead = item && item.kind === 'post' ? /^\s*!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)\s*(\n\n|$)/.exec(String(form.body)) : null;
     if (lead) { form.heroSrc = lead[2]; form.heroCaption = lead[1]; form.body = String(form.body).slice(lead[0].length); }
     opened = snapshot();
