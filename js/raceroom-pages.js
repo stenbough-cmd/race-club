@@ -67,7 +67,7 @@
       var grid = el('div', 'rr-news-grid ' + (p === 1 && !portraitQuery.matches ? 'rr-news-first' : 'rr-news-rest'));
       items.forEach(function (n, i) {
         grid.appendChild(RR.promo({
-          feature: p === 1 && i === 0 && !portraitQuery.matches, tag: storyTag(n), meta: n.date, title: n.title, desc: n.desc,
+          feature: p === 1 && i === 0 && !portraitQuery.matches, tag: storyTag(n), title: n.title, desc: n.desc,
           photo: n.photos && n.photos[0] && n.photos[0].src ? n.photos[0].src : '',
           href: 'story.html?id=' + encodeURIComponent(n.id)
         }));
