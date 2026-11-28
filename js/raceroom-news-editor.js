@@ -157,8 +157,11 @@
       return RR.api('saveNewsPhoto', { data: b64 });
     }).then(function (res) {
       if (res && res.ok) {
-        message = { text: 'Picture added to the text.', kind: 'ok' };
-        insertBlock('![' + (form.caption || '').replace(/[\[\]\n]/g, ' ').trim() + '](' + res.src + ')');
+        /* The hero image is the first line of the text, so the website shows it as the story's banner and tile picture. A new one replaces the old one. */
+        var line = '![' + (form.caption || '').replace(/[\[\]\n]/g, ' ').trim() + '](' + res.src + ')';
+        var rest = String(form.body || '').replace(/^\s*!\[[^\]]*\]\(https:\/\/[^)\s]+\)\s*(\n\n|$)/, '');
+        form.body = (line + (rest ? '\n\n' + rest : '')).slice(0, limit());
+        message = { text: 'Hero image added at the top of the story.', kind: 'ok' };
         form.caption = '';
       } else message = { text: problem(res), kind: 'warn' };
       draw();
@@ -175,7 +178,7 @@
       tool('Heading', function () { linePrefix('## '); }),
       tool('Quote', function () { linePrefix('> '); }),
       tool('Email link', function () { linkBox = linkBox ? null : { to: '', text: ta && ta.value.slice(ta.selectionStart, ta.selectionEnd) || '' }; drawEditorOnly(); }),
-      tool('Picture', function () { fileInput.click(); }));
+      tool('Hero image', function () { fileInput.click(); }));
     counter = el('span', 'rr-editor-count');
     bar.appendChild(counter);
     return bar;
@@ -279,7 +282,7 @@
     add(wrapEl, toolbar(), area);
     box.appendChild(wrapEl);
     if (linkBox) box.appendChild(linkRow());
-    box.appendChild(el('p', 'rr-body', 'Leave a blank line between paragraphs. A heading, a quote and a picture each sit on their own.'));
+    box.appendChild(el('p', 'rr-body', 'Leave a blank line between paragraphs. A heading and a quote each sit on their own. The Hero image button makes a picture the banner at the top of the story and the picture on its News tile; a new one replaces the old one.'));
     box.appendChild(el('h3', 'rr-card-title', 'How it will look'));
     preview = el('div', 'rr-article');
     box.appendChild(preview);

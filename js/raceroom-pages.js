@@ -24,7 +24,17 @@
   /* All posts, newest first. Dates are MM/DD/YYYY. */
   function newestFirst() {
     function stamp(n) { if (n.sort) return String(n.sort).replace(/-/g, ''); var p = n.date.split('/'); return p[2] + p[0] + p[1]; }
+    D.news.forEach(heroFromBody);
     return D.news.slice().sort(function (x, y) { return stamp(y).localeCompare(stamp(x)); });
+  }
+  /* A story with no banner picture of its own (a post written by the admin) takes the picture the editor's Hero image button put on the first line of
+     the text: it becomes the story's banner and its tile picture, and is taken out of the text. */
+  function heroFromBody(n) {
+    if (n.photos && n.photos.length) return;
+    var m = n.body && n.body.length ? /^!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)$/.exec(String(n.body[0]).trim()) : null;
+    if (!m) return;
+    n.photos = [{ src: m[2], caption: m[1], at: 0, side: 'right' }];
+    n.body = n.body.slice(1);
   }
 
   var PAGES = {};
