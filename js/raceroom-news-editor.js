@@ -153,10 +153,13 @@
     if (!file) return;
     message = { text: 'Saving the hero image...', kind: 'ok' };
     drawNotice();
+    var shown = '';
     shrink(file).then(function (b64) {
+      shown = 'data:image/jpeg;base64,' + b64;
       return RR.api('saveNewsPhoto', { data: b64 });
     }).then(function (res) {
       if (res && res.ok) {
+        form.heroShown = shown;     /* the website address takes a minute or so to go live, so the box shows the picture just chosen */
         /* The hero image is kept apart from the text; it is put on the first line only when the post is saved. */
         form.heroSrc = res.src;
         message = { text: 'Hero image added. It shows as the banner and on the News tile, not in the text.', kind: 'ok' };
@@ -186,6 +189,7 @@
 
   /* The pictures of a written story (race story, season preview or recap): see each one, swap it for a picture from the computer, change its caption. */
   var swapInput = el('input'), swapIndex = -1;
+  var justShown = {};   /* a swapped picture, as just chosen: its website address takes a minute or so to go live, so the list shows this meanwhile */
   swapInput.type = 'file'; swapInput.accept = 'image/*'; swapInput.hidden = true;
   document.body.appendChild(swapInput);
   swapInput.addEventListener('change', function () {
@@ -194,10 +198,13 @@
     if (!f || at < 0 || !key) return;
     message = { text: 'Saving picture ' + (at + 1) + '...', kind: 'ok' };
     drawNotice();
+    var shown = '';
     shrink(f).then(function (b64) {
+      shown = 'data:image/jpeg;base64,' + b64;
       return RR.api('saveStoryPhoto', { key: key, index: at, data: b64, caption: (form.caps || [])[at] });
     }).then(function (res) {
-      if (res && res.ok) { message = { text: 'Picture ' + (at + 1) + ' was swapped. The story shows it now.' + publishNote(res), kind: 'ok' }; load(RR.newsEditor.saved); }
+      if (res && res.ok) {
+        justShown[key + ':' + at] = shown; message = { text: 'Picture ' + (at + 1) + ' was swapped. The story shows it now.' + publishNote(res), kind: 'ok' }; load(RR.newsEditor.saved); }
       else { message = { text: problem(res), kind: 'warn' }; draw(); }
     }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; draw(); });
   });
@@ -223,7 +230,7 @@
     box.appendChild(el('p', 'rr-body', 'The first picture is the banner at the top. Every other picture is a line like [image #2] in the text below, at the paragraph it sits beside. To move a picture, cut that line and paste it between two paragraphs (with a blank line around it), or click in the text where you want it and press Move to cursor. Keep the number as it is. A move is saved with Save edit; swapping a picture or its caption is saved at once and does not need a reason.'));
     list.forEach(function (p, i) {
       var row = el('div', 'rr-story-photo'), im = el('img');
-      im.src = p.src; im.alt = '';
+      im.src = justShown[item.key + ':' + i] || p.src; im.alt = '';
       row.appendChild(add(el('span', 'rr-story-thumb'), im));
       row.appendChild(RR.input({ label: (i === 0 ? 'Banner picture' : 'Picture ' + (i + 1)) + ' caption', value: form.caps[i], wide: true, onChange: function (v) { form.caps[i] = v; } }));
       row.appendChild(RR.button('Swap picture', function () { swapIndex = i; swapInput.click(); }));
@@ -269,12 +276,12 @@
     var row = el('div', 'rr-story-photo');
     if (!form.heroSrc) row.appendChild(el('span', 'rr-story-thumb', 'Image'));   /* the empty rectangle, labeled */
     else {
-      var im = el('img'); im.src = form.heroSrc; im.alt = '';
+      var im = el('img'); im.src = form.heroShown || form.heroSrc; im.alt = '';
       row.appendChild(add(el('span', 'rr-story-thumb'), im));
       row.appendChild(RR.input({ label: 'Hero image caption', value: form.heroCaption, wide: true, onChange: function (v) { form.heroCaption = v; } }));
     }
     row.appendChild(RR.button(form.heroSrc ? 'Swap hero image' : 'Add hero image', function () { fileInput.click(); }));
-    if (form.heroSrc) row.appendChild(RR.button('Remove hero image', function () { form.heroSrc = ''; form.heroCaption = ''; message = null; draw(); }));
+    if (form.heroSrc) row.appendChild(RR.button('Remove hero image', function () { form.heroSrc = ''; form.heroShown = ''; form.heroCaption = ''; message = null; draw(); }));
     box.appendChild(row);
     return box;
   }
@@ -367,7 +374,7 @@
     openKey = item ? item.key : 'new';
     form = { key: item ? item.key : '', title: item ? item.title : '', standfirst: item ? item.standfirst : '', body: item ? (item.kind !== 'post' && item.photos && item.photos.length > 1 ? withMarkers(item) : item.body) : '', reason: '', caption: '' };
     /* A post's hero image is saved as the first line of its text; the editor takes it out into its own box. */
-    form.heroSrc = ''; form.heroCaption = '';
+    form.heroSrc = ''; form.heroShown = ''; form.heroCaption = '';
     var lead = item && item.kind === 'post' ? /^\s*!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)\s*(\n\n|$)/.exec(String(form.body)) : null;
     if (lead) { form.heroSrc = lead[2]; form.heroCaption = lead[1]; form.body = String(form.body).slice(lead[0].length); }
     linkBox = null; message = null;
