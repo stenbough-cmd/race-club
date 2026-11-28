@@ -683,13 +683,15 @@
      RR.modal(title, onClose) returns { body, setTitle, close }: put the content in body. Only one popup is open at a time; opening another replaces it.
      onClose runs once when it closes by any route. */
   var openModal = null;
-  RR.modal = function (title, onClose) {
+  RR.modal = function (title, onClose, isDirty) {
     if (openModal) openModal.close(true);
     var cover = el('div', 'rr-modal-cover'), win = el('div', 'rr-modal'), head = el('div', 'rr-modal-head'), h = el('h2', 'rr-modal-title', title || '');
     var x = el('button', 'rr-modal-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.appendChild(RR.icon('close'));
     var body = el('div', 'rr-modal-body'), closed = false;
     win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', title || 'Window');
-    function key(e) { if (e.key === 'Escape') api.close(); }
+    /* isDirty (optional) says whether the popup holds changes that are not saved. Then the X, and the Esc key, take two clicks: the first turns the X red and says so. */
+    function leave() { if (isDirty && isDirty()) armClick(x, 'Changes have not been saved. Click again to close', function () { api.close(); }); else api.close(); }
+    function key(e) { if (e.key === 'Escape') leave(); }
     var api = {
       body: body,
       setTitle: function (t) { h.textContent = t; win.setAttribute('aria-label', t); },
@@ -702,7 +704,8 @@
         if (!silent && onClose) onClose();
       }
     };
-    x.addEventListener('click', function () { api.close(); });
+    x.classList.add('rr-tip-end');
+    x.addEventListener('click', leave);
     document.addEventListener('keydown', key);
     add(head, h, x); add(win, head, body); cover.appendChild(win);
     document.body.appendChild(cover);

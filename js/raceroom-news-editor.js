@@ -370,6 +370,11 @@
     box.appendChild(RR.row.apply(null, buttons));
   }
 
+  /* What the form held when it opened, to tell whether anything has changed since. Closing a popup with changes in it takes two clicks. */
+  var opened = '';
+  function snapshot() { return form ? JSON.stringify([form.title, form.standfirst, form.body, form.heroSrc, form.heroCaption]) : ''; }
+  function unsaved() { return !!form && snapshot() !== opened; }
+
   function openItem(item) {
     openKey = item ? item.key : 'new';
     form = { key: item ? item.key : '', title: item ? item.title : '', standfirst: item ? item.standfirst : '', body: item ? (item.kind !== 'post' && item.photos && item.photos.length > 1 ? withMarkers(item) : item.body) : '', reason: '', caption: '' };
@@ -377,6 +382,7 @@
     form.heroSrc = ''; form.heroShown = ''; form.heroCaption = '';
     var lead = item && item.kind === 'post' ? /^\s*!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)\s*(\n\n|$)/.exec(String(form.body)) : null;
     if (lead) { form.heroSrc = lead[2]; form.heroCaption = lead[1]; form.body = String(form.body).slice(lead[0].length); }
+    opened = snapshot();
     linkBox = null; message = null;
     draw();
   }
@@ -420,7 +426,7 @@
     if (!open) { if (modal) { var m = modal; modal = null; m.close(true); } return; }
     var keep = 0;
     if (modal) keep = modal.body.scrollTop;
-    else modal = RR.modal(openKey === 'new' ? 'New post' : 'Edit story', function () { modal = null; openKey = ''; form = null; message = null; });
+    else modal = RR.modal(openKey === 'new' ? 'New post' : 'Edit story', function () { modal = null; openKey = ''; form = null; message = null; }, unsaved);
     modal.setTitle(openKey === 'new' ? 'New post' : 'Edit story');
     editorHost = el('div', 'rr-stack');
     modal.body.textContent = '';

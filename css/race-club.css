@@ -846,13 +846,13 @@ a.rr-btn { text-decoration: none; }
    its tooltip text becomes the confirm text. The white border and the tooltip show ONLY while the pointer is over the button
    (or it has keyboard focus); move away and both go, the button stays red; move back and both return. After 3 seconds it resets. */
 .rr-btn.rr-confirming, .rr-btn.rr-confirming:hover, .rr-nav-item.rr-confirming, .rr-nav-item.rr-confirming:hover,
-.rr-icon-btn.rr-confirming, .rr-icon-btn.rr-confirming:hover {
+.rr-icon-btn.rr-confirming, .rr-icon-btn.rr-confirming:hover, .rr-modal-x.rr-confirming, .rr-modal-x.rr-confirming:hover {
   background: var(--rr-red);
   border-color: var(--rr-red);
   color: var(--rr-on-red);
 }
 .rr-btn.rr-confirming:hover, .rr-btn.rr-confirming:focus-visible, .rr-nav-item.rr-confirming:hover, .rr-nav-item.rr-confirming:focus-visible,
-.rr-icon-btn.rr-confirming:hover, .rr-icon-btn.rr-confirming:focus-visible {
+.rr-icon-btn.rr-confirming:hover, .rr-icon-btn.rr-confirming:focus-visible, .rr-modal-x.rr-confirming:hover, .rr-modal-x.rr-confirming:focus-visible {
   border-color: var(--rr-on-red);
 }
 /* Buttons inside a table: the tooltip opens ABOVE the button and lines up with its right edge, so it is never cut off
