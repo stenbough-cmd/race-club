@@ -151,18 +151,15 @@
   }
   function addPicture(file) {
     if (!file) return;
-    message = { text: 'Saving the picture...', kind: 'ok' };
+    message = { text: 'Saving the hero image...', kind: 'ok' };
     drawNotice();
     shrink(file).then(function (b64) {
       return RR.api('saveNewsPhoto', { data: b64 });
     }).then(function (res) {
       if (res && res.ok) {
-        /* The hero image is the first line of the text, so the website shows it as the story's banner and tile picture. A new one replaces the old one. */
-        var line = '![' + (form.caption || '').replace(/[\[\]\n]/g, ' ').trim() + '](' + res.src + ')';
-        var rest = String(form.body || '').replace(/^\s*!\[[^\]]*\]\(https:\/\/[^)\s]+\)\s*(\n\n|$)/, '');
-        form.body = (line + (rest ? '\n\n' + rest : '')).slice(0, limit());
-        message = { text: 'Hero image added at the top of the story.', kind: 'ok' };
-        form.caption = '';
+        /* The hero image is kept apart from the text; it is put on the first line only when the post is saved. */
+        form.heroSrc = res.src;
+        message = { text: 'Hero image added. It shows as the banner and on the News tile, not in the text.', kind: 'ok' };
       } else message = { text: problem(res), kind: 'warn' };
       draw();
     }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; draw(); });
@@ -177,8 +174,7 @@
       tool('Underline', function () { wrap('__', '__', 'underlined text'); }),
       tool('Heading', function () { linePrefix('## '); }),
       tool('Quote', function () { linePrefix('> '); }),
-      tool('Email link', function () { linkBox = linkBox ? null : { to: '', text: ta && ta.value.slice(ta.selectionStart, ta.selectionEnd) || '' }; drawEditorOnly(); }),
-      tool('Hero image', function () { fileInput.click(); }));
+      tool('Email link', function () { linkBox = linkBox ? null : { to: '', text: ta && ta.value.slice(ta.selectionStart, ta.selectionEnd) || '' }; drawEditorOnly(); }));
     counter = el('span', 'rr-editor-count');
     bar.appendChild(counter);
     return bar;
@@ -267,6 +263,28 @@
   }
   function drawEditorOnly() { if (editorHost) { var k = modal ? modal.body.scrollTop : 0; editorHost.textContent = ''; fillEditor(editorHost); refreshAux(); if (modal) modal.body.scrollTop = k; } drawNotice(); }
 
+  /* The hero image of a post: its own box above the text. It is the banner of the story and the picture on its News tile, and is never part of the text. */
+  function heroBox() {
+    var box = el('div', 'rr-stack-tight');
+    box.appendChild(el('h3', 'rr-card-title', 'Hero image'));
+    if (!form.heroSrc) box.appendChild(el('p', 'rr-body', 'This post has no hero image. Add one to show a banner at the top of the story and a picture on its News tile.'));
+    var row = el('div', 'rr-story-photo');
+    if (form.heroSrc) {
+      var im = el('img'); im.src = form.heroSrc; im.alt = '';
+      row.appendChild(add(el('span', 'rr-story-thumb'), im));
+      row.appendChild(RR.input({ label: 'Hero image caption', value: form.heroCaption, wide: true, onChange: function (v) { form.heroCaption = v; } }));
+    }
+    row.appendChild(RR.button(form.heroSrc ? 'Swap hero image' : 'Add hero image', function () { fileInput.click(); }));
+    if (form.heroSrc) row.appendChild(RR.button('Remove hero image', function () { form.heroSrc = ''; form.heroCaption = ''; message = null; draw(); }));
+    box.appendChild(row);
+    return box;
+  }
+  /* The text as it is saved: the hero image, when there is one, goes on the first line. */
+  function savedBody() {
+    var line = form.heroSrc ? '![' + String(form.heroCaption || '').replace(/[\[\]\n]/g, ' ').trim() + '](' + form.heroSrc + ')' : '';
+    return line ? line + (form.body.trim() ? '\n\n' + form.body : '') : form.body;
+  }
+
   function fillEditor(box) {
     var item = form.key ? find(form.key) : null, isNew = !form.key;
     box.appendChild(RR.heading(isNew ? 'New post' : (item.label + ' · ' + stateWord(item.state))));
@@ -276,13 +294,14 @@
     box.appendChild(RR.input({ label: 'Title', value: form.title, wide: true, onChange: function (v) { form.title = v.slice(0, 120); } }));
     if (!isNew && item.kind !== 'post') box.appendChild(RR.input({ label: 'Short summary under the title (shown on the News page)', value: form.standfirst, wide: true, onChange: function (v) { form.standfirst = v.slice(0, 300); } }));
     if (!isNew && item.kind !== 'post') pictureRows(box, item);
+    if (isNew || item.kind === 'post') box.appendChild(heroBox());
     var area = RR.textarea({ label: 'Text', value: form.body, onChange: function (v) { form.body = v; refreshAux(); } });
     ta = area.querySelector('textarea');
     var wrapEl = el('div', 'rr-stack rr-editor');
     add(wrapEl, toolbar(), area);
     box.appendChild(wrapEl);
     if (linkBox) box.appendChild(linkRow());
-    box.appendChild(el('p', 'rr-body', 'Leave a blank line between paragraphs. A heading and a quote each sit on their own. The Hero image button makes a picture the banner at the top of the story and the picture on its News tile; a new one replaces the old one.'));
+    box.appendChild(el('p', 'rr-body', 'Leave a blank line between paragraphs. A heading and a quote each sit on their own.'));
     box.appendChild(el('h3', 'rr-card-title', 'How it will look'));
     preview = el('div', 'rr-article');
     box.appendChild(preview);
@@ -298,8 +317,8 @@
 
     var save = RR.button(isNew ? 'Publish post' : 'Save edit', null, true);
     RR.arm(save, '', isNew ? 'Confirm: publish this post on the News page' : 'Confirm: save this edit', function () {
-      var call = isNew ? RR.api('savePost', { title: form.title, body: form.body })
-        : RR.api('editNewsItem', { key: form.key, title: form.title, standfirst: form.standfirst, body: form.body, reason: form.reason });
+      var call = isNew ? RR.api('savePost', { title: form.title, body: savedBody() })
+        : RR.api('editNewsItem', { key: form.key, title: form.title, standfirst: form.standfirst, body: savedBody(), reason: form.reason });
       call.then(function (res) { if (res && res.ok) done(isNew ? 'The post was published.' : 'The edit was saved.', res); else fail(res); });
     }, function () {
       if (!form.title.trim()) { fail({ error: 'no-title' }); return false; }
@@ -348,6 +367,10 @@
   function openItem(item) {
     openKey = item ? item.key : 'new';
     form = { key: item ? item.key : '', title: item ? item.title : '', standfirst: item ? item.standfirst : '', body: item ? (item.kind !== 'post' && item.photos && item.photos.length > 1 ? withMarkers(item) : item.body) : '', reason: '', caption: '' };
+    /* A post's hero image is saved as the first line of its text; the editor takes it out into its own box. */
+    form.heroSrc = ''; form.heroCaption = '';
+    var lead = item && item.kind === 'post' ? /^\s*!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)\s*(\n\n|$)/.exec(String(form.body)) : null;
+    if (lead) { form.heroSrc = lead[2]; form.heroCaption = lead[1]; form.body = String(form.body).slice(lead[0].length); }
     linkBox = null; message = null;
     draw();
   }
