@@ -266,10 +266,9 @@
   /* The hero image of a post: its own box above the text. It is the banner of the story and the picture on its News tile, and is never part of the text. */
   function heroBox() {
     var box = el('div', 'rr-stack-tight');
-    box.appendChild(el('h3', 'rr-card-title', 'Hero image'));
-    if (!form.heroSrc) box.appendChild(el('p', 'rr-body', 'This post has no hero image. Add one to show a banner at the top of the story and a picture on its News tile.'));
     var row = el('div', 'rr-story-photo');
-    if (form.heroSrc) {
+    if (!form.heroSrc) row.appendChild(el('span', 'rr-story-thumb', 'Image'));   /* the empty rectangle, labeled */
+    else {
       var im = el('img'); im.src = form.heroSrc; im.alt = '';
       row.appendChild(add(el('span', 'rr-story-thumb'), im));
       row.appendChild(RR.input({ label: 'Hero image caption', value: form.heroCaption, wide: true, onChange: function (v) { form.heroCaption = v; } }));
