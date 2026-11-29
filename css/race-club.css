@@ -12,6 +12,7 @@
   --rr-card: #FFFFFF;
   --rr-panel: #FFFFFF;
   --rr-panel-strong: #E6EAEE;
+  --rr-hover: var(--rr-panel-strong);   /* THE hover highlight for every button, tile, row and list item: the bluish gray of a hovered leaderboard row. Never black. */
   --rr-line: #D8DDE1;
   --rr-ink: #171717;
   --rr-text: #171717;
@@ -327,7 +328,7 @@ button, select { font-family: inherit; }
   border: 1px solid var(--rr-text);
   transition: background-color var(--rr-speed) ease, color var(--rr-speed) ease;
 }
-.rr-step:hover .rr-step-key { background: var(--rr-invert-bg); color: var(--rr-invert-text); }
+.rr-step:hover .rr-step-key { background: var(--rr-hover); }
 .rr-legal { flex: none; max-width: 100%; text-align: center; font-size: 10.5px; line-height: 1.45; color: var(--rr-muted); }
 .rr-version { flex: none; font-size: 10.5px; line-height: 1.45; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rr-muted); white-space: nowrap; }
 .rr-legal-text { margin-right: 8px; }
@@ -828,10 +829,17 @@ button, select { font-family: inherit; }
   transition: background-color var(--rr-speed) ease, color var(--rr-speed) ease, border-color var(--rr-speed) ease;
 }
 .rr-btn:hover, a:hover > .rr-promo-foot .rr-btn {
+  background: var(--rr-hover);
+  border-color: var(--rr-hover);
+  color: var(--rr-text);
+}
+/* On a photo the text is white, so the hovered button there is a white button with dark text. */
+.rr-has-photo .rr-btn:hover, a.rr-has-photo:hover > .rr-promo-foot .rr-btn {
   background: var(--rr-invert-bg);
   border-color: var(--rr-invert-bg);
   color: var(--rr-invert-text);
 }
+.rr-btn.rr-btn-save:hover { background: var(--rr-red); border-color: var(--rr-red); color: var(--rr-on-red); }
 .rr-promo:hover .rr-btn, .rr-promo:focus-visible .rr-btn { text-shadow: none; }   /* the dark text on the white hovered button has no soft shadow */
 .rr-btn-save { background: var(--rr-red); border-color: var(--rr-red); color: var(--rr-on-red); }
 .rr-btn[disabled] { opacity: 0.4; cursor: default; pointer-events: none; }
@@ -885,7 +893,7 @@ a.rr-btn { text-decoration: none; }
 /* ---------- Links in text ---------- */
 .rr-link:hover { text-decoration: underline; }
 .rr-store-link { display: inline-flex; align-items: center; gap: 5px; vertical-align: bottom; padding: 2px 6px; margin: -2px -6px; transition: background-color var(--rr-speed) ease; }
-.rr-store-link:hover, .rr-store-link:focus-visible { text-decoration: none; background: rgba(23, 23, 23, 0.1); }   /* a darker rectangle behind the text and basket instead of an underline */   /* the basket icon sits before the store link text */
+.rr-store-link:hover, .rr-store-link:focus-visible { text-decoration: none; background: var(--rr-hover); }   /* a bluish gray rectangle behind the text and basket instead of an underline */   /* the basket icon sits before the store link text */
 .rr-store-link .rr-icon { display: inline-flex; }
 .rr-store-link svg { display: block; width: 14px; height: 14px; }
 
@@ -917,8 +925,7 @@ a.rr-btn { text-decoration: none; }
 .rr-tool .rr-icon svg { display: block; width: 100%; height: 100%; stroke-width: 1.4; }
 .rr-tool .rr-tile-title { font-size: 16px; }
 .rr-tool .rr-body { max-width: 28ch; font-size: 13px; }
-.rr-tool:hover, .rr-tool:focus-visible { background: var(--rr-invert-bg); border-color: var(--rr-invert-bg); color: var(--rr-invert-text); }
-.rr-tool:hover .rr-body, .rr-tool:focus-visible .rr-body { color: var(--rr-invert-text); }
+.rr-tool:hover, .rr-tool:focus-visible { background: var(--rr-hover); border-color: var(--rr-hover); color: var(--rr-text); }
 @media (orientation: portrait) { .rr-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rr-tool { min-height: 160px; } }
 
 /* ---------- Empty state ---------- */

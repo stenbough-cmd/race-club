@@ -502,9 +502,9 @@
       var slug = String(c.name).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       return storeLine(text, 'https://game.raceroomracing.com/store/cars/' + slug + '/' + c.classId);
     }
-    /* A small caps line: the text, a dot, then the link to the RaceRoom store. */
+    /* A small caps line: the text, a space, then the link to the RaceRoom store. */
     function storeLine(text, url) {
-      var label = RR.label(text + ' \u00B7 '), a = el('a', 'rr-link rr-store-link');
+      var label = RR.label(text + ' '), a = el('a', 'rr-link rr-store-link');
       a.appendChild(RR.icon('basket')); a.appendChild(document.createTextNode('Visit the RaceRoom store to purchase content'));
       a.href = url; a.target = '_blank'; a.rel = 'noopener';
       label.appendChild(a);
