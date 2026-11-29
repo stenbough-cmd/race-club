@@ -551,6 +551,7 @@ button, select { font-family: inherit; }
   transition: transform var(--rr-speed) ease;
 }
 .rr-tree-toggle[aria-expanded="true"]::after { transform: rotate(90deg); }
+.rr-tree-car-slot { display: flex; flex: none; height: 28px; }
 .rr-tree-car { display: block; flex: none; height: 28px; width: auto; max-width: 64px; object-fit: contain; }   /* the same height as the check box, so the row stays 34px */
 .rr-tree-count { margin-left: auto; padding-right: 12px; }
 .rr-tree-row.rr-not-free .rr-check, .rr-tree-row.rr-not-free .rr-tree-count { color: var(--rr-muted); }   /* not free with the game: grayed, still clickable */

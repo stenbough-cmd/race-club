@@ -523,11 +523,21 @@
   var carSearch = '', searchFocus = false;   /* the words typed in the car list's search box */
   [13394, 8698, 4865, 1753, 1803, 1750, 1756, 1759, 1800, 252, 258, 1694, 1741, 1686].forEach(function (id) { FREE_CARS[id] = true; });
   [13532, 1855, 6657, 6340, 6009, 1771, 6053, 262, 1681].forEach(function (id) { FREE_TRACKS[id] = true; });
-  /* The car's default picture (the small size, about 19 KB), only for a car row that is open, so only the cars on screen are ever fetched. It is as tall as the check box, so a row does not change height. */
+  /* The car's default picture, the small size (about 19 KB). It is drawn straight from the livery's own address, so it does not wait on anything: the car's default livery
+     is used once RaceRoom's lookup has loaded, and until then (or if it cannot load) the car's first livery. Only cars in an open class are drawn, so only those are fetched.
+     It is as tall as the check box, so a row does not change height. */
   function carPicture(id) {
     if (!RR.images) return null;
-    var im = RR.images.img('car', id, { size: 'small', className: 'rr-tree-car' });
-    return im;
+    var slot = el('span', 'rr-tree-car-slot'), first = car(id).l[0] && car(id).l[0][0];
+    function put(livery) {
+      slot.textContent = '';
+      if (livery) slot.appendChild(RR.images.img('livery', livery, { size: 'small', className: 'rr-tree-car' }));
+    }
+    RR.images.ready().then(function () {
+      var info = RR.images.info('car', id);
+      put(info && info.defaultLivery ? info.defaultLivery : first);
+    }, function () { put(first); });
+    return slot;
   }
   function freeBox(redraw) {
     return RR.checkbox('Free content', function (v) { freeOnly = v; redraw(); }, freeOnly);
