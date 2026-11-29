@@ -149,23 +149,23 @@
       img.src = url;
     });
   }
+  /* A hero image for a post is only chosen here. It is uploaded when the post is saved, the same way a swapped story picture is (nothing is kept before Save). */
   function addPicture(file) {
     if (!file) return;
-    message = { text: 'Saving the hero image...', kind: 'ok' };
-    drawNotice();
-    var shown = '';
     shrink(file).then(function (b64) {
-      shown = 'data:image/jpeg;base64,' + b64;
-      return RR.api('saveNewsPhoto', { data: b64 });
-    }).then(function (res) {
-      if (res && res.ok) {
-        form.heroShown = shown;     /* the website address takes a minute or so to go live, so the box shows the picture just chosen */
-        /* The hero image is kept apart from the text; it is put on the first line only when the post is saved. */
-        form.heroSrc = res.src;
-        message = { text: form.key ? 'Hero image changed. It is not kept until you choose a reason and press Save edit.' : 'Hero image added. It shows as the banner and on the News tile, not in the text.', kind: 'ok' };
-      } else message = { text: problem(res), kind: 'warn' };
+      form.heroData = b64;
+      form.heroShown = 'data:image/jpeg;base64,' + b64;     /* the box shows the picture just chosen */
+      message = { text: form.key ? 'The hero image is changed. It is not kept until you choose a reason and press Save edit.' : 'The hero image is chosen. It shows as the banner and on the News tile, not in the text, and is saved when you publish.', kind: 'ok' };
       draw();
     }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; draw(); });
+  }
+  /* Upload the chosen hero image (posts), then carry on. Resolves to the upload's answer, or to ok when there is nothing to upload. */
+  function sendHero() {
+    if (!form.heroData) return Promise.resolve({ ok: true });
+    return RR.api('saveNewsPhoto', { data: form.heroData }).then(function (res) {
+      if (res && res.ok) { form.heroSrc = res.src; form.heroData = ''; }
+      return res;
+    });
   }
 
   function toolbar() {
@@ -199,7 +199,7 @@
     shrink(f).then(function (b64) {
       form.swaps = form.swaps || {}; form.shown = form.shown || {};
       form.swaps[at] = b64; form.shown[at] = 'data:image/jpeg;base64,' + b64;
-      message = { text: 'Picture ' + (at + 1) + ' is changed. It is not kept until you choose a reason and press Save edit.', kind: 'ok' };
+      message = { text: (at === 0 ? 'The hero image' : 'Picture ' + (at + 1)) + ' is changed. It is not kept until you choose a reason and press Save edit.', kind: 'ok' };
       drawEditorOnly();
     }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; drawNotice(); });
   });
@@ -217,19 +217,19 @@
     form.body = v; ta.value = v; ta.setSelectionRange(Math.min(pos, v.length), Math.min(pos, v.length));
     insertBlock(tag);
   }
+  /* The pictures of a written story after the hero image: each beside a paragraph of the text, swapped or given a new caption like the hero. */
   function pictureRows(box, item) {
     var list = item.photos || [];
-    if (!form.caps) form.caps = list.map(function (p) { return p.caption || ''; });
-    box.appendChild(el('h3', 'rr-card-title', 'Pictures in this story'));
-    if (!list.length) { box.appendChild(el('p', 'rr-body', 'This story has no pictures.')); return; }
-    box.appendChild(el('p', 'rr-body', 'The first picture is the banner at the top. Every other picture is a line like [image #2] in the text below, at the paragraph it sits beside. To move a picture, cut that line and paste it between two paragraphs (with a blank line around it), or click in the text where you want it and press Move to cursor. Keep the number as it is. Moving a picture, swapping it and changing a caption are all saved with Save edit at the bottom.'));
+    if (list.length < 2) return;
+    box.appendChild(el('p', 'rr-body', 'Every picture after the hero image is a line like [image #2] in the text below, at the paragraph it sits beside. To move one, cut that line and paste it between two paragraphs, or put the cursor where it should go and press Move to cursor.'));
     list.forEach(function (p, i) {
+      if (i < 1) return;
       var row = el('div', 'rr-story-photo'), im = el('img');
       im.src = (form.shown && form.shown[i]) || p.src; im.alt = '';
       row.appendChild(add(el('span', 'rr-story-thumb'), im));
-      row.appendChild(RR.input({ label: (i === 0 ? 'Banner picture' : 'Picture ' + (i + 1)) + ' caption', value: form.caps[i], wide: true, onChange: function (v) { form.caps[i] = v; } }));
+      row.appendChild(RR.input({ label: 'Picture ' + (i + 1) + ' caption', value: form.caps[i], wide: true, onChange: function (v) { form.caps[i] = v; } }));
       row.appendChild(RR.button('Swap picture', function () { swapIndex = i; swapInput.click(); }));
-      if (i >= 1) row.appendChild(RR.button('Move to cursor', function () { moveMarker(i + 1); }));
+      row.appendChild(RR.button('Move to cursor', function () { moveMarker(i + 1); }));
       box.appendChild(row);
     });
   }
@@ -260,18 +260,24 @@
   }
   function drawEditorOnly() { if (editorHost) { var k = modal ? modal.body.scrollTop : 0; editorHost.textContent = ''; fillEditor(editorHost); refreshAux(); if (modal) modal.body.scrollTop = k; } drawNotice(); }
 
-  /* The hero image of a post: its own box above the text. It is the banner of the story and the picture on its News tile, and is never part of the text. */
-  function heroBox() {
-    var box = el('div', 'rr-stack-tight');
-    var row = el('div', 'rr-story-photo');
-    if (!form.heroSrc) row.appendChild(el('span', 'rr-story-thumb', 'Image'));   /* the empty rectangle, labeled */
+  /* The hero image: its own box above the text, the same for a post and a written story. It is the banner of the story and the picture on its News tile, and is never part of the text.
+     A post can add, swap or remove it; a written story can swap it and change its caption. */
+  function heroBox(item) {
+    var story = !!item && item.kind !== 'post', pic = story ? (item.photos || [])[0] : null;
+    var has = story ? !!pic : !!(form.heroSrc || form.heroData);
+    var box = el('div', 'rr-stack-tight'), row = el('div', 'rr-story-photo');
+    if (!has) row.appendChild(el('span', 'rr-story-thumb', 'Image'));   /* the empty rectangle, labeled */
     else {
-      var im = el('img'); im.src = form.heroShown || form.heroSrc; im.alt = '';
+      var im = el('img'); im.alt = '';
+      im.src = story ? ((form.shown && form.shown[0]) || pic.src) : (form.heroShown || form.heroSrc);
       row.appendChild(add(el('span', 'rr-story-thumb'), im));
-      row.appendChild(RR.input({ label: 'Hero image caption', value: form.heroCaption, wide: true, onChange: function (v) { form.heroCaption = v; } }));
+      row.appendChild(RR.input({ label: 'Hero image caption', value: story ? form.caps[0] : form.heroCaption, wide: true, onChange: function (v) { if (story) form.caps[0] = v; else form.heroCaption = v; } }));
     }
-    row.appendChild(RR.button(form.heroSrc ? 'Swap hero image' : 'Add hero image', function () { fileInput.click(); }));
-    if (form.heroSrc) row.appendChild(RR.button('Remove hero image', function () { form.heroSrc = ''; form.heroShown = ''; form.heroCaption = ''; message = null; draw(); }));
+    if (story) { if (has) row.appendChild(RR.button('Swap hero image', function () { swapIndex = 0; swapInput.click(); })); }
+    else {
+      row.appendChild(RR.button(has ? 'Swap hero image' : 'Add hero image', function () { fileInput.click(); }));
+      if (has) row.appendChild(RR.button('Remove hero image', function () { form.heroSrc = ''; form.heroData = ''; form.heroShown = ''; form.heroCaption = ''; message = null; draw(); }));
+    }
     box.appendChild(row);
     return box;
   }
@@ -289,8 +295,8 @@
       RR.kv('Earlier versions kept', String(item.changes)), RR.kv('Last edit', item.edited ? dmy(item.edited) + ': ' + item.editReason : '-')));
     box.appendChild(RR.input({ label: 'Title', value: form.title, wide: true, onChange: function (v) { form.title = v.slice(0, 120); } }));
     if (!isNew && item.kind !== 'post') box.appendChild(RR.input({ label: 'Short summary under the title (shown on the News page)', value: form.standfirst, wide: true, onChange: function (v) { form.standfirst = v.slice(0, 300); } }));
+    box.appendChild(heroBox(item));
     if (!isNew && item.kind !== 'post') pictureRows(box, item);
-    if (isNew || item.kind === 'post') box.appendChild(heroBox());
     var area = RR.textarea({ label: 'Text', value: form.body, onChange: function (v) { form.body = v; refreshAux(); } });
     ta = area.querySelector('textarea');
     var wrapEl = el('div', 'rr-stack rr-editor');
@@ -314,7 +320,7 @@
     var save = RR.button(isNew ? 'Publish post' : 'Save edit', null, true);
     RR.arm(save, '', isNew ? 'Confirm: publish this post on the News page' : 'Confirm: save this edit', function () {
       var call;
-      if (isNew) call = RR.api('savePost', { title: form.title, body: savedBody() });
+      if (isNew) call = sendHero().then(function (r) { return r && r.ok === false ? r : RR.api('savePost', { title: form.title, body: savedBody() }); });
       else {
         /* A story's changed pictures and captions are saved first, one at a time, then the text. */
         var steps = [];
@@ -325,6 +331,9 @@
         call = steps.reduce(function (chain, st) {
           return chain.then(function (r) { return r && r.ok === false ? r : RR.api('saveStoryPhoto', st); });
         }, Promise.resolve({ ok: true })).then(function (r) {
+          if (!r || r.ok === false) return r;
+          return sendHero();
+        }).then(function (r) {
           if (!r || r.ok === false) return r;
           return RR.api('editNewsItem', { key: form.key, title: form.title, standfirst: form.standfirst, body: savedBody(), reason: form.reason });
         });
@@ -356,7 +365,7 @@
       if (item.state !== 'deleted') buttons.push(state('Delete', 'Confirm delete: it is hidden; you can undo this', 'deleted', 'It was deleted. You can bring it back with Undo delete.'));
       else buttons.push(state('Undo delete', 'Confirm undo: it comes back as Withdrawn', 'withdrawn', 'It is back, as Withdrawn.'));
       if (item.kind !== 'post') {
-        var again = RR.button('Rewrite story', null, false, 'redo');
+        var again = RR.button('Rewrite', null, false, 'redo');
         RR.arm(again, '', 'Confirm rewrite: the writer makes a new text (about a minute)', function () {
           working = true;
           message = { text: 'Rewriting the story. This takes about a minute.', kind: 'ok' };
@@ -376,14 +385,14 @@
 
   /* What the form held when it opened, to tell whether anything has changed since. Closing a popup with changes in it takes two clicks. */
   var opened = '';
-  function snapshot() { return form ? JSON.stringify([form.title, form.standfirst, form.body, form.heroSrc, form.heroCaption, form.caps, Object.keys(form.swaps || {})]) : ''; }
+  function snapshot() { return form ? JSON.stringify([form.title, form.standfirst, form.body, form.heroSrc, form.heroData ? form.heroData.length : 0, form.heroCaption, form.caps, Object.keys(form.swaps || {})]) : ''; }
   function unsaved() { return !!form && snapshot() !== opened; }
 
   function openItem(item) {
     openKey = item ? item.key : 'new';
     form = { key: item ? item.key : '', title: item ? item.title : '', standfirst: item ? item.standfirst : '', body: item ? (item.kind !== 'post' && item.photos && item.photos.length > 1 ? withMarkers(item) : item.body) : '', reason: '', caption: '' };
     /* A post's hero image is saved as the first line of its text; the editor takes it out into its own box. */
-    form.heroSrc = ''; form.heroShown = ''; form.heroCaption = '';
+    form.heroSrc = ''; form.heroData = ''; form.heroShown = ''; form.heroCaption = '';
     if (item && item.kind !== 'post') form.caps = (item.photos || []).map(function (p) { return p.caption || ''; });
     var lead = item && item.kind === 'post' ? /^\s*!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)\s*(\n\n|$)/.exec(String(form.body)) : null;
     if (lead) { form.heroSrc = lead[2]; form.heroCaption = lead[1]; form.body = String(form.body).slice(lead[0].length); }
