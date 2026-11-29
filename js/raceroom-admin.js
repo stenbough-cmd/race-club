@@ -557,14 +557,14 @@
       var all = [];
       listed.forEach(function (id) { car(id).l.forEach(function (l) { all.push(l[0]); }); });
       var on = all.filter(function (id) { return set[id]; }).length;
-      tree.appendChild(add(el('div', 'rr-tree-row' + (classFree ? '' : ' rr-not-free')), toggle(openClasses, c.id),
+      tree.appendChild(add(el('div', 'rr-tree-row' + (classFree || freeOnly ? '' : ' rr-not-free')), toggle(openClasses, c.id),
         RR.checkbox(c.n, function (v) { setLiveries(all, v); }, on === all.length && on > 0, on > 0),
         el('span', 'rr-note rr-tree-count', listed.length + (listed.length === 1 ? ' car' : ' cars'))));
       if (!openClasses[c.id]) return;
       listed.forEach(function (id) {
         var k = car(id), ids = k.l.map(function (l) { return l[0]; });
         var n = ids.filter(function (x) { return set[x]; }).length, key = c.id + '-' + id;
-        tree.appendChild(add(el('div', 'rr-tree-row rr-tree-l2' + (FREE_CARS[id] ? '' : ' rr-not-free')), toggle(openCars, key),
+        tree.appendChild(add(el('div', 'rr-tree-row rr-tree-l2' + (FREE_CARS[id] || freeOnly ? '' : ' rr-not-free')), toggle(openCars, key),
           RR.checkbox(k.n, function (v) { setLiveries(ids, v); }, n === ids.length && n > 0, n > 0),
           el('span', 'rr-note rr-tree-count', n + ' / ' + ids.length + ' liveries')));
         if (!openCars[key]) return;
@@ -727,7 +727,7 @@
     var shownTracks = freeOnly ? R3E.tracks.filter(function (t) { return FREE_TRACKS[t.id]; }) : R3E.tracks;
     if (shownTracks.length && !shownTracks.some(function (t) { return t.id === addTrack; })) { addTrack = shownTracks[0].id; addLayout = shownTracks[0].l[0].id; track = shownTracks[0]; }
     var adder = panel('Add to the calendar', RR.row(
-      RR.select('Track', shownTracks.map(function (t) { return [t.id, t.n, FREE_TRACKS[t.id] ? '' : 'rr-dim']; }), function (v) {
+      RR.select('Track', shownTracks.map(function (t) { return [t.id, t.n, FREE_TRACKS[t.id] || freeOnly ? '' : 'rr-dim']; }), function (v) {
         addTrack = Number(v);
         addLayout = R3E.tracks.filter(function (t) { return t.id === addTrack; })[0].l[0].id;
         drawCalendar();
