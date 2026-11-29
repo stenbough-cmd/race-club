@@ -520,6 +520,7 @@
      A reference for the admin only: anything else is grayed, never blocked. Cars and tracks are by RaceRoom's own ids. Both Laguna Seca versions are listed
      because the free one is "WeatherTech Raceway Laguna Seca", and RaceRoom's list has a 1987 and a Modern version of it. */
   var FREE_CARS = {}, FREE_TRACKS = {}, freeOnly = false;
+  var carSearch = '', searchFocus = false;   /* the words typed in the car list's search box */
   [13394, 8698, 4865, 1753, 1803, 1750, 1756, 1759, 1800, 252, 258, 1694, 1741, 1686].forEach(function (id) { FREE_CARS[id] = true; });
   [13532, 1855, 6657, 6340, 6009, 1771, 6053, 262, 1681].forEach(function (id) { FREE_TRACKS[id] = true; });
   function freeBox(redraw) {
@@ -529,7 +530,7 @@
   /* ---------------- Step 2: Classes and cars ---------------- */
   var openClasses = {}, openCars = {};
   function drawCars() {
-    var set = chosen(), tree = el('div', 'rr-tree');
+    var set = chosen(), tree = el('div', 'rr-tree'), term = carSearch.trim().toLowerCase();
     function setLiveries(ids, on) {
       ids.forEach(function (id) { if (on) set[id] = 1; else delete set[id]; });
       S.liveries = Object.keys(set).map(Number);
@@ -547,6 +548,11 @@
     R3E.classes.forEach(function (c) {
       /* A class is grayed only when none of its cars is free; inside it, each car that is not free is grayed. With the filter on, only the free ones are listed. */
       var classFree = c.cars.some(function (id) { return FREE_CARS[id]; }), listed = freeOnly ? c.cars.filter(function (id) { return FREE_CARS[id]; }) : c.cars;
+      /* The search matches the class name (then all its cars are listed) or a car name (then only the matching cars are listed, and the class opens). */
+      if (term && c.n.toLowerCase().indexOf(term) < 0) {
+        listed = listed.filter(function (id) { return car(id).n.toLowerCase().indexOf(term) >= 0; });
+        if (listed.length) openClasses[c.id] = true;
+      }
       if (!listed.length) return;
       var all = [];
       listed.forEach(function (id) { car(id).l.forEach(function (l) { all.push(l[0]); }); });
@@ -568,6 +574,7 @@
         });
       });
     });
+    if (!tree.children.length) tree.appendChild(RR.empty(term ? 'No class or car matches that search.' : 'Nothing to show.'));
     var cars = carIds(), names = classIds().map(function (id) { return classById(id).n; });
     fill(RR.view('cars'), stack(
       RR.statRow([
@@ -576,9 +583,16 @@
         RR.stat('Liveries', S.liveries.length)
       ]),
       listNote(),
-      RR.row(freeBox(drawCars), RR.button('Clear all', function () { S.liveries = []; save(); drawCars(); })),
+      RR.row(RR.input({ label: 'Search', placeholder: 'Class or car name', value: carSearch, onChange: function (v) { carSearch = v; searchFocus = true; drawCars(); } }),
+        freeBox(drawCars), RR.button('Clear all', function () { S.liveries = []; save(); drawCars(); })),
       tree));
     RR.refresh();
+    /* The page is drawn again on every letter, so the cursor is put back in the search box. */
+    if (searchFocus) {
+      searchFocus = false;
+      var box = document.querySelector('.rr-input input[placeholder="Class or car name"]');
+      if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+    }
   }
 
   /* ---------------- Step 3: Rules ---------------- */
