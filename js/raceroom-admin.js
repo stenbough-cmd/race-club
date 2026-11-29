@@ -523,6 +523,12 @@
   var carSearch = '', searchFocus = false;   /* the words typed in the car list's search box */
   [13394, 8698, 4865, 1753, 1803, 1750, 1756, 1759, 1800, 252, 258, 1694, 1741, 1686].forEach(function (id) { FREE_CARS[id] = true; });
   [13532, 1855, 6657, 6340, 6009, 1771, 6053, 262, 1681].forEach(function (id) { FREE_TRACKS[id] = true; });
+  /* The car's default picture (the small size, about 19 KB), only for a car row that is open, so only the cars on screen are ever fetched. It is as tall as the check box, so a row does not change height. */
+  function carPicture(id) {
+    if (!RR.images) return null;
+    var im = RR.images.img('car', id, { size: 'small', className: 'rr-tree-car' });
+    return im;
+  }
   function freeBox(redraw) {
     return RR.checkbox('Free content', function (v) { freeOnly = v; redraw(); }, freeOnly);
   }
@@ -566,6 +572,7 @@
         var n = ids.filter(function (x) { return set[x]; }).length, key = c.id + '-' + id;
         tree.appendChild(add(el('div', 'rr-tree-row rr-tree-l2' + (FREE_CARS[id] || freeOnly ? '' : ' rr-not-free')), toggle(openCars, key),
           RR.checkbox(k.n, function (v) { setLiveries(ids, v); }, n === ids.length && n > 0, n > 0),
+          carPicture(id),
           el('span', 'rr-note rr-tree-count', n + ' / ' + ids.length + ' liveries')));
         if (!openCars[key]) return;
         k.l.forEach(function (l) {
