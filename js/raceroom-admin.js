@@ -516,6 +516,16 @@
     ));
   }
 
+  /* ---------------- What RaceRoom gives away free ----------------
+     A reference for the admin only: anything else is grayed, never blocked. Cars and tracks are by RaceRoom's own ids. Both Laguna Seca versions are listed
+     because the free one is "WeatherTech Raceway Laguna Seca", and RaceRoom's list has a 1987 and a Modern version of it. */
+  var FREE_CARS = {}, FREE_TRACKS = {}, freeOnly = false;
+  [13394, 8698, 4865, 1753, 1803, 1750, 1756, 1759, 1800, 252, 258, 1694, 1741, 1686].forEach(function (id) { FREE_CARS[id] = true; });
+  [13532, 1855, 6657, 6340, 6009, 1771, 6053, 262, 1681].forEach(function (id) { FREE_TRACKS[id] = true; });
+  function freeBox(redraw) {
+    return RR.checkbox('Show only content that is free with the game', function (v) { freeOnly = v; redraw(); }, freeOnly);
+  }
+
   /* ---------------- Step 2: Classes and cars ---------------- */
   var openClasses = {}, openCars = {};
   function drawCars() {
@@ -535,17 +545,20 @@
       return b;
     }
     R3E.classes.forEach(function (c) {
+      /* A class is grayed only when none of its cars is free; inside it, each car that is not free is grayed. With the filter on, only the free ones are listed. */
+      var classFree = c.cars.some(function (id) { return FREE_CARS[id]; }), listed = freeOnly ? c.cars.filter(function (id) { return FREE_CARS[id]; }) : c.cars;
+      if (!listed.length) return;
       var all = [];
-      c.cars.forEach(function (id) { car(id).l.forEach(function (l) { all.push(l[0]); }); });
+      listed.forEach(function (id) { car(id).l.forEach(function (l) { all.push(l[0]); }); });
       var on = all.filter(function (id) { return set[id]; }).length;
-      tree.appendChild(add(el('div', 'rr-tree-row'), toggle(openClasses, c.id),
+      tree.appendChild(add(el('div', 'rr-tree-row' + (classFree ? '' : ' rr-not-free')), toggle(openClasses, c.id),
         RR.checkbox(c.n, function (v) { setLiveries(all, v); }, on === all.length && on > 0, on > 0),
-        el('span', 'rr-note rr-tree-count', c.cars.length + (c.cars.length === 1 ? ' car' : ' cars'))));
+        el('span', 'rr-note rr-tree-count', listed.length + (listed.length === 1 ? ' car' : ' cars'))));
       if (!openClasses[c.id]) return;
-      c.cars.forEach(function (id) {
+      listed.forEach(function (id) {
         var k = car(id), ids = k.l.map(function (l) { return l[0]; });
         var n = ids.filter(function (x) { return set[x]; }).length, key = c.id + '-' + id;
-        tree.appendChild(add(el('div', 'rr-tree-row rr-tree-l2'), toggle(openCars, key),
+        tree.appendChild(add(el('div', 'rr-tree-row rr-tree-l2' + (FREE_CARS[id] ? '' : ' rr-not-free')), toggle(openCars, key),
           RR.checkbox(k.n, function (v) { setLiveries(ids, v); }, n === ids.length && n > 0, n > 0),
           el('span', 'rr-note rr-tree-count', n + ' / ' + ids.length + ' liveries')));
         if (!openCars[key]) return;
@@ -563,7 +576,7 @@
         RR.stat('Liveries', S.liveries.length)
       ]),
       listNote(),
-      RR.row(RR.button('Clear all', function () { S.liveries = []; save(); drawCars(); })),
+      RR.row(RR.button('Clear all', function () { S.liveries = []; save(); drawCars(); }), freeBox(drawCars)),
       tree));
     RR.refresh();
   }
@@ -696,8 +709,11 @@
     if (!R3E.tracks.some(function (t) { return t.id === addTrack; })) { addTrack = R3E.tracks[0].id; addLayout = R3E.tracks[0].l[0].id; }
     var track = R3E.tracks.filter(function (t) { return t.id === addTrack; })[0];
     function changed() { setDates(); save(); drawCalendar(); }
+    /* Tracks that are not free with the game are grayed (and hidden by the filter), but every one can still be chosen. */
+    var shownTracks = freeOnly ? R3E.tracks.filter(function (t) { return FREE_TRACKS[t.id]; }) : R3E.tracks;
+    if (shownTracks.length && !shownTracks.some(function (t) { return t.id === addTrack; })) { addTrack = shownTracks[0].id; addLayout = shownTracks[0].l[0].id; track = shownTracks[0]; }
     var adder = panel('Add to the calendar', RR.row(
-      RR.select('Track', R3E.tracks.map(function (t) { return [t.id, t.n]; }), function (v) {
+      RR.select('Track', shownTracks.map(function (t) { return [t.id, t.n, FREE_TRACKS[t.id] ? '' : 'rr-dim']; }), function (v) {
         addTrack = Number(v);
         addLayout = R3E.tracks.filter(function (t) { return t.id === addTrack; })[0].l[0].id;
         drawCalendar();
@@ -710,7 +726,8 @@
       RR.button('Add bye week', function () {
         S.rounds.push({ id: newRoundId(), bye: true, date: '' });
         changed();
-      })),
+      }),
+      freeBox(drawCalendar)),
       note('A bye week takes a place in the calendar, so the rounds after it move back by one gap. It has no race and no server file.'));
     var dates = panel('Dates', RR.row(
       text('First round', S.calendar, 'date', { type: 'date', after: changed, bad: function () { return races().length > 0 && !S.calendar.date; } }),

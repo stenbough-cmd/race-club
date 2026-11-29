@@ -425,6 +425,7 @@ button, select { font-family: inherit; }
   white-space: nowrap;
   cursor: pointer;
 }
+.rr-select-option.rr-dim, .rr-select-value.rr-dim { color: var(--rr-muted); }   /* content that is not free with the game: grayed, still choosable */
 .rr-select-option[data-rr-focus="true"] { background: var(--rr-panel-strong); }
 .rr-select-option[aria-selected="true"] { background: var(--rr-invert-bg); color: var(--rr-invert-text); }
 
@@ -551,6 +552,7 @@ button, select { font-family: inherit; }
 }
 .rr-tree-toggle[aria-expanded="true"]::after { transform: rotate(90deg); }
 .rr-tree-count { margin-left: auto; padding-right: 12px; }
+.rr-tree-row.rr-not-free .rr-check, .rr-tree-row.rr-not-free .rr-tree-count { color: var(--rr-muted); }   /* not free with the game: grayed, still clickable */
 
 /* ---------- Page pills ---------- */
 .rr-pager { display: flex; justify-content: center; gap: 6px; padding-top: 8px; }

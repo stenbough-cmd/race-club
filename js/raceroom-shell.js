@@ -1058,7 +1058,8 @@
     var box = el('div', 'rr-select'), btn = el('button', 'rr-select-btn');
     var list = el('ul', 'rr-select-list'), picked = 0, focus = 0;
     options.forEach(function (o, i) { if (initial !== undefined && String(o[0]) === String(initial)) picked = i; });
-    var value = el('span', 'rr-select-value', options[picked][1]);
+    /* An option may carry a third item, a class name such as 'rr-dim' (grayed text, still choosable). */
+    var value = el('span', 'rr-select-value' + (options[picked][2] ? ' ' + options[picked][2] : ''), options[picked][1]);
     btn.type = 'button';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
@@ -1087,11 +1088,12 @@
       var changed = i !== picked;
       picked = i;
       value.textContent = options[i][1];
+      value.className = 'rr-select-value' + (options[i][2] ? ' ' + options[i][2] : '');
       open(false);
       if (changed) onChange(options[i][0]);
     }
     options.forEach(function (o, i) {
-      var li = el('li', 'rr-select-option', o[1]);
+      var li = el('li', 'rr-select-option' + (o[2] ? ' ' + o[2] : ''), o[1]);
       li.setAttribute('role', 'option');
       li.addEventListener('click', function () { choose(i); });
       li.addEventListener('mouseenter', function () { focus = i; mark(); });
