@@ -148,11 +148,8 @@ button, select { font-family: inherit; }
 }
 /* Icons at the far right are not part of the navbar: icon only, no fill, same white border on hover. */
 
-.rr-icon-btn[aria-current="page"] { border-color: var(--rr-text); }
-/* The small icons at the far right never keep a border for the page you are on; the border only shows on hover. */
-
-/* Home button while on the home pages: white button, black filled icon */
-.rr-icon-btn.rr-icon-solid[aria-current="page"] {
+/* Home and Admin buttons while on their pages: white button, dark icon, like the menu buttons */
+.rr-icon-btn[aria-current="page"] {
   background: var(--rr-invert-bg);
   border-color: var(--rr-invert-bg);
   color: var(--rr-invert-text);
