@@ -7,7 +7,7 @@
 
   var TILES = [
     { title: 'News', desc: 'The latest from the league.', href: 'news.html' },
-    { title: 'League', desc: 'Standings, results and lap times.', href: 'leaderboards.html', tag: 'RaceRoom' },
+    { title: 'League', desc: 'Standings, results and lap times.', href: 'leaderboards.html' },
     { title: 'Drivers', desc: 'Comprehensive race reports.', href: 'drivers.html' },
     { title: 'File a Protest', desc: 'Dispute an incident from a race.', href: 'protest.html' },
     { title: 'Help and Rules', desc: 'The league, points and penalties.', href: 'help.html' },

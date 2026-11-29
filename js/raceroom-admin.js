@@ -523,7 +523,7 @@
   [13394, 8698, 4865, 1753, 1803, 1750, 1756, 1759, 1800, 252, 258, 1694, 1741, 1686].forEach(function (id) { FREE_CARS[id] = true; });
   [13532, 1855, 6657, 6340, 6009, 1771, 6053, 262, 1681].forEach(function (id) { FREE_TRACKS[id] = true; });
   function freeBox(redraw) {
-    return RR.checkbox('Show only content that is free with the game', function (v) { freeOnly = v; redraw(); }, freeOnly);
+    return RR.checkbox('Free content', function (v) { freeOnly = v; redraw(); }, freeOnly);
   }
 
   /* ---------------- Step 2: Classes and cars ---------------- */
@@ -576,7 +576,7 @@
         RR.stat('Liveries', S.liveries.length)
       ]),
       listNote(),
-      RR.row(RR.button('Clear all', function () { S.liveries = []; save(); drawCars(); }), freeBox(drawCars)),
+      RR.row(freeBox(drawCars), RR.button('Clear all', function () { S.liveries = []; save(); drawCars(); })),
       tree));
     RR.refresh();
   }
