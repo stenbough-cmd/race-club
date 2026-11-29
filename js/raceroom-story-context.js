@@ -27,7 +27,7 @@
   function editButton(kind, sid, roundId) {
     var item = news.filter(function (i) { return i.kind === kind && i.seasonId === String(sid) && (kind !== 'race' || i.roundId === String(roundId)); })[0];
     if (!item) return null;
-    var b = RR.button('Edit story', function () { RR.newsEditor.open(item.key); });
+    var b = RR.button('Edit', function () { RR.newsEditor.open(item.key); });
     return b;
   }
   RR.newsEditor.saved = function () { load(); };
@@ -91,7 +91,7 @@
       first.disabled = writing;
       out.push(first);
     } else if (s.status === 'published') {
-      var again = RR.button('Rewrite story', null, false, 'redo');
+      var again = RR.button('Rewrite', null, false, 'redo');
       RR.arm(again, '', 'Confirm rewrite story', function () { writeStory(opts, label, true); });
       again.disabled = writing;
       out.push(again);
@@ -305,16 +305,16 @@
         { key: 'what', label: 'Story' }, { key: 'when', label: 'Written when' }, { key: 'status', label: 'Status' }, { key: 'act', label: '' }
       ], [
         { cells: { what: RR.cell('Season preview', 'Before the first race'), when: 'When you press Write story',
-          status: RR.cell(el('span', pv[1], pv[0]), pv[2]), act: RR.row.apply(null, [RR.button('Add context', function () { openSeasonPanel(thisSeason, 'preview'); })].concat(storyButtons({ kind: 'preview', seasonId: seasonId }, 'season preview', thisSeason.preview), [editButton('preview', seasonId, '')].filter(Boolean))) } },
+          status: RR.cell(el('span', pv[1], pv[0]), pv[2]), act: RR.row.apply(null, [RR.button('Context', function () { openSeasonPanel(thisSeason, 'preview'); })].concat(storyButtons({ kind: 'preview', seasonId: seasonId }, 'season preview', thisSeason.preview), [editButton('preview', seasonId, '')].filter(Boolean))) } },
         { cells: { what: RR.cell('Season recap', 'Champions of every class'), when: 'When the season ends',
-          status: RR.cell(el('span', rc[1], rc[0]), rc[2]), act: RR.row.apply(null, [RR.button('Add context', function () { openSeasonPanel(thisSeason, 'finale'); })].concat(ended || thisSeason.finale ? storyButtons({ kind: 'finale', seasonId: seasonId }, 'season recap', thisSeason.finale) : [], [editButton('finale', seasonId, '')].filter(Boolean))) } }
+          status: RR.cell(el('span', rc[1], rc[0]), rc[2]), act: RR.row.apply(null, [RR.button('Context', function () { openSeasonPanel(thisSeason, 'finale'); })].concat(ended || thisSeason.finale ? storyButtons({ kind: 'finale', seasonId: seasonId }, 'season recap', thisSeason.finale) : [], [editButton('finale', seasonId, '')].filter(Boolean))) } }
       ], ''));
       box.appendChild(RR.heading('Round stories'));
       box.appendChild(RR.table([
         { key: 'n', label: 'Round' }, { key: 'track', label: 'Track' }, { key: 'date', label: 'Scheduled', sorted: true }, { key: 'story', label: 'Story' }, { key: 'act', label: '' }
       ], rounds.map(function (r) {
         var act = el('span', 'rr-form-row'), sy = storyState(r.story);
-        if (r.status !== 'Cancelled') act.appendChild(RR.button('Add context', function () { openPanel(r); }));
+        if (r.status !== 'Cancelled') act.appendChild(RR.button('Context', function () { openPanel(r); }));
         var eb = editButton('race', seasonId, r.id); if (eb) act.appendChild(eb);
         if (r.status === 'Provisional' || r.status === 'Final') storyButtons({ kind: 'race', roundId: r.id }, 'story', r.story).forEach(function (b) { act.appendChild(b); });
         return { cells: { n: 'Round ' + r.n, track: RR.cell(r.track, r.layout), date: RR.cell(dmy(r.date), (r.time ? r.time + ' ' : '') + r.zone),

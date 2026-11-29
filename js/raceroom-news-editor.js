@@ -418,7 +418,7 @@
       ], rows.map(function (i) {
         var by = i.kind !== 'post' && i.edited ? 'Race Club Press, edited by Matt Stenzel' : i.byline;
         return { cells: { title: RR.cell(i.title, i.label + (i.season ? ' · ' + i.season : '') + (i.edited ? ' · edited' : '')), by: by, date: dmy(i.date), chars: thousands(i.chars),
-          act: RR.button('Open', function () { openItem(i); }) } };
+          act: RR.button('Edit', function () { openItem(i); }, false, 'edit') } };
       }), filter === 'published' ? 'Nothing is live yet.' : (filter === 'withdrawn' ? 'Nothing is withdrawn.' : 'Nothing is deleted.')));
     }
     main.appendChild(box);
