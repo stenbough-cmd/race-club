@@ -799,7 +799,8 @@ button, select { font-family: inherit; }
 .rr-tile-title { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2; text-transform: uppercase; }
 .rr-promo-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .rr-promo-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.rr-tile-corner { position: absolute; top: 16px; left: 16px; }
+.rr-promo-tags { display: flex; align-items: center; gap: 8px; }
+.rr-tag, .rr-tag-outline { text-shadow: none; }   /* a tag is flat everywhere, on photo tiles and story banners too */
 
 /* ---------- Hero panel ---------- */
 .rr-hero { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--rr-panel); }
