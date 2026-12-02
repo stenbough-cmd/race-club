@@ -126,10 +126,21 @@
     else {
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; openId = ''; form = null; message = null; load(); }, seasonId);
-      box.appendChild(RR.row(pick, refresh));
+      /* Posts every penalty ruling that is not on Discord yet, together (one post per round). Rulings are never posted by themselves; a dismissed protest is never posted. */
+      var waitingPost = data.rulingsWaiting || 0;
+      var announce = RR.confirmButton('Announce rulings', 'Confirm: post the waiting rulings to Discord', function () {
+        RR.api('announceRulings', { seasonId: seasonId }).then(function (r) {
+          var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Race Club menu in the Sheet).', 'no-rulings': 'No ruling is waiting: every penalty ruling is already on Discord.', discord: 'Discord did not accept the post. Check the webhook.' };
+          if (r && r.ok) { message = { text: 'Posted to Discord: ' + plural(r.rulings, 'ruling', 'rulings') + ' in ' + plural(r.posts, 'post', 'posts') + '.', kind: 'ok' }; load(); }
+          else { message = { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'warn' }; draw(); }
+        });
+      });
+      if (!waitingPost) announce.disabled = true;
+      box.appendChild(RR.row(pick, refresh, announce));
       if (message) box.appendChild(RR.notice(message.text, message.kind));
       var open = data.protests.filter(function (p) { return p.status !== 'Ruled'; }).length;
-      box.appendChild(el('p', 'rr-body', open ? plural(open, 'protest is', 'protests are') + ' waiting for a ruling.' : 'No protest is waiting.'));
+      box.appendChild(el('p', 'rr-body', (open ? plural(open, 'protest is', 'protests are') + ' waiting for a ruling.' : 'No protest is waiting.') +
+        (waitingPost ? ' ' + plural(waitingPost, 'penalty ruling is', 'penalty rulings are') + ' not on Discord yet.' : '')));
       box.appendChild(RR.table([
         { key: 'round', label: 'Round', sorted: true }, { key: 'race', label: 'Race', num: true }, { key: 'lap', label: 'Lap', num: true },
         { key: 'by', label: 'Filed by' }, { key: 'against', label: 'Against' }, { key: 'reason', label: 'Reason' }, { key: 'status', label: 'Status' }, { key: 'act', label: '' }
