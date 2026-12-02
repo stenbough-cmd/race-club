@@ -304,7 +304,7 @@
     box.appendChild(RR.row(
       labeled('Show', segment(STATUS_OPTIONS, logFilter.status, function (v) { logFilter.status = v; drawLog(); })),
       labeled('Type', segment(KIND_OPTIONS, logFilter.kind, function (v) { logFilter.kind = v; drawLog(); })),
-      refresh, clearButton()
+      add(el('div', 'rr-row-end'), refresh, clearButton())   // the two buttons sit at the right end of the filter row
     ));
     var rows = act.rows.filter(function (a) {
       return (logFilter.status === 'all' || a.status === logFilter.status) && (logFilter.kind === 'all' || (logFilter.kind === 'alerts' ? a.alert : !a.alert));
