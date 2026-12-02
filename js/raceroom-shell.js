@@ -393,13 +393,17 @@
   var bottom = el('footer', 'rr-bottombar');
   var legal = el('div', 'rr-legal');
   legal.appendChild(el('span', 'rr-legal-text', LEGAL_SHORT));
-  var legalLink = el('a', 'rr-legal-link', 'Legal Disclaimer');
-  legalLink.href = 'legal.html';
-  legal.appendChild(legalLink);
-  var discordLink = el('a', 'rr-legal-link', 'Join our Discord');
-  discordLink.href = DISCORD_URL; discordLink.target = '_blank'; discordLink.rel = 'noopener';
-  legal.appendChild(document.createTextNode(' '));
-  legal.appendChild(discordLink);
+  /* The links sit centered under the legal notice, separated by dots, above the version number. */
+  var legalLinks = el('div', 'rr-legal-links');
+  [['Legal Disclaimer', 'legal.html', false], ['Join our Discord', DISCORD_URL, true],
+   ['About Race Club', 'about.html', false], ['Contact', 'mailto:' + ADMIN_EMAIL, false]].forEach(function (l, i) {
+    if (i) legalLinks.appendChild(el('span', 'rr-legal-dot', '\u00B7'));
+    var a = el('a', 'rr-legal-link', l[0]);
+    a.href = l[1];
+    if (l[2]) { a.target = '_blank'; a.rel = 'noopener'; }
+    legalLinks.appendChild(a);
+  });
+  legal.appendChild(legalLinks);
   add(bottom, legal, el('div', 'rr-version', 'Version ' + VERSION));
 
   /* Previous / next links that sit just above the footer line. Only the Leaderboards sub-tabs and a news story

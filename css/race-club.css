@@ -331,10 +331,11 @@ button, select { font-family: inherit; }
 .rr-step:hover .rr-step-key { background: var(--rr-hover); }
 .rr-legal { flex: none; max-width: 100%; text-align: center; font-size: 10.5px; line-height: 1.45; color: var(--rr-muted); }
 .rr-version { flex: none; font-size: 10.5px; line-height: 1.45; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rr-muted); white-space: nowrap; }
-.rr-legal-text { margin-right: 8px; }
+.rr-legal-text { display: block; }
+.rr-legal-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; margin-top: 8px; }
+.rr-legal-dot { color: var(--rr-muted); font-weight: 700; }
 .rr-legal-link { color: var(--rr-text); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .rr-legal-link:hover, .rr-legal-link:focus-visible { text-decoration: underline; }
-.rr-legal-link + .rr-legal-link { margin-left: 16px; }
 
 /* ---------- Big block that is a link: stays the same size, white border on hover (like the top buttons) ---------- */
 .rr-block-link { border: 1px solid transparent; transition: border-color var(--rr-speed) ease; }
@@ -1192,3 +1193,12 @@ a.rr-btn { text-decoration: none; }
   .rr-story-hero { min-height: 220px; padding: 16px; }
   .rr-story-title { font-size: 22px; }
 }
+
+/* About Race Club page: short sections with a heading each, and bullet lists instead of long paragraphs */
+.rr-about { max-width: 760px; }
+.rr-about .rr-heading { margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--rr-line); }
+.rr-about-lead { font-size: 20px; font-weight: 600; line-height: 1.4; }
+.rr-about-list { margin: 0 0 16px; padding: 0; list-style: none; }
+.rr-about-list li { position: relative; padding: 6px 0 6px 20px; font-size: 15px; line-height: 1.5; }
+.rr-about-list li::before { content: ""; position: absolute; left: 4px; top: 14px; width: 6px; height: 6px; background: var(--rr-red); }
+.rr-about-list strong { font-weight: 800; }
