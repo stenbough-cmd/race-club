@@ -516,6 +516,8 @@ button, select { font-family: inherit; }
 /* A row of label and value pairs (not buttons) gets room between the columns */
 .rr-form-row:has(> .rr-kv) { align-items: flex-start; gap: 12px 40px; }
 /* Buttons pushed to the right end of a row (the Discord Activity filters); they sit level with the controls, not the labels */
+.rr-row-filters:has(> .rr-kv) { column-gap: 20px; }
+.rr-row-filters .rr-segment-option { padding: 0 8px; }
 .rr-row-end { display: flex; flex-wrap: wrap; gap: var(--rr-gap); margin-left: auto; align-self: flex-end; }
 /* Three even columns of option boxes: name at the left, value at the right. */
 .rr-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rr-gap); }

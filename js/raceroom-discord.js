@@ -301,21 +301,23 @@
     box.appendChild(RR.statRow([
       RR.stat('Failed', c.Failed, c.Failed ? 'Press Resend on the row' : 'Nothing to fix'), RR.stat('Sent', c.Sent), RR.stat('Skipped', c.Skipped), RR.stat('Resent', c.Resent)
     ], true));
-    box.appendChild(RR.row(
+    var filters = RR.row(
       labeled('Show', segment(STATUS_OPTIONS, logFilter.status, function (v) { logFilter.status = v; drawLog(); })),
       labeled('Type', segment(KIND_OPTIONS, logFilter.kind, function (v) { logFilter.kind = v; drawLog(); })),
       add(el('div', 'rr-row-end'), refresh, clearButton())   // the two buttons sit at the right end of the filter row
-    ));
+    );
+    filters.classList.add('rr-row-filters');   // tighter spacing so the whole row fits on one line in a narrower window
+    box.appendChild(filters);
     var rows = act.rows.filter(function (a) {
       return (logFilter.status === 'all' || a.status === logFilter.status) && (logFilter.kind === 'all' || (logFilter.kind === 'alerts' ? a.alert : !a.alert));
     });
+    /* Four columns so everything fits on a narrow window: the time with who did it, the kind with its channel, the status (a failed row has its Resend button right under it), and what happened. */
     box.appendChild(RR.table([
-      { key: 'when', label: 'When', sorted: true }, { key: 'kind', label: 'Kind' }, { key: 'ch', label: 'Channel' }, { key: 'status', label: 'Status' },
-      { key: 'what', label: 'What' }, { key: 'by', label: 'By' }, { key: 'act', label: '' }
+      { key: 'when', label: 'When', sorted: true }, { key: 'kind', label: 'Kind' }, { key: 'status', label: 'Status' }, { key: 'what', label: 'What' }
     ], rows.map(function (a) {
       var detail = a.detail + (a.status === 'Failed' && !a.canResend ? ' Post it again from the Post tab.' : '');
-      return { cells: { when: a.when, kind: a.alert ? 'Alert' : a.kindLabel, ch: a.channel || '-', status: a.status === 'Failed' ? el('span', 'rr-red', a.status) : a.status,
-        what: RR.cell(a.title || a.kindLabel, detail), by: a.by, act: a.canResend ? resendButton(a) : '' } };
+      var status = a.status === 'Failed' ? add(el('div', 'rr-stack rr-stack-tight'), el('span', 'rr-red', a.status), a.canResend ? resendButton(a) : null) : a.status;
+      return { cells: { when: RR.cell(a.when, a.by), kind: RR.cell(a.alert ? 'Alert' : a.kindLabel, a.channel || '-'), status: status, what: RR.cell(a.title || a.kindLabel, detail) } };
     }), act.total ? 'Nothing matches these filters.' : 'Nothing yet.'));
     if (act.total > act.rows.length) box.appendChild(el('p', 'rr-body', 'Showing the newest ' + act.rows.length + ' of ' + act.total + ' rows. The Sheet keeps the newest 1,000 in its DiscordLog tab.'));
     note(box, 'log');
