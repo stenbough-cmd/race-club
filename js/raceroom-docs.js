@@ -102,6 +102,7 @@
         ['Season Wizard', 'season-wizard.html, raceroom-admin.js', "Seven steps: Season, Classes and cars, Rules, Weekend format, Points, Calendar, Review and export. The server password is on step 1 (or tick No password for a public server). Create season (the season goes live and is the running season; only one can run at a time; the preview story is written later from the News Editor, Story writer tab, after you add context), Reset wizard (blank form). The seasons in the Sheet are listed under the buttons, each with Change password (the new password applies to every round and to protests at once; change the racing server to match), Export season (.zip) and Delete. Nothing is kept in the browser."],
         ['News Editor', 'news-editor.html, raceroom-news-editor.js', "Two tabs. News: the posts you write yourself (write, edit, withdraw, delete). Story writer: every AI story (race stories, season preview and recap): Add context (notes and photos), Write, Retry, Rewrite, and Edit story (change the text, withdraw or delete). Changing a photo updates a written story, no rewrite needed."],
         ['Stewarding', 'stewarding.html, raceroom-stewarding.js', "Tabs: Protests, and Car and class (drivers who changed car or class)."],
+        ['Backup', 'backup.html, raceroom-backup.js', "One button, Back up now, makes a dated copy of the whole Sheet in the Drive folder Race Club - backups. It only runs when you press it. The copy does not include the passwords or keys."],
         ['Member Management', 'members.html, raceroom-members.js', "Blacklist (banned from the servers) and Hide Details (kept out of stories by name) for each driver."],
         ['Results', 'league-management.html, raceroom-rounds.js, raceroom-posted.js, raceroom-upload.js, raceroom-season-end.js', "Tabs: Rounds (confirm, deny, cancel), Posted by the server, Upload by hand, Season (end the season)."],
         ['Website Documentation', 'website-options.html, raceroom-docs.js, raceroom-options.js', "This page. The file keeps its old name, website-options.html."]
@@ -199,6 +200,7 @@
         ['SESSION_EPOCH', "Changing it logs every admin out."],
         ['NOTIFY_EMAIL', "on or off: the email when a round is posted."],
         ['NOTIFY_DISCORD_WEBHOOK', "The Discord webhook for alerts. Optional."],
+        ['ANNOUNCE_DISCORD_WEBHOOK', "The webhook of the members' Discord channel. When set, the site posts there when results go live, a story or news post is published, a season is set up or ended. Set it with Race Club > Discord announcements. Optional."],
         ['GITHUB_TOKEN, GITHUB_REPO, GITHUB_BRANCH', "Publishing to race-club-data. Set with Race Club > Publish: set up GitHub. The token is fine-grained: Contents read and write on that one repository."],
         ['GEMINI_API_KEY', "The story writer's key. It never leaves Apps Script."],
         ['GEMINI_MODEL', "The model the writer uses. If missing, the default in Stories.gs is used."],

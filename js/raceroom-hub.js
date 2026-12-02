@@ -12,6 +12,7 @@
     { title: 'Stewarding', desc: 'Look at protests and give penalties.', href: 'stewarding.html', icon: 'steward' },
     { title: 'Member Management', desc: 'Blacklist drivers and hide names from stories.', href: 'members.html', icon: 'members' },
     { title: 'Results', desc: 'Confirm results, cancel a round, see what the server posted and add a race by hand.', href: 'league-management.html', icon: 'trophy' },
+    { title: 'Backup', desc: 'Make a copy of the whole Sheet in Google Drive.', href: 'backup.html', icon: 'backup' },
     { title: 'Website Documentation', desc: 'How every part of the site works and how to change it.', href: 'website-options.html', icon: 'book' }
   ];
 
