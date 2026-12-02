@@ -61,6 +61,13 @@
       ['posts', 'News'],
       ['context', 'Story writer']
     ],
+    /* Admin Discord: the switches for automatic posts, the channels and webhooks, posting by hand and a custom message, and the latest Discord activity. */
+    discord: [
+      ['automation', 'Automation'],
+      ['channels', 'Channels'],
+      ['post', 'Post'],
+      ['activity', 'Activity']
+    ],
     /* Admin Stewarding: protests to rule on, and drivers who changed car or class. */
     stewarding: [
       ['protests', 'Protests'],
