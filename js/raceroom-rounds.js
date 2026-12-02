@@ -184,7 +184,7 @@
     /* Posts the next race of the chosen season (when the server opens, the track, the cars, who leads) to the members' Discord channel. Nothing is posted on a timer. */
     var announce = RR.confirmButton('Announce next race', 'Confirm: post the next race to Discord', function () {
       RR.api('announceNextRace', { seasonId: seasonId }).then(function (r) {
-        var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Race Club menu in the Sheet).', 'no-next-race': 'This season has no race waiting, so there is nothing to announce.', discord: 'Discord did not accept the post. Check the webhook.' };
+        var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Discord page, Channels tab).', 'no-next-race': 'This season has no race waiting, so there is nothing to announce.', discord: 'Discord did not accept the post. Check the webhook.' };
         message = r && r.ok ? { text: 'Posted to Discord: ' + r.round + '.', kind: 'ok' } : { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'warn' };
         draw();
       });

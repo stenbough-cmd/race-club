@@ -130,7 +130,7 @@
       var waitingPost = data.rulingsWaiting || 0;
       var announce = RR.confirmButton('Announce rulings', 'Confirm: post the waiting rulings to Discord', function () {
         RR.api('announceRulings', { seasonId: seasonId }).then(function (r) {
-          var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Race Club menu in the Sheet).', 'no-rulings': 'No ruling is waiting: every penalty ruling is already on Discord.', discord: 'Discord did not accept the post. Check the webhook.' };
+          var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Discord page, Channels tab).', 'no-rulings': 'No ruling is waiting: every penalty ruling is already on Discord.', discord: 'Discord did not accept the post. Check the webhook.' };
           if (r && r.ok) { message = { text: 'Posted to Discord: ' + plural(r.rulings, 'ruling', 'rulings') + ' in ' + plural(r.posts, 'post', 'posts') + '.', kind: 'ok' }; load(); }
           else { message = { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'warn' }; draw(); }
         });

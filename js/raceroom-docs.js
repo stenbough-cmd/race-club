@@ -204,7 +204,7 @@
         ['SESSION_EPOCH', "Changing it logs every admin out."],
         ['NOTIFY_EMAIL', "on or off: the email when a round is posted."],
         ['NOTIFY_DISCORD_WEBHOOK', "The Discord webhook for alerts. Optional."],
-        ['ANNOUNCE_DISCORD_WEBHOOK', "The webhook of the members' Discord channel. When set, the site posts there when results go live, a story or news post is published, a season is set up or ended, and when an admin presses Announce next race (Results, Rounds, or the Race Club menu). Each post carries the real details (podium, picture, start of the story, calendar, cars). Set it with Race Club > Discord announcements. Optional."],
+        ['ANNOUNCE_DISCORD_WEBHOOK', "The webhook of the members' Discord channel. When set, the site posts there when results go live, a story or news post is published, a season is set up or ended, and when an admin presses Announce next race (Results, Rounds, or the Discord page). Each post carries the real details (podium, picture, start of the story, calendar, cars). Set it on the Discord page, Channels tab. Optional."],
         ['GITHUB_TOKEN, GITHUB_REPO, GITHUB_BRANCH', "Publishing to race-club-data. Set with Race Club > Publish: set up GitHub. The token is fine-grained: Contents read and write on that one repository."],
         ['GEMINI_API_KEY', "The story writer's key. It never leaves Apps Script."],
         ['GEMINI_MODEL', "The model the writer uses. If missing, the default in Stories.gs is used."],
@@ -218,7 +218,9 @@
         "Add an admin or change a password, Remove an admin, List admins, Log every admin out.",
         "Publish: set up GitHub (the token and the data repository).",
         "Results: read a round again (use it after a parser or scoring change, to rebuild an old round).",
-        "Result emails: turn on or off, Discord alerts: set the webhook."
+        "Result emails: turn on or off.",
+        "Discord announcements: send a test (a test post made from what is really in the Sheet, with TEST: in front), and show next reminder (also asks for the trigger permission the first time).",
+        "The Discord webhooks, Announce next race, steward rulings and the reminder switch are on the website's Discord page, not in this menu."
       ])
     ]),
     panel('Other parts', [
@@ -250,14 +252,15 @@
         ['Admin button icons', 'js/raceroom-shell.js, ICONS; js/raceroom-hub.js', "Each admin button names an icon in raceroom-hub.js. Icons are drawn in ICONS in the shell. The button look is .rr-tool in css/race-club.css."],
         ['The server banner picture', 'js/raceroom-admin.js, SERVER_IMAGE', "If the picture is uploaded again in the server tool it gets a new address. Copy it from an exported file's Thumbnail."],
         ['Add an admin, change a password, log everyone out', 'The Sheet, Race Club menu', "Add an admin or change a password, Log every admin out."],
-        ['Post the next race to Discord', 'Results, Rounds (Announce next race), or the Sheet, Race Club menu', "Posts when the server opens, the track, the cars and who leads. It only goes out when you press it. To see how any post looks first, use Race Club > Discord announcements: send a test."],
+        ['Post the next race to Discord', 'Results, Rounds (Announce next race), or the Discord page, Post tab', "Posts when the server opens, the track, the cars and who leads. It only goes out when you press it. To see how any post looks first, use the Sheet's Race Club > Discord announcements: send a test."],
         ['Switch a Discord post on or off', 'Discord page, Automation tab', "Untick On for that kind of post and press Save settings. Only automatic posts stop; a post you send from the Post tab still goes out. Pause stops every automatic post to members at once."],
         ['Change a Discord webhook or add a channel', 'Discord page, Channels tab', "Paste the new webhook address (Discord: right-click the channel, Edit Channel, Integrations, Webhooks) and press Save settings. Send test checks it first. A removed channel sends its posts to Announcements."],
         ['Post a custom message to Discord', 'Discord page, Post tab', "Pick the channel, write the message and press Announce message twice. With only a message it is plain text; add a title, link or picture for a card. @everyone does not ping anyone."],
-        ['Race reminders in Discord', 'Race Club menu > Discord announcements: show next reminder, or reminders on or off', "Each race gets a 8:00 morning post and a post 30 minutes before the server opens, then no more for that race. They plan themselves when a season is saved or a round changes. The first time, accept the permission to manage triggers."],
-        ['Post steward rulings to Discord', 'Stewarding, Protests (Announce rulings), or the Sheet, Race Club menu', "Posts every penalty ruling that is not on Discord yet, together (one post per round). Nothing posts by itself when you rule. A dismissed protest is never posted and nobody who filed is named. Reopening a ruling lets its new ruling be posted again."],
+        ['Race reminders in Discord', 'Discord page, Automation tab (the switches); Race Club menu > Discord announcements: show next reminder', "Each race gets a 8:00 morning post and a post 30 minutes before the server opens, then no more for that race. They plan themselves when a season is saved or a round changes. The first time, accept the permission to manage triggers."],
+        ['Post steward rulings to Discord', 'Stewarding, Protests (Announce rulings), or the Discord page, Post tab', "Posts every penalty ruling that is not on Discord yet, together (one post per round). Nothing posts by itself when you rule. A dismissed protest is never posted and nobody who filed is named. Reopening a ruling lets its new ruling be posted again."],
         ['Change the Discord poster\'s name', 'Announce.gs', "Edit NAME in RC_ANN at the top, paste the file in, save and deploy a new version. Every post uses that one name and the picture assets/images/discord_press.png on the website. After swapping the picture, raise AVATAR_V by one so Discord loads the new one."],
-        ['Turn result emails or Discord alerts on or off', 'The Sheet, Race Club menu', "Result emails: turn on or off, Discord alerts: set the webhook."],
+        ['Turn result emails on or off', 'The Sheet, Race Club menu', "Result emails: turn on or off."],
+        ['Turn Discord alerts on or off, or change their webhook', 'Discord page, Automation and Channels tabs', "Admin alerts has a switch and a channel like every other post; its webhook is set on the Channels tab."],
         ['A new admin tool or a new page', 'A new .html file, a .js file, raceroom-hub.js', "Copy a small existing page such as members.html. Give it data-rr-main and data-rr-title. Add its tile in raceroom-hub.js, its sub-tabs in TABSETS if it has any, and a line in this documentation."]
       ])
     ]),
