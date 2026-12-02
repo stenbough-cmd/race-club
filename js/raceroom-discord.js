@@ -1,6 +1,6 @@
 /* Race Club admin: Discord.
    Automation tab: a switch for every kind of automatic post, the channel each one goes to, and one pause for all automatic posts to members.
-   Channels tab: the channels (name and webhook address). Two are built in: Announcements (members) and Admin alerts. Add more and send any kind of post to any of them.
+   Channels tab: the channels (name and webhook address). Two are built in: Announcements (members) and Alerts. Add more and send any kind of post to any of them.
    Post tab: post any of the usual posts by hand (results, a story, news, a season set up or ended, the next race, the reminders, steward rulings) and write a custom message.
    Activity tab: the latest Discord lines of the admin log.
    A switch only stops AUTOMATIC posts. A post sent from the Post tab always goes out, to the channel set on the Automation tab.
@@ -152,7 +152,7 @@
 
   function drawChan() {
     var box = shell(views.chan, 'Channels',
-      'Each channel is a Discord channel with a webhook address. Announcements is for members and Admin alerts is for you only; add more if you want, for example one for results. ' + HOOK_HELP +
+      'Each channel is a Discord channel with a webhook address. Announcements is for members and Alerts is for you only; add more if you want, for example one for results. ' + HOOK_HELP +
       ' Treat the addresses like passwords: anyone who has one can post in that channel.');
     if (!box) return;
     draft.channels.forEach(function (c) { box.appendChild(channelRow(c)); });
