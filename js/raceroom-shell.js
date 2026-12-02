@@ -1170,6 +1170,7 @@
     [/^(delete|remove|clear)\b/i, 'trash'],
     [/^(create|new\b|add (?!context))/i, 'create'],
     [/^(publish|upload)\b/i, 'publish'],
+    [/^announce\b/i, 'chat'],
     [/^(export|load)\b/i, 'download'],
     [/^(refresh|reading|try again)/i, 'refresh'],
     [/^(rewrite|retry)\b/i, 'redo'],

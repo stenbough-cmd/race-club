@@ -167,6 +167,7 @@
         ['Scoring.gs', "The scoring rules: class order, points, DNF and DSQ, bonuses, drop weeks, standings."],
         ['Publish.gs', "Builds the public data and writes league.js to race-club-data. Also the text of the Season page."],
         ['Stories.gs', "The story writer (Gemini): its instructions, the facts it gets, the pictures, the season memory."],
+        ['Announce.gs', "Everything posted to the members' Discord channel: the poster's name (RC_ANN.NAME, one line to change), the detailed posts for results, stories, news, a season set up or ended, the next race, and the test posts."],
         ['Stewarding.gs', "Protests, penalties, car and class flags, and the email when a protest form locks."],
         ['News.gs', "The News Editor: your posts, and editing, withdrawing and deleting stories."],
         ['EndSeason.gs', "End season, Reopen season, Clear test data."]
@@ -200,7 +201,7 @@
         ['SESSION_EPOCH', "Changing it logs every admin out."],
         ['NOTIFY_EMAIL', "on or off: the email when a round is posted."],
         ['NOTIFY_DISCORD_WEBHOOK', "The Discord webhook for alerts. Optional."],
-        ['ANNOUNCE_DISCORD_WEBHOOK', "The webhook of the members' Discord channel. When set, the site posts there when results go live, a story or news post is published, a season is set up or ended. Set it with Race Club > Discord announcements. Optional."],
+        ['ANNOUNCE_DISCORD_WEBHOOK', "The webhook of the members' Discord channel. When set, the site posts there when results go live, a story or news post is published, a season is set up or ended, and when an admin presses Announce next race (Results, Rounds, or the Race Club menu). Each post carries the real details (podium, picture, start of the story, calendar, cars). Set it with Race Club > Discord announcements. Optional."],
         ['GITHUB_TOKEN, GITHUB_REPO, GITHUB_BRANCH', "Publishing to race-club-data. Set with Race Club > Publish: set up GitHub. The token is fine-grained: Contents read and write on that one repository."],
         ['GEMINI_API_KEY', "The story writer's key. It never leaves Apps Script."],
         ['GEMINI_MODEL', "The model the writer uses. If missing, the default in Stories.gs is used."],
@@ -246,6 +247,8 @@
         ['Admin button icons', 'js/raceroom-shell.js, ICONS; js/raceroom-hub.js', "Each admin button names an icon in raceroom-hub.js. Icons are drawn in ICONS in the shell. The button look is .rr-tool in css/race-club.css."],
         ['The server banner picture', 'js/raceroom-admin.js, SERVER_IMAGE', "If the picture is uploaded again in the server tool it gets a new address. Copy it from an exported file's Thumbnail."],
         ['Add an admin, change a password, log everyone out', 'The Sheet, Race Club menu', "Add an admin or change a password, Log every admin out."],
+        ['Post the next race to Discord', 'Results, Rounds (Announce next race), or the Sheet, Race Club menu', "Posts when the server opens, the track, the cars and who leads. It only goes out when you press it. To see how any post looks first, use Race Club > Discord announcements: send a test."],
+        ['Change the Discord poster\'s name', 'Announce.gs', "Edit NAME in RC_ANN at the top, paste the file in, save and deploy a new version. The picture is assets/images/discord_bot.png on the website."],
         ['Turn result emails or Discord alerts on or off', 'The Sheet, Race Club menu', "Result emails: turn on or off, Discord alerts: set the webhook."],
         ['A new admin tool or a new page', 'A new .html file, a .js file, raceroom-hub.js', "Copy a small existing page such as members.html. Give it data-rr-main and data-rr-title. Add its tile in raceroom-hub.js, its sub-tabs in TABSETS if it has any, and a line in this documentation."]
       ])
