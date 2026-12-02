@@ -1195,7 +1195,10 @@ a.rr-btn { text-decoration: none; }
 }
 
 /* About Race Club page: short sections with a heading each, and bullet lists instead of long paragraphs */
-.rr-about { max-width: 760px; }
+.rr-about-cols { display: grid; gap: 24px 32px; }
+.rr-about-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rr-about-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (orientation: portrait) { .rr-about-two, .rr-about-three { grid-template-columns: minmax(0, 1fr); } }
 .rr-about .rr-heading { margin: 32px 0 12px; padding-top: 16px; border-top: 1px solid var(--rr-line); }
 .rr-about-lead { font-size: 20px; font-weight: 600; line-height: 1.4; }
 .rr-about-list { margin: 0 0 16px; padding: 0; list-style: none; }
