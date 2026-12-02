@@ -23,6 +23,9 @@
   /* The short legal notice shown at the bottom of every page. The full text is on legal.html. */
   /* The site version, shown in the footer of every page. Change it here and nowhere else each time the site is updated. */
   var VERSION = '2.6.0';
+  /* The league's Discord invite and admin email. The one place to change them is js/config.js; these are only the fallback. */
+  var DISCORD_URL = (window.RC_CONFIG && window.RC_CONFIG.discord) || 'https://discord.gg/UxWgwDwc9U';
+  var ADMIN_EMAIL = (window.RC_CONFIG && window.RC_CONFIG.email) || 'admin@raceclubonline.com';
   var LEGAL_SHORT = 'Race Club is an independent community-run sim racing league and is not affiliated with, endorsed by, or sponsored by RaceRoom, KW Studios, RaceRoom Entertainment AG, any racing team, vehicle manufacturer, race circuit, racing series, or trademark owner. All trademarks, logos, team names, liveries, vehicle names, and circuit names are the property of their respective owners and are used for identification and informational purposes only.';
   var TABSETS = {
     leaderboards: [
@@ -42,6 +45,7 @@
     /* Public Help: the league rules in short. */
     help: [
       ['league', 'The league'],
+      ['conduct', 'Race Conduct'],
       ['points', 'Points'],
       ['penalties', 'Penalties']
     ],
@@ -140,6 +144,8 @@
     refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 6 9-6"/>',
     close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
     trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>'
   };
@@ -382,6 +388,10 @@
   var legalLink = el('a', 'rr-legal-link', 'Legal Disclaimer');
   legalLink.href = 'legal.html';
   legal.appendChild(legalLink);
+  var discordLink = el('a', 'rr-legal-link', 'Join our Discord');
+  discordLink.href = DISCORD_URL; discordLink.target = '_blank'; discordLink.rel = 'noopener';
+  legal.appendChild(document.createTextNode(' '));
+  legal.appendChild(discordLink);
   add(bottom, legal, el('div', 'rr-version', 'Version ' + VERSION));
 
   /* Previous / next links that sit just above the footer line. Only the Leaderboards sub-tabs and a news story
@@ -508,6 +518,7 @@
 
   /* ================= Shared builders (the only way to make these parts) ================= */
   var RR = {};
+  RR.discord = DISCORD_URL; RR.email = ADMIN_EMAIL;
   RR.el = el;
   RR.add = add;
   RR.refresh = showTab;

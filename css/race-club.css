@@ -334,6 +334,7 @@ button, select { font-family: inherit; }
 .rr-legal-text { margin-right: 8px; }
 .rr-legal-link { color: var(--rr-text); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .rr-legal-link:hover, .rr-legal-link:focus-visible { text-decoration: underline; }
+.rr-legal-link + .rr-legal-link { margin-left: 16px; }
 
 /* ---------- Big block that is a link: stays the same size, white border on hover (like the top buttons) ---------- */
 .rr-block-link { border: 1px solid transparent; transition: border-color var(--rr-speed) ease; }

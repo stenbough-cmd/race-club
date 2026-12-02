@@ -1,17 +1,18 @@
 /* Race Club public Help page: the league rules in short.
-   Three tabs: The league (format and how a round goes), Points (how a race scores), Penalties (stewarding and protests).
+   Four tabs: The league (format and how a round goes), Race Conduct (how we expect drivers to race), Points (how a race scores), Penalties (stewarding and protests).
    The text is plain and written here. If a rule changes in the league, change it here too (Website Documentation, "How to change things").
    Built only from the shared builders in raceroom-shell.js (RR.*). */
 (function () {
   'use strict';
   var RR = window.RR, el = RR.el, add = RR.add;
 
-  function panel(title, items) {
+  function panel(title, items, extra) {
     var p = el('div', 'rr-panel rr-stack');
     p.appendChild(RR.heading(title));
     var ul = el('ul', 'rr-body rr-list');
     items.forEach(function (t) { ul.appendChild(el('li', '', t)); });
     p.appendChild(ul);
+    if (extra) { var a = extra.querySelector('a'); if (a) { a.target = '_blank'; a.rel = 'noopener'; } p.appendChild(extra); }
     return p;
   }
   function stack() {
@@ -27,7 +28,7 @@
       "A round is one night on a dedicated server: practice, qualifying, then one or more races. The season page shows the exact format.",
       "Join in Discord to get the server name and, if the league has one, its password. There is no sign up on this site. You are in a season once you finish a session in one of its rounds.",
       "Names, results and lap times are public."
-    ]),
+    ], RR.row(RR.linkButton('Join the Discord', RR.discord, 'chat'))),
     panel('One car for the season', [
       "Pick one car and class and stay in it all season. The first class you race in is your class for the whole season, and you can only ever score points in it.",
       "Results in any other class are never counted, and the stewards are told about them as soon as the results are uploaded. Racing a later round in another car can also get you disqualified from that night.",
@@ -38,6 +39,39 @@
       "The results are checked and posted on the site. The race story is written later, when the organizers press Write story.",
       "Protests stay open for 12 hours after the scheduled start of the round. After that the round counts in the standings, once every protest is ruled.",
       "At the end of the season the champion of each class is crowned."
+    ])
+  ));
+
+  /* ---------------- Race Conduct ---------------- */
+  add(RR.view('conduct'), stack(
+    panel('The standard', [
+      "Race Club follows the standard rules of motorsport. Race hard, race clean, and leave the other driver room.",
+      "No blocking. Pick one line to defend and hold it. Do not move to cover a car that is already alongside or close behind.",
+      "No weaving. Do not swing from side to side to slow a car behind you.",
+      "Race the driver next to you. Give them a car width of room, and expect the same back.",
+      "Rejoin safely. After a spin or an off, wait until the track is clear, then rejoin without crossing the path of anyone at speed.",
+      "Not everyone will finish first. Good racing is a fight over every position, not only the lead."
+    ]),
+    panel('Braking and closing up', [
+      "Brake earlier. A gap of 0.3 seconds at 30 km/h is much smaller in distance than 0.3 seconds at 150 km/h. At 150 km/h, if you both brake at the same moment, you will hit the car in front.",
+      "Learn to modulate the brakes. When you are following someone, brake sooner and ease the pedal. If you leave enough space, you can choose how close you get without crashing.",
+      "Release the brakes if someone is coming up fast from behind. Do not stare at the mirror. Keep moving and let them go by or around you."
+    ]),
+    panel('Racing and defending', [
+      "Race your opponents. Do not race for the win. During the race think only about who is in front of you and who is behind you. That is how you improve your racecraft and have more fun.",
+      "Choose the corners where you will not pass. Do not force a move at a corner you know is risky. Another chance will come.",
+      "Practice different lines through the braking zones. It takes less than 10 minutes to drive around the track on the inside line before each race.",
+      "When you defend, be predictable and make your intentions clear. The other driver should always know where you are going."
+    ]),
+    panel('Lapping and being lapped', [
+      "If you are the faster car, pass the slower car safely, in the proper zones.",
+      "If you are the slower car, do not focus on the faster car passing. Just drive normally and be predictable.",
+      "If you are off the racing line, brake earlier so you do not run wide, miss the corner, or ruin someone else\u2019s race."
+    ]),
+    panel('When things go wrong', [
+      "Accidents will happen. It is okay. Breathe. These are high performance cars, and even when everyone does everything right, drivers will touch.",
+      "Do not abandon the race. A race needs leaders, a middle of the pack and slower drivers, and it is most exciting with a mix of all of them. Leaving early makes the race worse for everyone.",
+      "If something happened that the game missed, see Penalties for how to file a protest. Breaking these rules can lead to a penalty."
     ])
   ));
 
@@ -57,7 +91,7 @@
     ]),
     panel('Dropped rounds and ties', [
       "Each season drops its worst rounds. A round you missed counts as zero and is dropped first. Bonus points go with the round they were earned in.",
-      "Penalty points are taken off your season total. They stay even when the round they came from is dropped. A total can go below zero.",
+      "Penalty points are taken off your season total. They stay even when the round they came from is dropped. Your points for a night and for the season can never go below zero, so a penalty only takes away points you actually have.",
       "Drivers are ranked inside their own class only. Drivers from different classes are never ranked together.",
       "If two drivers in a class have the same points, the one with more wins is ahead. If that is level, the one with more second places, then more third places, and so on down the finishing order. If they are still level, the one who reached their best result first, in an earlier round, is ahead.",
       "Finishing places count from every race you finished, including races in a dropped round. Rounds still waiting out their protest window do not count yet, for points or for this tie-break."
@@ -89,7 +123,7 @@
     panel('Good to know', [
       "A ruling never changes the race result itself. It is added on top, and it can be reversed.",
       "The league can ban a driver from its servers.",
-      "A driver can ask to be left out of the news stories by name. The story calls them the driver of their car."
+      "A driver can ask to be left out of the news stories by name by emailing the admin (the link is on the About page). The story then calls them the driver of their car."
     ])
   ));
 })();
