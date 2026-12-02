@@ -248,7 +248,7 @@
         ['The server banner picture', 'js/raceroom-admin.js, SERVER_IMAGE', "If the picture is uploaded again in the server tool it gets a new address. Copy it from an exported file's Thumbnail."],
         ['Add an admin, change a password, log everyone out', 'The Sheet, Race Club menu', "Add an admin or change a password, Log every admin out."],
         ['Post the next race to Discord', 'Results, Rounds (Announce next race), or the Sheet, Race Club menu', "Posts when the server opens, the track, the cars and who leads. It only goes out when you press it. To see how any post looks first, use Race Club > Discord announcements: send a test."],
-        ['Change the Discord poster\'s name', 'Announce.gs', "Edit NAME in RC_ANN at the top, paste the file in, save and deploy a new version. The picture is assets/images/discord_bot.png on the website."],
+        ['Change the Discord poster\'s name', 'Announce.gs', "Edit NAME in RC_ANN at the top, paste the file in, save and deploy a new version. Every post uses that one name and the picture assets/images/discord_press.png on the website. After swapping the picture, raise AVATAR_V by one so Discord loads the new one."],
         ['Turn result emails or Discord alerts on or off', 'The Sheet, Race Club menu', "Result emails: turn on or off, Discord alerts: set the webhook."],
         ['A new admin tool or a new page', 'A new .html file, a .js file, raceroom-hub.js', "Copy a small existing page such as members.html. Give it data-rr-main and data-rr-title. Add its tile in raceroom-hub.js, its sub-tabs in TABSETS if it has any, and a line in this documentation."]
       ])
