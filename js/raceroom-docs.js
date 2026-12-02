@@ -167,7 +167,7 @@
         ['Scoring.gs', "The scoring rules: class order, points, DNF and DSQ, bonuses, drop weeks, standings."],
         ['Publish.gs', "Builds the public data and writes league.js to race-club-data. Also the text of the Season page."],
         ['Stories.gs', "The story writer (Gemini): its instructions, the facts it gets, the pictures, the season memory."],
-        ['Reminders.gs', "The two race reminders in Discord: 8:00 on race day and 30 minutes before the server opens. Only one one-time trigger exists at a time; it posts, deletes itself and sets the next one. Change the hour and lead time in RC_REMIND at the top."],
+        ['Reminders.gs', "The two race reminders in Discord: 8:00 on race day and 30 minutes before the server opens. Only one one-time trigger exists at a time; it posts, deletes itself and sets the next one. It also groups steward rulings: a penalty waits 10 minutes and rulings made in that time go out as one post. Change the hours, lead time and delay in RC_REMIND at the top."],
         ['Announce.gs', "Everything posted to the members' Discord channel: the poster's name (RC_ANN.NAME, one line to change), the detailed posts for results, stories, news, a season set up or ended, the next race, and the test posts."],
         ['Stewarding.gs', "Protests, penalties, car and class flags, and the email when a protest form locks."],
         ['News.gs', "The News Editor: your posts, and editing, withdrawing and deleting stories."],
