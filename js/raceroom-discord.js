@@ -2,7 +2,7 @@
    Automation tab: a switch for every kind of automatic post, the channel each one goes to, and one pause for all automatic posts to members.
    Channels tab: the channels (name and webhook address). Two are built in: Announcements (members) and Alerts. Add more and send any kind of post to any of them.
    Post tab: post any of the usual posts by hand (results, a story, news, a season set up or ended, the next race, the reminders, steward rulings) and write a custom message.
-   Activity tab: the latest Discord lines of the admin log.
+   Activity tab: every post and alert the Sheet logged (Sent, Failed or Skipped), with filters, a Resend button on a failed row and Clear all activity.
    A switch only stops AUTOMATIC posts. A post sent from the Post tab always goes out, to the channel set on the Automation tab.
    The webhook addresses are secrets: they are only ever sent to a signed-in admin and never appear in the public league data.
    Everything is read in one request when the page opens and again after a save or a post made here (never on a timer).
@@ -17,6 +17,7 @@
   var msg = { auto: null, chan: null, post: null, log: null };
   var picks = {};   // the item chosen for each "post by hand" row
   var custom = { channel: '', title: '', text: '', link: '', image: '' };
+  var logFilter = { status: 'all', kind: 'all' };   // the two filters of the Activity tab
   var customKey = 0;   // changes after a successful post so the boxes are drawn empty again
 
   var HOOK_HELP = 'In Discord: right-click the channel > Edit Channel > Integrations > Webhooks > New Webhook > Copy Webhook URL.';
@@ -33,6 +34,9 @@
     if (e === 'nothing') return 'There is nothing to post for that choice.';
     if (e === 'no-rulings') return 'No ruling is waiting: every penalty ruling is already on Discord.';
     if (e === 'discord') return 'Discord did not accept the post. Check the webhook address on the Channels tab.';
+    if (e === 'not-failed') return 'That row is not a failed post any more.';
+    if (e === 'no-row') return 'That row is gone. Press Refresh.';
+    if (e === 'no-payload') return 'That post was too big to keep, so it cannot be sent again. Post it again from the Post tab.';
     if (e === 'text-needed') return 'Write a message first.';
     if (e === 'bad-link') return 'The link must be a page of this site (for example news.html) or a full https address.';
     if (e === 'bad-image') return 'The picture address must start with https://.';
@@ -107,19 +111,19 @@
 
   function drawAuto() {
     var box = shell(views.auto, 'Automatic posts',
-      'A switch turns one kind of automatic post on or off, and the channel says where it goes. A post you send yourself from the Post tab always goes out, even when its switch is off. Nothing is saved until you press Save settings.');
+      'A switch turns one kind of automatic post on or off, and the Sent to column says which channel gets it. To use an extra channel, add it on the Channels tab, then choose it here. A post you send yourself from the Post tab always goes out, even when its switch is off. Nothing is saved until you press Save settings.');
     if (!box) return;
     box.appendChild(RR.checkbox('Pause every automatic post to members (admin alerts keep working)', function (v) { draft.paused = v; }, draft.paused));
     var rows = data.types.filter(function (t) { return t.group !== 'manual'; });
     box.appendChild(RR.table([
-      { key: 'what', label: 'Post' }, { key: 'on', label: 'Automatic' }, { key: 'ch', label: 'Goes to' }
+      { key: 'what', label: 'Post' }, { key: 'on', label: 'Automatic' }, { key: 'ch', label: 'Sent to' }
     ], rows.map(function (t) {
       return { cells: { what: RR.cell(t.label, t.note), on: RR.checkbox('On', function (v) { draft.routes[t.key].on = v; }, draft.routes[t.key].on), ch: channelPick(t.key) } };
     }), 'No posts.'));
     var manual = data.types.filter(function (t) { return t.group === 'manual' && t.key !== 'custom'; });
     box.appendChild(RR.heading('Posts you send by hand'));
     box.appendChild(el('p', 'rr-body', 'These never post by themselves. Choose where they go.'));
-    box.appendChild(RR.table([{ key: 'what', label: 'Post' }, { key: 'ch', label: 'Goes to' }], manual.map(function (t) {
+    box.appendChild(RR.table([{ key: 'what', label: 'Post' }, { key: 'ch', label: 'Sent to' }], manual.map(function (t) {
       return { cells: { what: RR.cell(t.label, t.note), ch: channelPick(t.key) } };
     }), 'No posts.'));
     var probs = routeProblems();
@@ -150,12 +154,21 @@
     return RR.row.apply(null, row);
   }
 
+  /* One line under a channel: the kinds of post that go to it right now (from the settings being edited). */
+  function receivesText(c) {
+    if (!c.id) return 'Save settings first, then choose this channel in the Sent to column on the Automation tab.';
+    var list = data.types.filter(function (t) { return draft.routes[t.key] && draft.routes[t.key].channel === c.id; }).map(function (t) {
+      return t.label + (t.group !== 'manual' && !draft.routes[t.key].on ? ' (off)' : '');
+    });
+    return list.length ? 'Gets: ' + list.join(', ') + '.' : 'Nothing is sent here yet. Choose this channel in the Sent to column on the Automation tab.';
+  }
+
   function drawChan() {
     var box = shell(views.chan, 'Channels',
       'Each channel is a Discord channel with a webhook address. Announcements is for members and Alerts is for you only; add more if you want, for example one for results. ' + HOOK_HELP +
       ' Treat the addresses like passwords: anyone who has one can post in that channel.');
     if (!box) return;
-    draft.channels.forEach(function (c) { box.appendChild(channelRow(c)); });
+    draft.channels.forEach(function (c) { box.appendChild(channelRow(c)); box.appendChild(el('p', 'rr-body', receivesText(c))); });
     var extras = draft.channels.filter(function (c) { return !c.builtin; }).length;
     var addBtn = RR.button('Add channel', function () {
       draft.channels.push({ id: '', name: '', webhook: '', builtin: false });
@@ -247,17 +260,65 @@
 
   /* ---------------- Activity ---------------- */
 
+  var STATUS_OPTIONS = [['all', 'All'], ['Sent', 'Sent'], ['Failed', 'Failed'], ['Skipped', 'Skipped'], ['Resent', 'Resent']];
+  var KIND_OPTIONS = [['all', 'All'], ['alerts', 'Alerts'], ['posts', 'Posts']];
+
+  /* A segment with the remembered option pressed (RR.segment starts on the first one). */
+  function segment(opts, value, onChange) {
+    var seg = RR.segment(opts, onChange);
+    Array.prototype.forEach.call(seg.children, function (b, i) { b.setAttribute('aria-pressed', opts[i][0] === value ? 'true' : 'false'); });
+    return seg;
+  }
+
+  /* A small label above a control (RR.kv only takes text). */
+  function labeled(text, node) { return add(el('div', 'rr-kv'), RR.label(text), node); }
+
+  function resendButton(a) {
+    return RR.confirmButton('Resend', 'Confirm resend to Discord', function () {
+      RR.api('discordResend', { id: a.id }).then(function (res) {
+        msg.log = res && res.ok ? { text: 'Sent again: ' + (a.title || a.kindLabel), kind: 'ok' }
+          : { text: 'Not sent. ' + problem(res) + (res && res.detail ? ' (' + res.detail + ')' : ''), kind: 'warn' };
+        load();
+      });
+    });
+  }
+
+  function clearButton() {
+    return RR.confirmButton('Clear all activity', 'Confirm clear all activity', function () {
+      RR.api('discordClearLog', {}).then(function (res) {
+        msg.log = res && res.ok ? { text: 'Cleared ' + plural(res.cleared, 'row', 'rows') + ' from this page and the Sheet.', kind: 'ok' } : { text: 'Not cleared. Try again.', kind: 'warn' };
+        load();
+      });
+    });
+  }
+
   function drawLog() {
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
     if (busy) refresh.disabled = true;
-    var box = shell(views.log, 'Activity', 'The latest Discord lines of the admin log: what was posted, and anything Discord refused.');
+    var box = shell(views.log, 'Activity', 'Every post and alert, with whether it was sent, failed or skipped. A failed row has a Resend button. Skipped means its switch was off, posts were paused or the channel had no webhook.');
     if (!box) return;
-    box.appendChild(RR.row(refresh));
+    var act = data.activity, c = act.counts;
+    box.appendChild(RR.statRow([
+      RR.stat('Failed', c.Failed, c.Failed ? 'Press Resend on the row' : 'Nothing to fix'), RR.stat('Sent', c.Sent), RR.stat('Skipped', c.Skipped), RR.stat('Resent', c.Resent)
+    ], true));
+    box.appendChild(RR.row(
+      labeled('Show', segment(STATUS_OPTIONS, logFilter.status, function (v) { logFilter.status = v; drawLog(); })),
+      labeled('Type', segment(KIND_OPTIONS, logFilter.kind, function (v) { logFilter.kind = v; drawLog(); })),
+      refresh, clearButton()
+    ));
+    var rows = act.rows.filter(function (a) {
+      return (logFilter.status === 'all' || a.status === logFilter.status) && (logFilter.kind === 'all' || (logFilter.kind === 'alerts' ? a.alert : !a.alert));
+    });
     box.appendChild(RR.table([
-      { key: 'when', label: 'When', sorted: true }, { key: 'who', label: 'By' }, { key: 'what', label: 'What' }
-    ], data.activity.map(function (a) {
-      return { cells: { when: a.when, who: a.admin, what: RR.cell(a.action, a.detail) } };
-    }), 'Nothing yet.'));
+      { key: 'when', label: 'When', sorted: true }, { key: 'kind', label: 'Kind' }, { key: 'ch', label: 'Channel' }, { key: 'status', label: 'Status' },
+      { key: 'what', label: 'What' }, { key: 'by', label: 'By' }, { key: 'act', label: '' }
+    ], rows.map(function (a) {
+      var detail = a.detail + (a.status === 'Failed' && !a.canResend ? ' Post it again from the Post tab.' : '');
+      return { cells: { when: a.when, kind: a.alert ? 'Alert' : a.kindLabel, ch: a.channel || '-', status: a.status === 'Failed' ? el('span', 'rr-red', a.status) : a.status,
+        what: RR.cell(a.title || a.kindLabel, detail), by: a.by, act: a.canResend ? resendButton(a) : '' } };
+    }), act.total ? 'Nothing matches these filters.' : 'Nothing yet.'));
+    if (act.total > act.rows.length) box.appendChild(el('p', 'rr-body', 'Showing the newest ' + act.rows.length + ' of ' + act.total + ' rows. The Sheet keeps the newest 1,000 in its DiscordLog tab.'));
+    note(box, 'log');
   }
 
   function drawAll() { drawAuto(); drawChan(); drawPost(); drawLog(); }

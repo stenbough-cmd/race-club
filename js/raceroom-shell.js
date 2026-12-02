@@ -1184,7 +1184,7 @@
     [/^announce\b/i, 'chat'],
     [/^(export|load)\b/i, 'download'],
     [/^(refresh|reading|try again)/i, 'refresh'],
-    [/^(rewrite|retry)\b/i, 'redo'],
+    [/^(rewrite|retry|resend)\b/i, 'redo'],
     [/^(reopen|undo|restore)\b/i, 'undo'],
     [/^(confirm|use this file|approve)\b/i, 'check'],
     [/^(deny|dsq|cancel round)/i, 'deny'],
