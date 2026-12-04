@@ -162,7 +162,7 @@
     box.appendChild(RR.heading('Round ' + f.n + ' · ' + f.name));
     box.appendChild(RR.row(RR.kv('Before this round', f.lockedCar + ' (' + f.lockedClass + ')'), RR.kv('Used in this round', f.usedCar + ' (' + f.usedClass + ')')));
     if (f.classChange) box.appendChild(RR.notice('A driver can only score in one class. Their results in ' + f.usedClass + ' are not counted in the results or the points, whatever you decide here. A DSQ also takes away the races they did in their own class that night.', 'warn'));
-    else box.appendChild(RR.notice('Whatever you decide, the car on their profile is now the one they raced last: ' + f.usedCar + '.', 'ok'));
+    else box.appendChild(RR.notice('Leave it: ' + f.usedCar + ' becomes their car on their profile and for the rest of the season. DSQ: they keep ' + f.lockedCar + ' as their car, and a later round in ' + f.usedCar + ' is flagged again.', 'ok'));
     if (f.lockedClass === 'Unknown class' || f.usedClass === 'Unknown class') box.appendChild(RR.notice('The class of one of these cars is not known (it may be missing from the car list). Check the round before you decide.', 'warn'));
     if (f.state === 'open') {
       if (!form || form.id !== flagKey(f)) form = { id: flagKey(f), comment: '' };
@@ -201,7 +201,7 @@
   function drawPolicy() {
     viewF.textContent = '';
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Car and class changes'),
-      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide. A class change never scores either way. A car change is allowed, and the car on the driver’s profile becomes the one they raced last. Only races count: qualifying in another class does not raise a flag.'));
+      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide. A class change never scores either way. For a car change, Leave it makes the new car the driver’s car (it shows on their profile) and a DSQ keeps their old car. Only races count: qualifying in another class does not raise a flag.'));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
     else {

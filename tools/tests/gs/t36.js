@@ -91,13 +91,23 @@ const rds=[{'Round ID':'a','Round':1},{'Round ID':'b','Round':2},{'Round ID':'c'
 const RS=[ rows(1,'a','1','10','X'), rows(1,'a','2','10','X'), rows(1,'a','3','10','X'),
   rows(2,'b','1','11','X'), rows(2,'b','2','10','X'), rows(2,'b','3','11','X'),
   rows(3,'c','1','11','X'), rows(3,'c','2','20','Y'), rows(3,'c','3','12','X') ];
-const scan=ctx.rcLockScan_(rds,id=>RS.filter(x=>x['Round ID']===id),r=>r['Class ID']);
-ok(scan.lock['1'].carId==='11'&&scan.lock['1'].cls==='X','car switch: driver 1 profile car is the last one raced (11)');
-ok(scan.changes.filter(c=>c.userId==='1').length===1&&scan.changes.find(c=>c.userId==='1').prevCar==='10','car switch: one flag, measured against the car before it');
-ok(scan.lock['1'].liveryId==='103','car switch: livery is the last one raced too');
-ok(scan.lock['3'].carId==='12'&&scan.changes.filter(c=>c.userId==='3').length===2,'two car switches in a row: two flags, profile car is the last (12)');
-ok(scan.lock['2'].carId==='10'&&scan.lock['2'].cls==='X','class change: class and car stay locked to the first ones');
+const S=(dec)=>ctx.rcLockScan_(rds,id=>RS.filter(x=>x['Round ID']===id),r=>r['Class ID'],dec);
+let scan=S({});
+ok(scan.lock['1'].carId==='10','car switch with no decision yet: the driver keeps the car they had (10)');
+ok(scan.changes.filter(c=>c.userId==='1').length===2&&scan.changes.every(c=>c.userId!=='1'||c.prevCar==='10'),'undecided: each later round in the new car is flagged against the old car');
+scan=S({'b|1':'dsq'});
+ok(scan.lock['1'].carId==='10'&&scan.changes.filter(c=>c.userId==='1').length===2,'DSQ for the car switch: they keep the old car (10), the next round in the new car is flagged again');
+scan=S({'b|1':'cleared'});
+ok(scan.lock['1'].carId==='11'&&scan.lock['1'].liveryId==='102','Leave it: the new car (11) and its livery become their car');
+ok(scan.changes.filter(c=>c.userId==='1').length===1,'Leave it: no flag in the next round in the same car');
+scan=S({'b|3':'cleared','c|3':'cleared'});
+ok(scan.lock['3'].carId==='12'&&scan.changes.filter(c=>c.userId==='3').length===2,'two switches, both left: profile car is the last (12), two flags');
+scan=S({'b|3':'dsq','c|3':'cleared'});
+ok(scan.lock['3'].carId==='12','a DSQ on the first switch and Leave it on the second: the second car (12) is theirs');
+scan=S({'c|2':'cleared'});
+ok(scan.lock['2'].carId==='10'&&scan.lock['2'].cls==='X','class change, even left: class and car stay locked');
 const cc=scan.changes.find(c=>c.userId==='2'); ok(cc&&cc.n===3&&cc.cls==='Y'&&cc.prevCls==='X','class change is flagged with the class it came from');
+ok(Object.keys(ctx.rcPolicyDecisions_([{'Protest ID':'policy','Type':'cleared','Round ID':'b','User ID':'1','Penalty ID':'P1'},{'Protest ID':'policy','Type':'dsq','Round ID':'c','User ID':'1','Penalty ID':'P2'},{'Type':'reverse','Reverses':'P2','Penalty ID':'P3'},{'Protest ID':'PR1','Type':'dsq','Round ID':'c','User ID':'9','Penalty ID':'P4'}])).join()==='b|1','decisions: a reversed one and a protest DSQ are not counted');
 /* qualifying in another class does not raise a flag; a race does */
 const QS=[ rows(1,'a','4','10','X'), rows(2,'b','4','10','X'), rows(2,'b','4','20','Y','Qualify'), rows(1,'a','5','10','X'), rows(2,'b','5','20','Y') ];
 const scanQ=ctx.rcLockScan_(rds,id=>QS.filter(x=>x['Round ID']===id),r=>r['Class ID']);
@@ -138,6 +148,7 @@ const cf=ctx.rcPolicyFlags_('S-E2E',T.Penalties,{}).find(f=>f.userId==='103'&&f.
 ok(cf&&!cf.classChange&&cf.state==='open','car change flag: not a class change');
 ok(ctx.rcBuildLeague_().seasons[0].policy.filter(x=>x.driver==='103').length===0,'a pending car change is not public');
 ok(ctx.rcRuleFlag_({roundId:'1000003',userId:'103',decision:'clear',comment:''},'Matt').ok===true,'car change: Leave it works');
+ok(ctx.rcPolicyDecisions_(T.Penalties)['1000003|103']==='cleared','Leave it is recorded as the decision the car lock reads');
 ok(ctx.rcBuildLeague_().seasons[0].policy.filter(x=>x.driver==='103').length===0,'a left car change is not public');
 /* bye weeks: the fixture rounds are on consecutive days, so test a bye after the last race and one before the first */
 T.Rounds.push({'Round ID':'B-1','Season ID':'S-E2E','Round':'','Type':'Bye','Date':'2026-11-10','Status':'Bye'});
