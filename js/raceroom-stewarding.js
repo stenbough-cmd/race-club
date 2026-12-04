@@ -69,7 +69,7 @@
       var c = form.choice;
       RR.api('ruleProtest', { protestId: p.id, outcome: c === 'dismiss' ? 'dismiss' : 'penalty', penalty: c === 'dismiss' ? '' : c, comment: form.comment }).then(function (res) {
         if (res && res.ok) {
-          done('Ruling saved for round ' + p.round + '.' + (res.unserved > 0 ? ' Only ' + res.taken + ' of the ' + res.due + ' points could be taken: the driver scored ' + res.taken + ' that night. The rest is not served and the public table says so.' : ''), res);
+          done('Ruling saved for round ' + p.round + '.' + (res.noResult ? ' The driver has no result in this round, so no points could be taken. The ruling is saved and the public table says so.' : res.unserved > 0 ? ' Only ' + res.taken + ' of the ' + res.due + ' points could be taken: the driver scored ' + res.taken + ' that night. The rest is not served and the public table says so.' : ''), res);
           if (res.unserved > 0) message.kind = 'warn';
         } else { message = { text: problem(res), kind: 'warn' }; draw(); }
       });

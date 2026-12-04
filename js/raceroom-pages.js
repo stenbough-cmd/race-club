@@ -168,7 +168,7 @@
   function seasonById(id) { return byId(D.seasons, id) || D.seasons[0]; }
   function roundOf(season, n) { return season.rounds.filter(function (r) { return r.n === n; })[0]; }
   function doneRounds(season) { return season.rounds.filter(function (r) { return r.done; }); }
-  /* A round counts toward the standings and the lap time boards once its protest window is over (the sample data has no such wait). */
+  /* A confirmed round counts toward the standings and the lap time boards at once. */
   function countedRounds(season) { return season.rounds.filter(function (r) { return r.done && r.counts !== false; }); }
   function roundCounts(season, n) { var r = season.rounds.filter(function (q) { return q.n === n; })[0]; return !!r && r.counts !== false; }
   function classesIn(season) { return D.classes.filter(function (c) { return season.results.some(function (r) { return r.cls === c.id; }); }); }

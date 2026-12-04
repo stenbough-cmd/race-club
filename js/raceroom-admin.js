@@ -351,6 +351,7 @@
     if (!cars.length) add('cars', 'Step 2: no cars are chosen.');
     if (!races().length) add('calendar', 'Step 6: there are no rounds.');
     else if (!S.calendar.date) add('calendar', 'Step 6: the first round date is missing.');
+    if (races().length && Number(S.points.dropWeeks) >= races().length) add('calendar', 'Step 6: Drop weeks (' + Number(S.points.dropWeeks) + ') has to be less than the number of rounds (' + races().length + ').');
     races().forEach(function (r, i) {
       var n = 'Round ' + (i + 1) + ': ', w = weekendOf(r), L = layoutIndex[r.layoutId];
       if (!r.time) add('calendar', n + 'the server online time is missing.');
@@ -819,6 +820,7 @@
     'no-address': 'The site is missing its service address (js/config.js).',
     'unreachable': 'The service could not be reached. Check your connection and try again.',
     'bad-season': 'The season needs a name before it can be created.',
+    'bad-drop': 'Drop weeks has to be less than the number of rounds.',
     'not-found': 'That season is no longer in the Sheet.',
     'has-results': 'Not deleted. This season already has race results in the Sheet.',
     'empty-password': 'Type a password, or tick No password.',

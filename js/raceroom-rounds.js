@@ -207,7 +207,7 @@
     var yes = RR.button(review.held ? 'Use this file' : 'Confirm results', null, false);
     RR.arm(yes, '', review.held ? 'Confirm: replace the live results' : 'Confirm: make these results live', function () { decide('confirmRound', r, review.fingerprint); });
     var no = RR.button('Deny', null, false);
-    RR.arm(no, '', 'Confirm deny: the file is kept but never used', function () { decide('denyRound', r, review.fingerprint); });
+    RR.arm(no, '', 'Confirm deny: the file is kept but never used' + (!review.held && p.rulings ? ', and ' + p.rulings + ' penalty or ruling' + (p.rulings === 1 ? '' : 's') + ' on this round ' + (p.rulings === 1 ? 'is' : 'are') + ' cancelled' : ''), function () { decide('denyRound', r, review.fingerprint); });
     box.appendChild(RR.row(yes, no, RR.button('Close', function () { review = null; draw(); })));
     return box;
   }

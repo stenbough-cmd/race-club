@@ -146,14 +146,14 @@
   /* Clear drivers: the Drivers tab only. Kept apart from Clear test data so a clear after real drivers have joined never removes them by accident. */
   function driversPanel() {
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Clear drivers'),
-      el('p', 'rr-body', 'Removes every driver from the Drivers tab, so the test drivers disappear from the website. Results are not touched. A driver is added again when a confirmed results file brings them in. Use it before the first real season, and not once real drivers have joined.'));
+      el('p', 'rr-body', 'Removes drivers from the Drivers tab, so the test drivers disappear from the website. Results are not touched. A driver who is banned or has Hide details on is kept. A driver is added again when a confirmed results file brings them in. Use it before the first real season, and not once real drivers have joined.'));
     var go = RR.button('Clear drivers', null, true);
     function unlocked() { return String(drvWord).trim() === (data && data.clearWord || 'CLEAR'); }
     function lock() { go.disabled = !unlocked(); }
     box.appendChild(RR.input({ label: 'Type CLEAR to unlock the button', value: drvWord, onChange: function (v) { drvWord = v; lock(); } }));
-    RR.arm(go, '', 'Confirm: remove every driver now', function () {
+    RR.arm(go, '', 'Confirm: remove the drivers now', function () {
       RR.api('clearDrivers', { word: drvWord }).then(function (res) {
-        if (res && res.ok) { drvWord = ''; done('Drivers cleared (' + res.cleared + ' removed).', res); } else fail(res);
+        if (res && res.ok) { drvWord = ''; done('Drivers cleared (' + res.cleared + ' removed' + (res.kept ? ', ' + res.kept + ' kept because they are banned or hidden' : '') + ').', res); } else fail(res);
       });
     }, function () {
       if (!unlocked()) { fail({ error: 'word' }); return false; }

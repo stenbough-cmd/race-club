@@ -127,7 +127,7 @@
     panel('Before the season', [
       list([
         "Results, Season tab: press Clear test data once, before Season 1. You type the word CLEAR. It empties results, protests, penalties, stories, posts, seasons and rounds. It keeps the admins, the drivers' own settings and the site options.",
-        "Clear drivers (same tab, its own button, also needs CLEAR) removes every driver from the Drivers tab so test drivers leave the website. Use it before Season 1 only.",
+        "Clear drivers (same tab, its own button, also needs CLEAR) removes the drivers from the Drivers tab so test drivers leave the website. A banned driver, or one with Hide details on, is kept. Use it before Season 1 only.",
         "Member Management: tick Blacklist for any driver who is banned. The ticks are written into the Bans list of every server file at export.",
         "Season Wizard: fill in the seven steps. A red exclamation on a step means something is missing. Create season saves it as the running season, with its server password (private). A season cannot be created while another is running, and a created season is never changed: delete it (only before it has results) and create it again. The Season Preview story is NOT written automatically: open News Editor, Story writer, add context, then press Write story.",
         "Export season (.zip) makes one server file per round, named round-NN-ID-track.json. Load each file in the RaceRoom server tool. The server name ends with the 7-digit Round ID, and the results address in the tool is the relay address."
@@ -136,13 +136,13 @@
     panel('Each round', [
       list([
         "The server posts the results. You get an alert, and the round shows Awaiting confirmation on Results, Rounds. Nothing is public yet.",
-        "Look at the results as the server sent them, then Confirm or Deny (both need two clicks). Confirm puts the results live and sends the public data. It does not write the story. Deny keeps the file in the Inbox and puts nothing live.",
+        "Look at the results as the server sent them, then Confirm or Deny (both need two clicks). Confirm puts the results live and sends the public data. It does not write the story. Deny keeps the file in the Inbox and puts nothing live. It also cancels the round's penalties and rulings, so they cannot apply to a later file.",
         "Once the results are live, go to the News Editor, Story writer tab: Context, then Write story (about a minute). If a story fails, press Retry story; Rewrite writes a written story again. The photos for each story are chosen there too. A changed photo shows in a written story at once.",
         "A newer file for a round that is still waiting replaces it. After a round is confirmed, a newer file is HELD and changes nothing until you confirm it.",
         "Cancel round works only for a round with no results. Restore brings it back.",
         "Stewarding, Protests: Review a protest, then rule on it: dismiss, 1, 3 or 5 points, or a DSQ for that race. Your comment is public, and a DSQ needs one. A ruling can be reopened or reversed.",
         "Stewarding, Car and class: a driver who raced another car or class than the one they started with. You choose a DSQ for the whole night, or Leave it. For a car change, Leave it makes the new car the driver's car for the rest of the season (it shows on their profile, and it stops further flags for it); a DSQ keeps their old car, and the next round in the new car is flagged again. Only races raise a flag (qualifying in another class does not). A driver can only score in the first class they raced in the season: results in another class are always left out of the standings whatever you decide, and the Protest rulings table on the public Penalties page shows the class change and your comment. An alert (Discord and email) goes out when a results file brings a new flag, and a season cannot be ended while a flag is open, and the flag appears the moment the file is uploaded (before Confirm too), with a red exclamation on the tab. Stewarding reads protests and these flags in one request.",
-        "A round counts in the standings once its window (scheduled start plus 12 hours) has ended and no protest is open.",
+        "A round counts in the standings as soon as you confirm it. A protest ruling can still change the points afterwards.",
         "Posted by the server lists everything the server sent and what happened to it. Upload by hand adds a results file yourself. It has the same checks but sends no alert.",
         "News Editor: write posts, edit a story with a reason (shown at the bottom of the story), withdraw and republish, or delete and undo."
       ])
@@ -273,7 +273,7 @@
       grid(['What you see', 'Look at', 'What to do'], [
         ['A round did not appear after the race', 'Results, Posted by the server, or the Inbox tab', "The Status and Note say why: no race session, nobody classified, duplicate, held or cancelled round. If the file is there, use Race Club > Results: read a round again."],
         ['The round is waiting and standings are missing it', 'Results, Rounds', "It needs Confirm. It counts in the standings as soon as it is confirmed."],
-        ['A confirmed round has the wrong results', 'Results, Rounds', "Press Void round. The results leave the standings and wait for your decision again: Confirm them again, or Deny them to send the round back to the schedule."],
+        ['A confirmed round has the wrong results', 'Results, Rounds', "Press Void round. The results leave the standings and wait for your decision again: Confirm them again, or Deny them to send the round back to the schedule. Deny also cancels the round's penalties and rulings, so they do not apply to a later file."],
         ['A race has to be moved to another day', 'Results, Rounds', "Press Move round on a round that has not been raced, pick the date and time, and confirm. The website, the protest window and the reminders follow. Update the RaceRoom server schedule yourself."],
         ['A story says results changed', 'News Editor', "A ruling, penalty or newer results file came after the story was written. Check it, or press Rewrite."],
         ['Standings or a page show old data', 'Results, Rounds', "Press Publish site data, then hard refresh (Cmd+Shift+R)."],
