@@ -6,19 +6,19 @@
   var RR = window.RR, el = RR.el, add = RR.add;
 
   var TILES = [
-    { title: 'News', desc: 'The latest from the league.', href: 'news.html' },
-    { title: 'League', desc: 'Standings, results and lap times.', href: 'leaderboards.html' },
-    { title: 'Drivers', desc: 'Comprehensive race reports.', href: 'drivers.html' },
-    { title: 'File a Protest', desc: 'Dispute an incident from a race.', href: 'protest.html' },
-    { title: 'Help and Rules', desc: 'The league, points and penalties.', href: 'help.html' },
-    { title: 'About Race Club', desc: 'What the league is and how it works.', href: 'about.html' }
+    { title: 'News', icon: 'news', desc: 'The latest from the league.', href: 'news.html' },
+    { title: 'League', icon: 'trophy', desc: 'Standings, results and lap times.', href: 'leaderboards.html' },
+    { title: 'Drivers', icon: 'members', desc: 'Comprehensive race reports.', href: 'drivers.html' },
+    { title: 'File a Protest', icon: 'protest', desc: 'Dispute an incident from a race.', href: 'protest.html' },
+    { title: 'Help and Rules', icon: 'book', desc: 'The league, points and penalties.', href: 'help.html' },
+    { title: 'About Race Club', icon: 'info', desc: 'What the league is and how it works.', href: 'about.html' }
   ];
 
   var main = document.querySelector('main');
   RR.fillContent();
   var grid = el('div', 'rr-news-grid rr-news-six');
   TILES.forEach(function (t) {
-    grid.appendChild(RR.promo({ title: t.title, desc: t.desc, href: t.href, tech: true, tag: t.tag, button: 'Open' }));
+    grid.appendChild(RR.promo({ title: t.title, desc: t.desc, icon: t.icon, href: t.href, tech: true, tag: t.tag, button: 'Open' }));
   });
   main.appendChild(add(el('div', 'rr-news'), grid));
 })();

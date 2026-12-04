@@ -157,6 +157,7 @@
     chat: '<path d="M4 5h16v11H9l-5 4z"/>',
     mail: '<rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 6 9-6"/>',
     close: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5h.01"/>',
     trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>'
   };
   function iconSvg(name) {
@@ -888,7 +889,7 @@
        the button is beside the block at the bottom. A tile with a button and a tile without one are then spaced the same. */
     /* A red tag (or the NOT YET tag) sits just above the title, with the date beside it when there is one. */
     var tags = soon || o.tag ? add(el('div', 'rr-promo-tags'), soon ? RR.tag('Not yet', true) : RR.tag(o.tag), o.meta ? el('span', 'rr-label', o.meta) : null) : null;
-    var text = add(el('div', 'rr-promo-text'), o.eyebrow ? el('div', 'rr-label rr-red', o.eyebrow) : null, tags, !tags && o.meta ? el('div', 'rr-label', o.meta) : null,
+    var text = add(el('div', 'rr-promo-text'), o.icon ? add(el('div', 'rr-promo-icon'), RR.icon(o.icon)) : null, o.eyebrow ? el('div', 'rr-label rr-red', o.eyebrow) : null, tags, !tags && o.meta ? el('div', 'rr-label', o.meta) : null,
       el('h3', 'rr-tile-title', o.title), el('p', 'rr-body', o.desc || ''));
     a.appendChild(add(el('div', 'rr-promo-foot'), text, soon ? null : el('span', 'rr-btn', o.button || 'Read')));
     return a;
