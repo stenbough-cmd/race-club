@@ -183,7 +183,7 @@
         if (form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'warn' }; draw(); return false; }
         return true;
       });
-      var leave = RR.button(f.classChange ? 'Erase results, no DSQ' : 'Allowed, leave it', null, false);
+      var leave = RR.button(f.classChange ? 'Erase results, no DSQ' : 'Allowed, no DSQ', null, false);
       RR.arm(leave, '', f.classChange ? 'Confirm: erase the results, no DSQ' : 'Confirm: the car change is allowed', function () {
         RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'clear', comment: form.comment }).then(function (res) {
           if (res && res.ok) done(f.classChange ? 'The results in the other class are erased. No DSQ.' : 'The car change is allowed.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
@@ -207,7 +207,7 @@
   function drawPolicy() {
     viewF.textContent = '';
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Car and class changes'),
-      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide. Class changes are not allowed: the results in the other class are erased either way, and you choose Erase results, DSQ or Erase results, no DSQ. For a car change, Allowed, leave it keeps the new car as the driver’s car (it shows on their profile right away) and Not allowed, DSQ gives them back their old car. Only races count: qualifying in another class does not raise a flag.'));
+      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide. Class changes are not allowed: the results in the other class are erased either way, and you choose Erase results, DSQ or Erase results, no DSQ. For a car change, Allowed, no DSQ keeps the new car as the driver’s car (it shows on their profile right away) and Not allowed, DSQ gives them back their old car. Only races count: qualifying in another class does not raise a flag.'));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
     else {
