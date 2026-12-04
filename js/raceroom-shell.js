@@ -340,6 +340,17 @@
   window.addEventListener('load', fitTopbar);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTopbar);
 
+  /* publicCrumb([['Home', 'index.html'], ['News', 'news.html'], ['Story']]) is the breadcrumb row: every part with a link is a link, the last part is the page you are on. */
+  function publicCrumb(parts) {
+    var nav = el('nav', 'rr-crumb');
+    nav.setAttribute('aria-label', 'Breadcrumb');
+    parts.forEach(function (part, i) {
+      if (i) nav.appendChild(el('span', 'rr-crumb-sep', '/'));
+      if (part[1] && i < parts.length - 1) { var a = el('a', 'rr-crumb-link', part[0]); a.href = part[1]; nav.appendChild(a); }
+      else nav.appendChild(el('span', 'rr-crumb-here', part[0]));
+    });
+    return nav;
+  }
   var head = el('div', 'rr-page-head');
   var title = el('h1', 'rr-page-title', body.getAttribute('data-rr-title') || '');
   var tools = el('div', 'rr-head-tools');
@@ -366,11 +377,7 @@
         if (refFile === 'driver.html') backName = 'Driver profile';
       }
     } catch (e) {}
-    var backCrumb = el('nav', 'rr-crumb'), backLink = el('a', 'rr-crumb-link', backName);
-    backCrumb.setAttribute('aria-label', 'Breadcrumb');
-    backLink.href = backHref;
-    add(backCrumb, backLink, el('span', 'rr-crumb-sep', '/'), el('span', 'rr-crumb-here', 'Driver profile'));
-    titleBox = add(el('div', 'rr-title-box'), backCrumb, title);
+    titleBox = add(el('div', 'rr-title-box'), publicCrumb([['Home', 'index.html'], [backName, backHref], ['Driver profile']]), title);
   } else if (isHub) {
     /* The admin hub starts with Log out / Admin. Log out is the only way to log out, and it takes two clicks. */
     var hubCrumb = el('nav', 'rr-crumb'), outBtn = el('button', 'rr-crumb-link rr-crumb-btn', 'Log out');
@@ -379,6 +386,11 @@
     outBtn.addEventListener('click', function () { armClick(outBtn, 'Confirm log out', logOut); });
     add(hubCrumb, outBtn, el('span', 'rr-crumb-sep', '/'), el('span', 'rr-crumb-here', 'Admin'));
     titleBox = add(el('div', 'rr-title-box'), hubCrumb, title);
+  } else if (body.getAttribute('data-rr-main') !== 'admin') {
+    /* Every public page starts with a breadcrumb: Home / This page. The home page shows just Home. A story is Home / News / Story. */
+    var pageName = body.getAttribute('data-rr-title') || '', pageId = body.getAttribute('data-rr-page');
+    var parts = pageId === 'home' ? [['Home']] : pageId === 'story' ? [['Home', 'index.html'], ['News', 'news.html'], ['Story']] : [['Home', 'index.html'], [pageName]];
+    titleBox = add(el('div', 'rr-title-box'), publicCrumb(parts), title);
   }
   add(head, titleBox, tools);
 
