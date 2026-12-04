@@ -66,8 +66,9 @@
       if (!posts.length) { main.appendChild(RR.empty('No posts yet.')); return; }
       var grid = el('div', 'rr-news-grid ' + (p === 1 && !portraitQuery.matches ? 'rr-news-first' : 'rr-news-rest'));
       items.forEach(function (n, i) {
+        var big = p === 1 && i === 0 && !portraitQuery.matches;   /* only the large card on the first page keeps the one-sentence synopsis */
         grid.appendChild(RR.promo({
-          feature: p === 1 && i === 0 && !portraitQuery.matches, tag: storyTag(n), meta: n.date, title: n.title, desc: n.desc,
+          feature: big, tag: storyTag(n), meta: n.date, title: n.title, desc: big ? n.desc : '',
           photo: n.photos && n.photos[0] && n.photos[0].src ? n.photos[0].src : '',
           href: 'story.html?id=' + encodeURIComponent(n.id)
         }));
@@ -825,6 +826,9 @@
     var penNights = {};
     rows.forEach(function (r) { if (r.x.penalty) penNights[r.x.season + '|' + r.x.round] = true; });
     st.penalties = Object.keys(penNights).length;
+    var roundSet = {};
+    rows.forEach(function (r) { roundSet[r.x.season + '|' + r.x.round] = true; });
+    st.rounds = Object.keys(roundSet).length;   /* rounds attended: each round once, however many races it had */
     st.hours = rows.reduce(function (n, r) { return n + r.x.laps * r.x.best; }, 0) / 3600000;
     st.points = D.seasons.reduce(function (n, s) { return n + ((sel === 'all' || s.id === sel) && s.totals[d.id] ? s.totals[d.id].total : 0); }, 0);
     st.incPerRace = st.races ? st.incidents / st.races : 0;
@@ -1092,7 +1096,7 @@
               classes.map(function (g) { var a = agg(g); return { cells: { cls: className(g.key), races: a.races, wins: a.wins, podiums: a.podiums, avg: a.avgFinish ? 'P' + p1(a.avgFinish) : '-' } }; }), 'No races yet.'));
         } else if (statPick === 'totals') {
           view = RR.totals([
-            { title: 'Driving', rows: [['Time on track', p1(st.hours) + ' h'], ['Laps', RR.num(st.laps)], ['Sessions', st.races], ['Rounds attended', st.races]] },
+            { title: 'Driving', rows: [['Time on track', p1(st.hours) + ' h'], ['Laps', RR.num(st.laps)], ['Rounds attended', st.rounds]] },
             { title: 'Racing', rows: [['Races', st.races], ['Finished', st.finished], ['Did not finish', st.dnf], ['Wins', st.wins], ['Podiums', st.podiums],
               ['Poles', st.poles], ['Fastest laps', st.fastest], ['Laps led', RR.num(st.led)]] },
             { title: 'Consistency', rows: [['Incident points', st.incidents], ['Incidents per race', p1(st.incPerRace)], ['Clean laps', pct(st.cleanLaps)],

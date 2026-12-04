@@ -12,7 +12,7 @@
   var el = RR.el, add = RR.add;
   var view = RR.view('rounds');
 
-  var data = null, busy = false, failed = false, seasonId = '', review = null, message = null, writing = false;
+  var data = null, busy = false, failed = false, seasonId = '', review = null, moving = null, message = null, writing = false;
 
   /* 2026-11-22 08:15 becomes 11/22/2026 08:15 */
   function dmy(text) {
@@ -59,7 +59,9 @@
     var e = res && res.error;
     if (e === 'changed') return 'A newer file arrived or the round changed, so nothing was done. Look at it again.';
     if (e === 'season-ended') return 'This season has ended, so its results cannot be confirmed. Reopen the season first (Season tab).';
-    if (e === 'has-results') return 'This round has results, so it cannot be cancelled.';
+    if (e === 'has-results') return 'This round has results, so it cannot be cancelled or moved.';
+    if (e === 'bad-date') return 'Choose a valid date.';
+    if (e === 'bad-time') return 'Choose a valid server start time.';
     if (e === 'not-live') return 'Only a confirmed round can be voided.';
     if (e === 'no-file') return 'The file of this round could not be found, so it cannot be voided.';
     if (e === 'file-waiting') return 'A newer file is already waiting for this round. Decide on that one.';
@@ -73,7 +75,7 @@
   }
   function done(text, kind, res) {
     message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'warn' : kind };
-    review = null;
+    review = null; moving = null;
     load();
   }
 
@@ -89,6 +91,32 @@
       });
     });
     return b;
+  }
+
+  /* ---------------- Move a round that has not been raced ---------------- */
+  function moveButton(r) {
+    return RR.button('Move round', function () { moving = { round: r, date: String(r.date || '').slice(0, 10), time: String(r.time || '') }; review = null; message = null; draw(); });
+  }
+  function movePanel() {
+    var r = moving.round, box = el('div', 'rr-panel rr-stack');
+    box.appendChild(RR.heading('Move round ' + r.n + ' · ' + r.track));
+    box.appendChild(el('p', 'rr-body', 'Changes the date and the server start time on the website, the protest window and the Discord reminders. It does not change the RaceRoom server: update its schedule yourself.'));
+    box.appendChild(RR.row(
+      RR.input({ label: 'Date', type: 'date', value: moving.date, onChange: function (v) { moving.date = v; } }),
+      RR.input({ label: 'Server online (' + (r.zone || 'league time') + ')', type: 'time', value: moving.time, onChange: function (v) { moving.time = v; } })));
+    var save = RR.button('Move round', null, false);
+    RR.arm(save, '', 'Confirm: move this round', function () {
+      RR.api('moveRound', { roundId: r.id, date: moving.date, time: moving.time }).then(function (res) {
+        if (res && res.ok) done('Round ' + r.n + ' is now on ' + dmy(res.date) + ' at ' + res.time + '.' + (res.outOfOrder ? ' The date is now out of order with the rounds next to it.' : '') + ' Update the RaceRoom server schedule yourself.', res.outOfOrder ? 'warn' : 'ok', res);
+        else { message = { text: problem(res), kind: 'warn' }; draw(); }
+      });
+    }, function () {
+      if (!moving.date) { message = { text: problem({ error: 'bad-date' }), kind: 'warn' }; draw(); return false; }
+      if (!moving.time) { message = { text: problem({ error: 'bad-time' }), kind: 'warn' }; draw(); return false; }
+      return true;
+    });
+    box.appendChild(RR.row(save, RR.button('Close', function () { moving = null; draw(); })));
+    return box;
   }
 
   /* ---------------- Void a confirmed round ---------------- */
@@ -222,7 +250,7 @@
         var st = statusOf(r), act = el('span', 'rr-form-row');
         if (r.waiting || r.held) act.appendChild(RR.button('Review', function () { openReview(r); }));
         else if (r.status === 'Provisional' || r.status === 'Final') act.appendChild(voidButton(r));
-        else if (r.status === 'Scheduled') act.appendChild(cancelButton(r, true));
+        else if (r.status === 'Scheduled') { act.appendChild(moveButton(r)); act.appendChild(cancelButton(r, true)); }
         else if (r.status === 'Cancelled') act.appendChild(cancelButton(r, false));
         return { cells: { n: 'Round ' + r.n, track: RR.cell(r.track, r.layout), date: RR.cell(dmy(r.date), (r.time ? r.time + ' ' : '') + r.zone),
           status: RR.cell(el('span', st[1], st[0]), st[2]), act: act } };
@@ -230,6 +258,7 @@
     }
     view.appendChild(box);
     if (review) view.appendChild(reviewPanel());
+    if (moving) view.appendChild(movePanel());
   }
 
   draw();

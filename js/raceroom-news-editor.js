@@ -290,6 +290,7 @@
   function fillEditor(box) {
     var item = form.key ? find(form.key) : null, isNew = !form.key;
     box.appendChild(RR.heading(isNew ? 'New post' : (item.label + ' · ' + stateWord(item.state))));
+    if (!isNew && item.stale) box.appendChild(RR.notice('Results changed after this story was written (a ruling, a penalty or a newer results file). Check that it is still right, or use Rewrite.', 'warn'));
     editNotice = el('div'); box.appendChild(editNotice); drawNotice();
     if (!isNew) box.appendChild(RR.row(RR.kv('Byline', item.edited && item.kind !== 'post' ? item.byline + ', edited by ' + 'Matt Stenzel' : item.byline), RR.kv('Date', dmy(item.date)),
       RR.kv('Earlier versions kept', String(item.changes)), RR.kv('Last edit', item.edited ? dmy(item.edited) + ': ' + item.editReason : '-')));

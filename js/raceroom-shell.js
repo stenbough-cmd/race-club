@@ -1203,6 +1203,8 @@
     [/^review\b/i, 'book'],
     [/^context\b/i, 'news'],
     [/^swap /i, 'redo'],
+    [/^void\b/i, 'deny'],
+    [/^move\b/i, 'forward'],
     [/^(move to cursor|see |older story)/i, 'forward'],
     [/^newer story/i, 'back'],
     [/^up$/i, 'up'],

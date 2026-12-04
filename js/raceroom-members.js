@@ -57,7 +57,7 @@
     main.textContent = '';
     var box = add(el('div', 'rr-panel rr-stack'),
       RR.heading('Members'),
-      el('p', 'rr-body', 'Everyone is allowed in until Blacklist is ticked. Blacklisted members are written into the Bans list of every server file the Season Wizard makes. Hide Details keeps a member\'s name out of the news stories sent to the story writer.'));
+      el('p', 'rr-body', 'Everyone is allowed in until Blacklist is ticked. Blacklisted members are written into the Bans list of every server file the Season Wizard makes. Hide Details keeps a member\'s name out of the news stories sent to the story writer. It does not hide the name on the website or in Discord posts.'));
     if (notice) box.appendChild(RR.notice(notice.text, notice.kind));
     if (failed) {
       box.appendChild(RR.row(RR.button('Try again', load)));
