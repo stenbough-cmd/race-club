@@ -60,6 +60,9 @@
     if (e === 'changed') return 'A newer file arrived or the round changed, so nothing was done. Look at it again.';
     if (e === 'season-ended') return 'This season has ended, so its results cannot be confirmed. Reopen the season first (Season tab).';
     if (e === 'has-results') return 'This round has results, so it cannot be cancelled.';
+    if (e === 'not-live') return 'Only a confirmed round can be voided.';
+    if (e === 'no-file') return 'The file of this round could not be found, so it cannot be voided.';
+    if (e === 'file-waiting') return 'A newer file is already waiting for this round. Decide on that one.';
     return 'Could not do that. Try again.';
   }
   /* What happened to the public website data after a change: Apps Script sends it to GitHub right after the change. */
@@ -82,6 +85,18 @@
     RR.arm(b, '', cancelled ? 'Confirm cancel round' : 'Confirm restore round', function () {
       RR.api('cancelRound', { roundId: r.id, cancelled: cancelled }).then(function (res) {
         if (res && res.ok) done(cancelled ? 'Round ' + r.n + ' is cancelled.' : 'Round ' + r.n + ' is back on the schedule.', 'ok', res);
+        else { message = { text: problem(res), kind: 'warn' }; draw(); }
+      });
+    });
+    return b;
+  }
+
+  /* ---------------- Void a confirmed round ---------------- */
+  function voidButton(r) {
+    var b = RR.button('Void round', null, false);
+    RR.arm(b, '', 'Confirm void: the results leave the standings and wait for your decision again', function () {
+      RR.api('voidRound', { roundId: r.id }).then(function (res) {
+        if (res && res.ok) done('Round ' + r.n + ' is voided. Its results wait for your decision again: confirm them again or deny them.', 'ok', res);
         else { message = { text: problem(res), kind: 'warn' }; draw(); }
       });
     });
@@ -206,6 +221,7 @@
       ], rounds.map(function (r) {
         var st = statusOf(r), act = el('span', 'rr-form-row');
         if (r.waiting || r.held) act.appendChild(RR.button('Review', function () { openReview(r); }));
+        else if (r.status === 'Provisional' || r.status === 'Final') act.appendChild(voidButton(r));
         else if (r.status === 'Scheduled') act.appendChild(cancelButton(r, true));
         else if (r.status === 'Cancelled') act.appendChild(cancelButton(r, false));
         return { cells: { n: 'Round ' + r.n, track: RR.cell(r.track, r.layout), date: RR.cell(dmy(r.date), (r.time ? r.time + ' ' : '') + r.zone),

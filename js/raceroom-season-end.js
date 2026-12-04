@@ -11,7 +11,7 @@
   var el = RR.el, add = RR.add;
   var view = RR.view('season');
 
-  var data = null, busy = false, failed = false, seasonId = '', message = null, word = '', writing = false;
+  var data = null, busy = false, failed = false, seasonId = '', message = null, word = '', drvWord = '', writing = false;
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function problem(res) {
@@ -60,9 +60,9 @@
     var out = [];
     if (s.status === 'Finished') {
       var re = RR.button('Reopen season', null, false);
-      RR.arm(re, '', 'Confirm reopen: the champions are cleared and the recap story is withdrawn', function () {
+      RR.arm(re, '', 'Confirm reopen: the champions are cleared, the recap story is withdrawn and rounds the end cancelled come back', function () {
         RR.api('reopenSeason', { seasonId: s.seasonId }).then(function (res) {
-          if (res && res.ok) done('The season was reopened.', res); else fail(res);
+          if (res && res.ok) done('The season was reopened.' + (res.restored ? ' ' + plural(res.restored, 'round was', 'rounds were') + ' brought back to the schedule.' : ''), res); else fail(res);
         });
       });
       out.push(re);
@@ -143,6 +143,27 @@
     return box;
   }
 
+  /* Clear drivers: the Drivers tab only. Kept apart from Clear test data so a clear after real drivers have joined never removes them by accident. */
+  function driversPanel() {
+    var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Clear drivers'),
+      el('p', 'rr-body', 'Removes every driver from the Drivers tab, so the test drivers disappear from the website. Results are not touched. A driver is added again when a confirmed results file brings them in. Use it before the first real season, and not once real drivers have joined.'));
+    var go = RR.button('Clear drivers', null, true);
+    function unlocked() { return String(drvWord).trim() === (data && data.clearWord || 'CLEAR'); }
+    function lock() { go.disabled = !unlocked(); }
+    box.appendChild(RR.input({ label: 'Type CLEAR to unlock the button', value: drvWord, onChange: function (v) { drvWord = v; lock(); } }));
+    RR.arm(go, '', 'Confirm: remove every driver now', function () {
+      RR.api('clearDrivers', { word: drvWord }).then(function (res) {
+        if (res && res.ok) { drvWord = ''; done('Drivers cleared (' + res.cleared + ' removed).', res); } else fail(res);
+      });
+    }, function () {
+      if (!unlocked()) { fail({ error: 'word' }); return false; }
+      return true;
+    });
+    lock();
+    box.appendChild(RR.row(go));
+    return box;
+  }
+
   function draw() {
     view.textContent = '';
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
@@ -160,7 +181,7 @@
       if (data.season) box.appendChild(seasonPanel());
     }
     view.appendChild(box);
-    if (data !== null || failed) view.appendChild(clearPanel());
+    if (data !== null || failed) { view.appendChild(clearPanel()); view.appendChild(driversPanel()); }
   }
 
   draw();

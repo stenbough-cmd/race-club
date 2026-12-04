@@ -127,6 +127,7 @@
     panel('Before the season', [
       list([
         "Results, Season tab: press Clear test data once, before Season 1. You type the word CLEAR. It empties results, protests, penalties, stories, posts, seasons and rounds. It keeps the admins, the drivers' own settings and the site options.",
+        "Clear drivers (same tab, its own button, also needs CLEAR) removes every driver from the Drivers tab so test drivers leave the website. Use it before Season 1 only.",
         "Member Management: tick Blacklist for any driver who is banned. The ticks are written into the Bans list of every server file at export.",
         "Season Wizard: fill in the seven steps. A red exclamation on a step means something is missing. Create season saves it as the running season, with its server password (private). A season cannot be created while another is running, and a created season is never changed: delete it (only before it has results) and create it again. The Season Preview story is NOT written automatically: open News Editor, Story writer, add context, then press Write story.",
         "Export season (.zip) makes one server file per round, named round-NN-ID-track.json. Load each file in the RaceRoom server tool. The server name ends with the 7-digit Round ID, and the results address in the tool is the relay address."
@@ -150,7 +151,7 @@
       list([
         "Results, Season tab, End season: it names the champion of each class (drop weeks and penalties applied, ties by wins, then second places and so on, then who reached the best result first), sets the season to Finished and writes the recap story.",
         "It refuses while a round is waiting or a protest is open. If some rounds were not raced, it asks first and cancels them.",
-        "Reopen season undoes it: the season is Active again, the champions are cleared and the recap story is withdrawn.",
+        "Reopen season undoes it: the season is Active again, the champions are cleared, the recap story is withdrawn and the rounds the end cancelled are back on the schedule.",
         "Drivers and their career stats carry over. Classes are chosen fresh in the next season."
       ])
     ])
@@ -173,7 +174,7 @@
         ['Announce.gs', "Everything posted to the members' Discord channel: the poster's name (RC_ANN.NAME, one line to change), the detailed posts for results, stories, news, a season set up or ended, the next race, and the test posts."],
         ['Stewarding.gs', "Protests, penalties, car and class flags, and the email when a protest form locks."],
         ['News.gs', "The News Editor: your posts, and editing, withdrawing and deleting stories."],
-        ['EndSeason.gs', "End season, Reopen season, Clear test data."]
+        ['EndSeason.gs', "End season, Reopen season, Clear test data, Clear drivers."]
       ])
     ]),
     panel('Sheet tabs', [
@@ -272,6 +273,7 @@
       grid(['What you see', 'Look at', 'What to do'], [
         ['A round did not appear after the race', 'Results, Posted by the server, or the Inbox tab', "The Status and Note say why: no race session, nobody classified, duplicate, held or cancelled round. If the file is there, use Race Club > Results: read a round again."],
         ['The round is waiting and standings are missing it', 'Results, Rounds', "It needs Confirm. It counts in the standings as soon as it is confirmed."],
+        ['A confirmed round has the wrong results', 'Results, Rounds', "Press Void round. The results leave the standings and wait for your decision again: Confirm them again, or Deny them to send the round back to the schedule."],
         ['Standings or a page show old data', 'Results, Rounds', "Press Publish site data, then hard refresh (Cmd+Shift+R)."],
         ['Publish says GitHub is not set up', 'Race Club menu', "Publish: set up GitHub, and check the token has not expired."],
         ['A story failed or reads badly', 'News Editor, Story writer', "Retry story, or Rewrite. Or press Edit to change the text. The Edit window also lists the story's pictures: swap one for another from your computer, change its caption, or move it by moving its [image #n] line in the text."],

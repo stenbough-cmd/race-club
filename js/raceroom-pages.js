@@ -821,7 +821,10 @@
     st.laps = rows.reduce(function (n, r) { return n + r.x.laps; }, 0);
     st.invalid = rows.reduce(function (n, r) { return n + r.x.invalid; }, 0);
     st.incidents = rows.reduce(function (n, r) { return n + r.x.incidents; }, 0);
-    st.penalties = rows.filter(function (r) { return r.x.penalty; }).length;
+    /* Nights with a points penalty or a DSQ (the data marks every row of such a night), each counted once. */
+    var penNights = {};
+    rows.forEach(function (r) { if (r.x.penalty) penNights[r.x.season + '|' + r.x.round] = true; });
+    st.penalties = Object.keys(penNights).length;
     st.hours = rows.reduce(function (n, r) { return n + r.x.laps * r.x.best; }, 0) / 3600000;
     st.points = D.seasons.reduce(function (n, s) { return n + ((sel === 'all' || s.id === sel) && s.totals[d.id] ? s.totals[d.id].total : 0); }, 0);
     st.incPerRace = st.races ? st.incidents / st.races : 0;
@@ -918,7 +921,7 @@
         var r = roundOf(s, x.round), key = r.track + '|' + r.layout + '|' + x.cls;
         var b = map[key] || (map[key] = { track: r.track, layout: r.layout, cls: x.cls, best: {} });
         var cur = b.best[x.driver];
-        if (!cur || x.best < cur.lap) b.best[x.driver] = { lap: x.best, date: r.date };
+        if (x.best > 0 && (!cur || x.best < cur.lap)) b.best[x.driver] = { lap: x.best, date: r.date };   /* a result with no timed lap is not a lap */
       });
     });
     return Object.keys(map).map(function (k) { return map[k]; }).filter(function (b) { return b.best[d.id]; }).map(function (b) {
@@ -1068,7 +1071,7 @@
         var fin = g.rows.filter(function (r) { return r.x.status === 'Finished'; });
         return { races: g.rows.length, wins: fin.filter(function (r) { return r.x.pos === 1; }).length, podiums: fin.filter(function (r) { return r.x.pos <= 3; }).length,
           bestFinish: fin.length ? Math.min.apply(null, fin.map(function (r) { return r.x.pos; })) : 0, avgFinish: fin.length ? avg(fin, function (r) { return r.x.pos; }) : 0,
-          laps: g.rows.reduce(function (n, r) { return n + r.x.laps; }, 0), bestLap: Math.min.apply(null, g.rows.map(function (r) { return r.x.best; })) };
+          laps: g.rows.reduce(function (n, r) { return n + r.x.laps; }, 0), bestLap: (function () { var l = g.rows.map(function (r) { return r.x.best; }).filter(function (b) { return b > 0; }); return l.length ? Math.min.apply(null, l) : 0; })() };
       }
       var items = [['highlights', 'Highlights'], ['totals', 'All totals'], ['cars', 'Cars', cars.length], ['classes', 'Classes', classes.length],
         ['tracks', 'Tracks', tracks.length], ['seasons', 'Seasons', seasons.length]];
