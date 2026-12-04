@@ -437,11 +437,20 @@
       return w;
     }
     var TIMES_OF_DAY = ['Dawn', 'Morning', 'Noon', 'Afternoon', 'Sunset'];
+    /* The races plus the bye weeks, in calendar order. A bye week comes after the race named in its after field. */
+    function scheduleItems() {
+      var today = new Date(), iso = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+      var list = season.rounds.filter(function (r) { return !onlyUpcoming || (!r.done && !r.cancelled); });
+      (season.byes || []).forEach(function (b) { if (!onlyUpcoming || b.iso >= iso) list.push({ bye: true, date: b.date, iso: b.iso, after: b.after }); });
+      return list.sort(function (a, b) { return (a.bye ? a.after + 0.5 : a.n) - (b.bye ? b.after + 0.5 : b.n); });
+    }
     function drawSchedule() {
       fill(RR.view('schedule'), RR.table([
         { key: 'n', label: 'Round', sort: true, sorted: true }, { key: 'date', label: 'Date', sort: true }, { key: 'time', label: 'Time', sort: true },
         { key: 'track', label: 'Track', sort: true }, { key: 'layout', label: 'Layout', sort: true }, { key: 'race', label: 'Race time', sort: true }, { key: 'sky', label: 'Weather', sort: true }, { key: 'status', label: 'Status', sort: true }
-      ], season.rounds.filter(function (r) { return !onlyUpcoming || (!r.done && !r.cancelled); }).map(function (r) {
+      ], scheduleItems().map(function (r) {
+        if (r.bye) return { cells: { n: RR.tag('Bye week', true), date: r.date, time: '-', track: 'No race this week', layout: '-', race: '-', sky: '-', status: '-' },
+          sort: { n: r.after + 0.5, track: '', layout: '', date: Date.parse(r.iso + 'T12:00:00'), time: null, race: null, sky: null, status: 3 } };
         var at = localStart(r);
         return { cells: { n: 'Round ' + r.n, track: trackCell(r), layout: layoutCell(r), date: at ? at.date : r.date,
           time: at ? RR.cell(at.time, at.zone) : '-',

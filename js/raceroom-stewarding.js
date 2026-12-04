@@ -22,6 +22,8 @@
     if (e === 'comment-needed') return 'A DSQ needs a comment of at least 10 characters. It is shown publicly.';
     if (e === 'already-ruled') return 'This protest was already ruled on. Reopen it first.';
     if (e === 'already-decided') return 'This was already decided. Undo it first.';
+    if (e === 'class-dsq') return 'A class change is an automatic DSQ. Use Acknowledge DSQ.';
+    if (e === 'not-class-change') return 'That is only for a class change.';
     if (e === 'bad-penalty') return 'Choose what to do first.';
     return 'Could not do that. Try again.';
   }
@@ -156,34 +158,48 @@
   }
 
   /* ---------------- Car and class ---------------- */
+  var CLASS_TEXT = 'Raced in a different class than the first class of the season. Changing class during a season is an automatic disqualification for the night.';
   function flagKey(f) { return f.roundId + '|' + f.userId; }
   function flagPanel(f) {
     var box = el('div', 'rr-panel rr-stack');
     box.appendChild(RR.heading('Round ' + f.n + ' · ' + f.name));
-    box.appendChild(RR.row(RR.kv('Locked at their first round', f.lockedCar + ' (' + f.lockedClass + ')'), RR.kv('Used in this round', f.usedCar + ' (' + f.usedClass + ')')));
-    if (f.classChange) box.appendChild(RR.notice('A driver can only score in one class. Their results in ' + f.usedClass + ' are not counted in the results or the points, whatever you decide here.', 'warn'));
+    box.appendChild(RR.row(RR.kv('Before this round', f.lockedCar + ' (' + f.lockedClass + ')'), RR.kv('Used in this round', f.usedCar + ' (' + f.usedClass + ')')));
+    if (f.classChange) box.appendChild(RR.notice('A driver cannot change class during a season. This is an automatic DSQ for the whole night, with the bonus points. Their results in ' + f.usedClass + ' are not counted either way.', 'warn'));
+    else box.appendChild(RR.notice('Whatever you decide, the car on their profile is now the one they raced last: ' + f.usedCar + '.', 'ok'));
     if (f.state === 'open') {
       if (!form || form.id !== flagKey(f)) form = { id: flagKey(f), comment: '' };
-      box.appendChild(el('p', 'rr-body', 'A DSQ takes away every race of that night, with the bonus points. Your comment is shown publicly under the race story.'));
-      box.appendChild(RR.textarea({ label: 'Your comment (up to 400 characters; needed for a DSQ)', value: form.comment, onChange: function (v) { form.comment = v.slice(0, 400); } }));
-      var dsq = RR.button('DSQ for the night', null, true);
-      RR.arm(dsq, '', 'Confirm: DSQ for the whole night', function () {
-        RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'dsq', comment: form.comment }).then(function (res) {
-          if (res && res.ok) done(f.name + ' is disqualified from round ' + f.n + '.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+      if (f.classChange) {
+        box.appendChild(el('p', 'rr-body', 'The DSQ only takes effect when you acknowledge it. The text shown publicly under the race story is: ' + CLASS_TEXT));
+        box.appendChild(RR.textarea({ label: 'Your own note (optional, up to 250 characters, shown after that text)', value: form.comment, onChange: function (v) { form.comment = v.slice(0, 250); } }));
+        var ack = RR.button('Acknowledge DSQ', null, true);
+        RR.arm(ack, '', 'Confirm: DSQ for the whole night', function () {
+          RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'acknowledge', comment: form.comment }).then(function (res) {
+            if (res && res.ok) done(f.name + ' is disqualified from round ' + f.n + '.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          });
         });
-      }, function () {
-        if (form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'warn' }; draw(); return false; }
-        return true;
-      });
-      var leave = RR.button('Leave it', null, false);
-      RR.arm(leave, '', 'Confirm: no penalty', function () {
-        RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'clear', comment: form.comment }).then(function (res) {
-          if (res && res.ok) done('Left as it was.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+        box.appendChild(RR.row(ack));
+      } else {
+        box.appendChild(el('p', 'rr-body', 'A DSQ takes away every race of that night, with the bonus points. Your comment is shown publicly under the race story.'));
+        box.appendChild(RR.textarea({ label: 'Your comment (up to 400 characters; needed for a DSQ)', value: form.comment, onChange: function (v) { form.comment = v.slice(0, 400); } }));
+        var dsq = RR.button('DSQ for the night', null, true);
+        RR.arm(dsq, '', 'Confirm: DSQ for the whole night', function () {
+          RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'dsq', comment: form.comment }).then(function (res) {
+            if (res && res.ok) done(f.name + ' is disqualified from round ' + f.n + '.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          });
+        }, function () {
+          if (form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'warn' }; draw(); return false; }
+          return true;
         });
-      });
-      box.appendChild(RR.row(dsq, leave));
+        var leave = RR.button('Leave it', null, false);
+        RR.arm(leave, '', 'Confirm: no penalty', function () {
+          RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'clear', comment: form.comment }).then(function (res) {
+            if (res && res.ok) done('Left as it was.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          });
+        });
+        box.appendChild(RR.row(dsq, leave));
+      }
     } else {
-      box.appendChild(RR.row(RR.kv('Decision', f.state === 'dsq' ? 'DSQ for the night' : 'Left as it was'), RR.kv('Your comment', f.comment || '-')));
+      box.appendChild(RR.row(RR.kv('Decision', f.state === 'dsq' ? (f.classChange ? 'DSQ for the night (acknowledged)' : 'DSQ for the night') : 'Left as it was'), RR.kv('Public comment', f.comment || '-')));
       var undo = RR.button('Undo', null, false);
       RR.arm(undo, '', 'Confirm undo: the decision is cancelled', function () {
         RR.api('reverseFlag', { penaltyId: f.penaltyId }).then(function (res) {
@@ -199,7 +215,7 @@
   function drawPolicy() {
     viewF.textContent = '';
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Car and class changes'),
-      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide.'));
+      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. A class change is an automatic DSQ for the night: you acknowledge it. For a car change you decide, and the car on the driver’s profile becomes the one they raced last.'));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
     else {
@@ -209,9 +225,9 @@
       box.appendChild(RR.table([
         { key: 'round', label: 'Round', sorted: true }, { key: 'driver', label: 'Driver' }, { key: 'kind', label: 'Change' }, { key: 'locked', label: 'Locked' }, { key: 'used', label: 'Used' }, { key: 'state', label: 'Decision' }, { key: 'act', label: '' }
       ], data.flags.map(function (f) {
-        var act = RR.button(f.state === 'open' ? 'Decide' : 'View', function () { openFlag = flagKey(f); form = null; message = null; draw(); });
+        var act = RR.button(f.state === 'open' ? (f.classChange ? 'Acknowledge' : 'Decide') : 'View', function () { openFlag = flagKey(f); form = null; message = null; draw(); });
         return { cells: { round: 'Round ' + f.n, driver: f.name, kind: f.classChange ? 'Class' : 'Car', locked: RR.cell(f.lockedCar, f.lockedClass), used: RR.cell(f.usedCar, f.usedClass),
-          state: f.state === 'open' ? 'Waiting' : (f.state === 'dsq' ? 'DSQ' : 'Left as it was'), act: act } };
+          state: f.state === 'open' ? (f.classChange ? 'DSQ to acknowledge' : 'Waiting') : (f.state === 'dsq' ? 'DSQ' : 'Left as it was'), act: act } };
       }), 'Nobody has changed car or class.'));
     }
     viewF.appendChild(box);

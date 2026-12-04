@@ -22,7 +22,7 @@
   ];
   /* The short legal notice shown at the bottom of every page. The full text is on legal.html. */
   /* The site version, shown in the footer of every page. Change it here and nowhere else each time the site is updated. */
-  var VERSION = '2.13.0';
+  var VERSION = '2.14.0';
   /* The league's Discord invite and admin email. The one place to change them is js/config.js; these are only the fallback. */
   var DISCORD_URL = (window.RC_CONFIG && window.RC_CONFIG.discord) || 'https://discord.gg/UxWgwDwc9U';
   var ADMIN_EMAIL = (window.RC_CONFIG && window.RC_CONFIG.email) || 'admin@raceclubonline.com';
@@ -1188,7 +1188,7 @@
     [/^(refresh|reading|try again)/i, 'refresh'],
     [/^(rewrite|retry|resend)\b/i, 'redo'],
     [/^(reopen|undo|restore)\b/i, 'undo'],
-    [/^(confirm|use this file|approve)\b/i, 'check'],
+    [/^(confirm|use this file|approve|acknowledge)\b/i, 'check'],
     [/^(deny|dsq|cancel round)/i, 'deny'],
     [/^(write|edit)\b/i, 'edit'],
     [/^(mark as reviewing|save ruling)/i, 'steward'],
