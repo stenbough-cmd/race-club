@@ -60,7 +60,7 @@
     panel('Where things live', [
       grid(['Thing', 'Where'], [
         ['Website pages and scripts', "The Race Club folder on your Mac. GitHub Desktop pushes it to GitHub."],
-        ['Backend code', "The _raceroom-apps-script folder on your Mac: ten .gs files. It is not pushed to GitHub. You paste each file into Apps Script."],
+        ['Backend code', "The _raceroom-apps-script folder on your Mac: thirteen .gs files. It is not pushed to GitHub. You paste each file into Apps Script."],
         ['Database', "The Google Sheet. Its tabs are listed on the Behind the scenes tab."],
         ['Public data', "The race-club-data repository, file league.js. Only the script writes it."],
         ['Raw results files', "The Drive folder Race Club RaceRoom - raw results. Private."],
@@ -71,7 +71,7 @@
     ]),
     panel('Four habits', [
       list([
-        "Website change: edit the file, push from GitHub Desktop, then hard refresh the page (Cmd+Shift+R) because browsers keep old files.",
+        "Website change: edit the file, pull in GitHub Desktop first (the backend also saves to the same branch, so a push can be refused if you skip the pull), push, then hard refresh the page (Cmd+Shift+R) because browsers keep old files.",
         "Backend change: open the .gs file in Apps Script, paste the whole new file over the old one, save, then Deploy, Manage deployments, edit, New version. If the public data should change too, press Publish site data on Results, Rounds.",
         "If a .gs file adds a column to a Sheet tab, run Race Club > Build or repair the tabs once. It never deletes anything.",
         "Never edit the Results or Laps tabs by hand. Corrections go through Stewarding, which adds a record on top and can be reversed."
@@ -247,7 +247,7 @@
         ['How the stories read', 'Stories.gs', "The writer's instructions are in it. Edit, deploy, then use Rewrite story on a round to test."],
         ['The story model', 'Script Properties', "Change GEMINI_MODEL, and GEMINI_FALLBACK_MODELS for backups. No deploy needed."],
         ['The menu at the top', 'js/raceroom-shell.js, MENU', "One list. A new page also needs its own .html file."],
-        ['The version number in the footer', 'js/raceroom-shell.js, VERSION', "Change it each time the site is updated."],
+        ['The version number in the footer', 'js/raceroom-shell.js, VERSION, and Core.gs, RC.VERSION', "Both numbers are kept the same. Run tools/bump-version.sh NEW.NUMBER in the Race Club folder: it changes VERSION, the ?v= tag on every script and style link in the pages (so browsers fetch the new files), and RC.VERSION in the Core.gs copy on your Mac. Paste Core.gs into Apps Script and deploy a new version."],
         ['Colors, fonts, sizes', 'css/race-club.css', "The colors are the --rr-... lines at the top. Change them there and nowhere else."],
         ['Legal notice', 'js/raceroom-shell.js, LEGAL_SHORT, and legal.html', "The short notice is in the shell, the full text in legal.html."],
         ['Admin button icons', 'js/raceroom-shell.js, ICONS; js/raceroom-hub.js', "Each admin button names an icon in raceroom-hub.js. Icons are drawn in ICONS in the shell. The button look is .rr-tool in css/race-club.css."],

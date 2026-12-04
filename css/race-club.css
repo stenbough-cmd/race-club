@@ -910,15 +910,15 @@ a.rr-btn { text-decoration: none; }
 .rr-article-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
 
 /* ---------- Admin tool buttons: an icon in the middle, the name and one line under it ---------- */
-.rr-tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rr-gap-tiles); }
+.rr-tool-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--rr-gap-tiles); }
 .rr-tool {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   min-height: 200px;
-  padding: 24px 16px;
+  padding: 32px 16px 24px;
   border: 1px solid var(--rr-line);
   background: var(--rr-panel);
   color: var(--rr-text);
@@ -1209,3 +1209,8 @@ a.rr-btn { text-decoration: none; }
 .rr-about-list li { position: relative; padding: 6px 0 6px 20px; font-size: 15px; line-height: 1.5; }
 .rr-about-list li::before { content: ""; position: absolute; left: 4px; top: 14px; width: 6px; height: 6px; background: var(--rr-red); }
 .rr-about-list strong { font-weight: 800; }
+
+/* Bulleted lists in Help, Website Documentation and the options page: same red square bullet as the About page. */
+.rr-list { margin: 0; padding: 0; list-style: none; }
+.rr-list li { position: relative; padding: 4px 0 4px 20px; line-height: 1.5; }
+.rr-list li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 6px; height: 6px; background: var(--rr-red); }

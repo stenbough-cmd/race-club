@@ -22,7 +22,7 @@
   ];
   /* The short legal notice shown at the bottom of every page. The full text is on legal.html. */
   /* The site version, shown in the footer of every page. Change it here and nowhere else each time the site is updated. */
-  var VERSION = '2.6.0';
+  var VERSION = '2.13.0';
   /* The league's Discord invite and admin email. The one place to change them is js/config.js; these are only the fallback. */
   var DISCORD_URL = (window.RC_CONFIG && window.RC_CONFIG.discord) || 'https://discord.gg/UxWgwDwc9U';
   var ADMIN_EMAIL = (window.RC_CONFIG && window.RC_CONFIG.email) || 'admin@raceclubonline.com';
@@ -119,6 +119,8 @@
   /* ---- Icons: one family (24 box, 1.8 line, round ends). Fixed drawings, never user text. ---- */
   var ICONS = {
     redo: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+    up: '<path d="M5 15l7-7 7 7"/>',
+    down: '<path d="M5 9l7 7 7-7"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     forward: '<path d="M9 5l7 7-7 7"/>',
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
@@ -1194,7 +1196,17 @@
     [/^help\b/i, 'help'],
     [/^log in/i, 'login'],
     [/^reset wizard/i, 'startover'],
-    [/^change password/i, 'lock']
+    [/^change password/i, 'lock'],
+    [/^(cancel|close|leave it)\b/i, 'close'],
+    [/^choose files/i, 'publish'],
+    [/^send test/i, 'chat'],
+    [/^review\b/i, 'book'],
+    [/^context\b/i, 'news'],
+    [/^swap /i, 'redo'],
+    [/^(move to cursor|see |older story)/i, 'forward'],
+    [/^newer story/i, 'back'],
+    [/^up$/i, 'up'],
+    [/^down$/i, 'down']
   ];
   RR.buttonIcon = function (text) {
     for (var i = 0; i < BUTTON_ICONS.length; i++) if (BUTTON_ICONS[i][0].test(String(text))) return BUTTON_ICONS[i][1];
