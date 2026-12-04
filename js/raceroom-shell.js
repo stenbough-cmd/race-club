@@ -1191,6 +1191,8 @@
   /* One icon per job, so buttons that do the same thing look the same on every page. Checked in order against the label; the first match wins.
      Buttons that only open, close, move or choose (Close, Open, Review, Choose photo, Up, Down) match nothing and have no icon. */
   var BUTTON_ICONS = [
+    [/^(not allowed|erase results, dsq)/i, 'deny'],
+    [/^(allowed|erase results, no dsq)/i, 'check'],
     [/protest/i, 'protest'],
     [/^(save|submit)\b/i, 'save'],
     [/^(delete|remove|clear)\b/i, 'trash'],

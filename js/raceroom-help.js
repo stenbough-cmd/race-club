@@ -102,7 +102,7 @@
   add(RR.view('penalties'), stack(
     panel('What stewards look at', [
       "Penalties given in the game are final. Stewards only look at what the game cannot see, such as contact it missed.",
-      "Stewards also look at drivers who raced in a different car or class than the one they started the season in. A class change never scores, and the steward decides if more is needed. A driver who wants a different car has to ask a steward. If the steward allows it, the new car is their car from then on; after a DSQ they keep the old one.",
+      "Stewards also look at drivers who raced in a different car or class than the one they started the season in. Class changes are not allowed: the results in the other class are erased, and the steward decides whether a DSQ is also given. A driver who wants a different car in the same class has to ask a steward. If the steward allows it, the new car is their car from then on; after a DSQ they keep the old one.",
       "Penalties are points taken off your season total. There are no time penalties."
     ]),
     panel('The penalties', [

@@ -93,10 +93,12 @@ const RS=[ rows(1,'a','1','10','X'), rows(1,'a','2','10','X'), rows(1,'a','3','1
   rows(3,'c','1','11','X'), rows(3,'c','2','20','Y'), rows(3,'c','3','12','X') ];
 const S=(dec)=>ctx.rcLockScan_(rds,id=>RS.filter(x=>x['Round ID']===id),r=>r['Class ID'],dec);
 let scan=S({});
-ok(scan.lock['1'].carId==='10','car switch with no decision yet: the driver keeps the car they had (10)');
-ok(scan.changes.filter(c=>c.userId==='1').length===2&&scan.changes.every(c=>c.userId!=='1'||c.prevCar==='10'),'undecided: each later round in the new car is flagged against the old car');
+ok(scan.lock['1'].carId==='11','car switch with no decision yet: the new car (11) already shows as their car');
+ok(scan.changes.filter(c=>c.userId==='1').length===1&&scan.changes.find(c=>c.userId==='1').prevCar==='10','undecided: one flag, against the old car; later rounds in the same new car are not flagged again');
 scan=S({'b|1':'dsq'});
-ok(scan.lock['1'].carId==='10'&&scan.changes.filter(c=>c.userId==='1').length===2,'DSQ for the car switch: they keep the old car (10), the next round in the new car is flagged again');
+ok(scan.changes.filter(c=>c.userId==='1').length===2&&scan.changes.find(c=>c.userId==='1').prevCar==='10','DSQ for the car switch: the old car (10) is kept, so the next round in the new car is flagged again');
+scan=S({'b|1':'dsq','c|1':'dsq'});
+ok(scan.lock['1'].carId==='10','DSQ on every switch: they keep the old car (10)');
 scan=S({'b|1':'cleared'});
 ok(scan.lock['1'].carId==='11'&&scan.lock['1'].liveryId==='102','Leave it: the new car (11) and its livery become their car');
 ok(scan.changes.filter(c=>c.userId==='1').length===1,'Leave it: no flag in the next round in the same car');

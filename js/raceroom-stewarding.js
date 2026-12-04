@@ -167,14 +167,14 @@
     if (f.orphan) box.appendChild(RR.notice('The car or class change behind this DSQ is no longer in the results (the round may have been read again). The DSQ still takes away the whole night. Undo it if it should not stand.', 'warn'));
     else box.appendChild(RR.row(RR.kv('Before this round', f.lockedCar + ' (' + f.lockedClass + ')'), RR.kv('Used in this round', f.usedCar + ' (' + f.usedClass + ')')));
     if (f.orphan) { /* nothing more to explain for an orphan */ }
-    else if (f.classChange) box.appendChild(RR.notice('A driver can only score in one class. Their results in ' + f.usedClass + ' are not counted in the results or the points, whatever you decide here. A DSQ also takes away the races they did in their own class that night.', 'warn'));
-    else box.appendChild(RR.notice('Leave it: ' + f.usedCar + ' becomes their car on their profile and for the rest of the season. DSQ: they keep ' + f.lockedCar + ' as their car, and a later round in ' + f.usedCar + ' is flagged again.', 'ok'));
+    else if (f.classChange) box.appendChild(RR.notice('Class changes are not allowed. Their results in ' + f.usedClass + ' are erased from the results and the points whatever you decide here, and their profile keeps ' + f.lockedCar + '. A DSQ also takes away the races they did in their own class that night.', 'warn'));
+    else box.appendChild(RR.notice('Allowed: ' + f.usedCar + ' is their car on their profile and for the rest of the season. Not allowed, DSQ: they keep ' + f.lockedCar + ' as their car, and a later round in ' + f.usedCar + ' is flagged again. Until you decide, their profile already shows ' + f.usedCar + '.', 'ok'));
     if (!f.orphan && (f.lockedClass === 'Unknown class' || f.usedClass === 'Unknown class')) box.appendChild(RR.notice('The class of one of these cars is not known (it may be missing from the car list). Check the round before you decide.', 'warn'));
     if (f.state === 'open') {
       if (!form || form.id !== flagKey(f)) form = { id: flagKey(f), comment: '' };
-      box.appendChild(el('p', 'rr-body', 'A DSQ takes away every race of that night, with the bonus points. Your comment is shown publicly in the Protest rulings table for that round.' + (f.classChange ? ' Leave it still shows the class change there, with a note that the other class does not count.' : '')));
+      box.appendChild(el('p', 'rr-body', 'A DSQ takes away every race of that night, with the bonus points. Your comment is shown publicly in the Protest rulings table for that round.' + (f.classChange ? ' Erase results, no DSQ still shows the class change there, with a note that the other class does not count.' : '')));
       box.appendChild(RR.textarea({ label: 'Your comment (up to 400 characters; needed for a DSQ)', value: form.comment, onChange: function (v) { form.comment = v.slice(0, 400); } }));
-      var dsq = RR.button('DSQ for the night', null, true);
+      var dsq = RR.button(f.classChange ? 'Erase results, DSQ' : 'Not allowed, DSQ', null, true);
       RR.arm(dsq, '', 'Confirm: DSQ for the whole night', function () {
         RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'dsq', comment: form.comment }).then(function (res) {
           if (res && res.ok) done(f.name + ' is disqualified from round ' + f.n + '.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
@@ -183,15 +183,15 @@
         if (form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'warn' }; draw(); return false; }
         return true;
       });
-      var leave = RR.button('Leave it', null, false);
-      RR.arm(leave, '', 'Confirm: no penalty', function () {
+      var leave = RR.button(f.classChange ? 'Erase results, no DSQ' : 'Allowed, leave it', null, false);
+      RR.arm(leave, '', f.classChange ? 'Confirm: erase the results, no DSQ' : 'Confirm: the car change is allowed', function () {
         RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'clear', comment: form.comment }).then(function (res) {
-          if (res && res.ok) done('Left as it was.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          if (res && res.ok) done(f.classChange ? 'The results in the other class are erased. No DSQ.' : 'The car change is allowed.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
         });
       });
       box.appendChild(RR.row(dsq, leave));
     } else {
-      box.appendChild(RR.row(RR.kv('Decision', f.state === 'dsq' ? 'DSQ for the night' : 'Left as it was'), RR.kv('Your comment', f.comment || '-')));
+      box.appendChild(RR.row(RR.kv('Decision', f.state === 'dsq' ? 'DSQ for the night' : (f.classChange ? 'Results erased, no DSQ' : 'Allowed')), RR.kv('Your comment', f.comment || '-')));
       var undo = RR.button('Undo', null, false);
       RR.arm(undo, '', 'Confirm undo: the decision is cancelled', function () {
         RR.api('reverseFlag', { penaltyId: f.penaltyId }).then(function (res) {
@@ -207,7 +207,7 @@
   function drawPolicy() {
     viewF.textContent = '';
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Car and class changes'),
-      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide. A class change never scores either way. For a car change, Leave it makes the new car the driver’s car (it shows on their profile) and a DSQ keeps their old car. Only races count: qualifying in another class does not raise a flag.'));
+      el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide. Class changes are not allowed: the results in the other class are erased either way, and you choose Erase results, DSQ or Erase results, no DSQ. For a car change, Allowed, leave it keeps the new car as the driver’s car (it shows on their profile right away) and Not allowed, DSQ gives them back their old car. Only races count: qualifying in another class does not raise a flag.'));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
     else {
@@ -220,7 +220,7 @@
       ], data.flags.map(function (f) {
         var act = RR.button(f.state === 'open' ? 'Decide' : 'View', function () { openFlag = flagKey(f); form = null; message = null; draw(); });
         return { cells: { round: 'Round ' + f.n, driver: f.name, kind: f.orphan ? 'Other' : (f.classChange ? 'Class' : 'Car'), locked: f.orphan ? '-' : RR.cell(f.lockedCar, f.lockedClass), used: f.orphan ? '-' : RR.cell(f.usedCar, f.usedClass),
-          state: f.state === 'open' ? 'Waiting' : (f.state === 'dsq' ? 'DSQ' : 'Left as it was'), act: act } };
+          state: f.state === 'open' ? 'Waiting' : (f.state === 'dsq' ? 'DSQ' : (f.classChange ? 'Results erased' : 'Allowed')), act: act } };
       }), 'Nobody has changed car or class.'));
     }
     viewF.appendChild(box);
