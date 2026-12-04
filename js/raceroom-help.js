@@ -102,14 +102,14 @@
   add(RR.view('penalties'), stack(
     panel('What stewards look at', [
       "Penalties given in the game are final. Stewards only look at what the game cannot see, such as contact it missed.",
-      "Stewards also look at drivers who raced in a different car or class than the one they started the season in. A class change never scores and is an automatic disqualification for that night. A driver may change car, and the car on their profile is then the one they raced last.",
+      "Stewards also look at drivers who raced in a different car or class than the one they started the season in. A class change never scores, and the steward decides if more is needed. A driver may change car, and the car on their profile is then the one they raced last.",
       "Penalties are points taken off your season total. There are no time penalties."
     ]),
     panel('The penalties', [
       "1 point: a light penalty, or a self report.",
       "3 points: a medium penalty, where the other driver lost some time.",
       "5 points: a severe penalty, where the other driver lost a lot of time.",
-      "Disqualification: for the race, or the whole night for a class change or a car breach. You score no points and no bonus, and the drivers behind move up one place. The steward always writes a comment.",
+      "Disqualification: for the race, or the whole night for a car or class breach. You score no points and no bonus, and the drivers behind move up one place. The steward always writes a comment.",
       "Intentionally wrecking another driver can lead to a disqualification."
     ]),
     panel('Filing a protest', [

@@ -240,18 +240,27 @@
   /* The rulings table for a round: the driver who got a penalty, what for, the steward's comment and the points. Only ruled protests that ended in a penalty
      are ever published, and nobody who filed is named. null when there is none. */
   function protestTable(season, n) {
-    var list = protestsFor(season, n);
-    if (!list.length) return null;
+    var list = protestsFor(season, n), notes = (season.policy || []).filter(function (x) { return x.round === n; });
+    if (!list.length && !notes.length) return null;
     var multi = (roundOf(season, n) || {}).races > 1;
-    return RR.table([
-      { key: 'driver', label: 'Driver', sort: true }, { key: 'reason', label: 'Infraction', sort: true }, { key: 'when', label: 'When', sort: true },
-      { key: 'ruling', label: 'Ruling', sort: true }, { key: 'pen', label: 'Penalty', sort: true }
-    ], list.map(function (p) {
+    var rows = list.map(function (p) {
       var d = driver(p.driver) || { name: String(p.driver), country: '' };
       return { cells: { driver: RR.nameWithFlag(d.name, d.country), reason: p.reason,
         when: (multi && p.race ? 'Race ' + p.race + ' \u00B7 ' : '') + (p.lap || p.lap === 0 ? 'Lap ' + p.lap : '-'), ruling: p.comment || '-', pen: p.penalty || '-' },
         sort: { driver: d.name.toLowerCase(), reason: p.reason.toLowerCase(), when: (multi ? (Number(p.race) || 0) : 0) * 10000 + (Number(p.lap) || 0), ruling: String(p.comment || '').toLowerCase(), pen: p.penalty || '' } };
-    }), 'No penalties were given from protests.');
+    });
+    /* Car and class changes: a DSQ shows the steward's comment; a class change that was left, or is still waiting for a decision, says the other class does not count. */
+    notes.forEach(function (x) {
+      var d = driver(x.driver) || { name: String(x.driver), country: '' }, dsq = x.state === 'dsq';
+      var reason = x.kind === 'class' ? 'Raced in another class' : 'Changed car';
+      var ruling = dsq ? (x.comment || '-') : (x.state === 'open' ? 'Waiting for a steward decision. Results in the other class do not count.' : 'Results in the other class do not count.');
+      rows.push({ cells: { driver: RR.nameWithFlag(d.name, d.country), reason: reason, when: dsq ? 'Whole night' : '-', ruling: ruling, pen: dsq ? 'DSQ for the night' : '-' },
+        sort: { driver: d.name.toLowerCase(), reason: reason.toLowerCase(), when: 0, ruling: ruling.toLowerCase(), pen: dsq ? 'dsq' : '' } });
+    });
+    return RR.table([
+      { key: 'driver', label: 'Driver', sort: true }, { key: 'reason', label: 'Infraction', sort: true }, { key: 'when', label: 'When', sort: true },
+      { key: 'ruling', label: 'Ruling', sort: true }, { key: 'pen', label: 'Penalty', sort: true }
+    ], rows, 'No penalties were given from protests.');
   }
   /* Mark the row of a sidebar list that matches `index` as the chosen one (the list starts with its first row chosen). */
   function pressRow(list, index) {

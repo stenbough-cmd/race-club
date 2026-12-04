@@ -98,31 +98,47 @@ ok(scan.lock['1'].liveryId==='103','car switch: livery is the last one raced too
 ok(scan.lock['3'].carId==='12'&&scan.changes.filter(c=>c.userId==='3').length===2,'two car switches in a row: two flags, profile car is the last (12)');
 ok(scan.lock['2'].carId==='10'&&scan.lock['2'].cls==='X','class change: class and car stay locked to the first ones');
 const cc=scan.changes.find(c=>c.userId==='2'); ok(cc&&cc.n===3&&cc.cls==='Y'&&cc.prevCls==='X','class change is flagged with the class it came from');
+/* qualifying in another class does not raise a flag; a race does */
+const QS=[ rows(1,'a','4','10','X'), rows(2,'b','4','10','X'), rows(2,'b','4','20','Y','Qualify'), rows(1,'a','5','10','X'), rows(2,'b','5','20','Y') ];
+const scanQ=ctx.rcLockScan_(rds,id=>QS.filter(x=>x['Round ID']===id),r=>r['Class ID']);
+ok(!scanQ.changes.some(c=>c.userId==='4'),'qualifying only in another class: no flag');
+ok(scanQ.changes.some(c=>c.userId==='5'&&c.cls==='Y'),'racing in another class: flagged');
 /* the real flow: 105 turns up in a class B car in R4 */
 T.Results.filter(x=>x['Round ID']==='1000004'&&String(x['User ID'])==='105').forEach(x=>{x['Car ID']='1686';x['Class ID']='1687';});
-let fl=ctx.rcPolicyFlags_('S-E2E',T.Penalties,{}).find(f=>f.userId==='105');
-ok(fl&&fl.classChange&&fl.state==='open'&&fl.lockedClass===ctx.rcPolicyFlags_('S-E2E',T.Penalties,{}).find(f=>f.userId==='105').lockedClass,'class change flag is open');
+const find105=()=>ctx.rcPolicyFlags_('S-E2E',T.Penalties,{}).find(f=>f.userId==='105');
+let fl=find105();
+ok(fl&&fl.classChange&&fl.state==='open','class change flag is open');
 const call=(d,c)=>ctx.rcRuleFlag_({roundId:'1000004',userId:'105',decision:d,comment:c},'Matt');
-ok(call('clear','').error==='class-dsq','Leave it is refused for a class change');
-ok(call('dsq','a long enough comment here').error==='class-dsq','a typed DSQ is refused too: only Acknowledge');
-ok(T.Penalties.filter(p=>p['Protest ID']==='policy'&&String(p['User ID'])==='105').length===0,'nothing is written until Acknowledge');
-ok(call('acknowledge','').ok===true,'Acknowledge works with no note');
-const pr=T.Penalties.filter(p=>p['Protest ID']==='policy'&&String(p['User ID'])==='105')[0];
-ok(pr&&pr['Type']==='dsq'&&pr['Round ID']==='1000004'&&pr['Session']===''&&String(pr['Reason']).indexOf('automatic disqualification')>=0,'Acknowledge writes a whole-night DSQ with the automatic text');
-fl=ctx.rcPolicyFlags_('S-E2E',T.Penalties,{}).find(f=>f.userId==='105'); ok(fl.state==='dsq','flag now shows the DSQ');
-ok(call('acknowledge','').error==='already-decided','a second Acknowledge is refused');
-/* a note is added after the automatic text */
-T.Penalties.length=0;
-ok(call('acknowledge','Seen in the replay.').ok,'Acknowledge with a note');
-ok(/automatic disqualification for the night\. Seen in the replay\.$/.test(T.Penalties[T.Penalties.length-1]['Reason']),'the note follows the automatic text');
-ok(T.Penalties[T.Penalties.length-1]['Reason'].length<=400,'comment stays within 400 characters');
-/* a car change (same class) still uses Leave it / DSQ and Acknowledge is refused for it */
+/* alert lines, end season, public notes while it is open */
+ok(ctx.rcFlagLines_('1000004').some(l=>/CLASS CHANGE/.test(l)&&/Decide on the Stewarding page/.test(l)),'the upload alert has a line for the open class change');
+ok(ctx.rcFlagLines_('1000001').length===0,'a round with no flag has no alert line');
+ok(ctx.rcEndState_('S-E2E').blockers.indexOf('flags-open')>=0&&ctx.rcEndState_('S-E2E').openFlags===1,'End season is blocked while a flag is open');
+let pub=ctx.rcBuildLeague_().seasons[0].policy.filter(x=>x.driver==='105');
+ok(pub.length===1&&pub[0].kind==='class'&&pub[0].state==='open'&&pub[0].round===4,'public data lists the open class change');
+/* decisions: DSQ needs a comment; Leave it does not */
+ok(call('acknowledge','').error==='bad-decision','an unknown decision is refused (it never clears by accident)');
+ok(call('dsq','short').error==='comment-needed','DSQ needs a comment of at least 10 characters');
+ok(call('dsq','Raced class B in round 4.').ok===true,'DSQ works for a class change');
+let pr=T.Penalties.filter(p=>p['Protest ID']==='policy'&&String(p['User ID'])==='105');
+ok(pr.length===1&&pr[0]['Type']==='dsq'&&pr[0]['Session']===''&&pr[0]['Reason']==='Raced class B in round 4.','DSQ is a whole-night row with the comment');
+ok(find105().state==='dsq','flag shows the DSQ');
+ok(call('clear','').error==='already-decided','a second decision is refused until undone');
+pub=ctx.rcBuildLeague_().seasons[0].policy.filter(x=>x.driver==='105');
+ok(pub.length===1&&pub[0].state==='dsq'&&pub[0].comment==='Raced class B in round 4.','public data shows the DSQ with the steward comment');
+ok(ctx.rcEndState_('S-E2E').blockers.indexOf('flags-open')<0,'End season is no longer blocked by the flag once it is decided');
+/* undo, then Leave it */
+ok(ctx.rcReverseFlag_({penaltyId:pr[0]['Penalty ID']},'Matt').ok===true&&find105().state==='open','Undo reopens the flag');
+ok(call('clear','').ok===true,'Leave it works for a class change');
+pub=ctx.rcBuildLeague_().seasons[0].policy.filter(x=>x.driver==='105');
+ok(pub.length===1&&pub[0].state==='cleared'&&pub[0].comment==='','public data still shows a left class change, with no comment');
+ok(!ctx.rcBuildLeague_().seasons[0].results.some(x=>x.driver==='105'&&x.round===4),'a left class change still does not score');
+/* a car change (same class): Leave it / DSQ as before; nothing public if left */
 T.Results.filter(x=>x['Round ID']==='1000003'&&String(x['User ID'])==='103').forEach(x=>{x['Car ID']='1696';x['Class ID']='1703';});
 const cf=ctx.rcPolicyFlags_('S-E2E',T.Penalties,{}).find(f=>f.userId==='103'&&f.n===3);
 ok(cf&&!cf.classChange&&cf.state==='open','car change flag: not a class change');
-ok(ctx.rcRuleFlag_({roundId:'1000003',userId:'103',decision:'acknowledge',comment:''},'Matt').error==='not-class-change','Acknowledge is refused for a car change');
+ok(ctx.rcBuildLeague_().seasons[0].policy.filter(x=>x.driver==='103').length===0,'a pending car change is not public');
 ok(ctx.rcRuleFlag_({roundId:'1000003',userId:'103',decision:'clear',comment:''},'Matt').ok===true,'car change: Leave it works');
-ok(!ctx.rcBuildLeague_().seasons[0].results.some(x=>x.driver==='103'&&x.round===3&&x.points===0&&false),'car change night still scores');
+ok(ctx.rcBuildLeague_().seasons[0].policy.filter(x=>x.driver==='103').length===0,'a left car change is not public');
 /* bye weeks: the fixture rounds are on consecutive days, so test a bye after the last race and one before the first */
 T.Rounds.push({'Round ID':'B-1','Season ID':'S-E2E','Round':'','Type':'Bye','Date':'2026-11-10','Status':'Bye'});
 T.Rounds.push({'Round ID':'B-0','Season ID':'S-E2E','Round':'','Type':'Bye','Date':'2026-11-01','Status':'Bye'});
