@@ -233,7 +233,11 @@
     return any ? box : el('span', 'rr-delta-none', '-');
   }
   /* Penalty points come off the season total (taken once per night, shown on the first race of the night). */
-  function penaltyText(x) { return x.penaltyPoints ? '-' + x.penaltyPoints : '-'; }
+  function penaltyText(x) {
+    var due = Number(x.penaltyDue) || 0, taken = Number(x.penaltyPoints) || 0;
+    if (due > taken) return (taken ? '-' + taken : '-') + ' (of ' + due + ')';   /* the night had fewer points than the penalty, so part of it was not served */
+    return taken ? '-' + taken : '-';
+  }
   /* Protests filed for one round of one season (newest first as stored). */
   /* Only rulings with a penalty are public. A file published before this rule (it still names who filed) has no driver field and is ignored until the site data is published again. */
   function protestsFor(season, n) { return (D.protests || []).filter(function (p) { return p.season === season.id && p.round === n && p.driver !== undefined && p.ruling === 'Penalised'; }); }
@@ -252,7 +256,7 @@
     /* Car and class changes: a DSQ shows the steward's comment; a class change that was left, or is still waiting for a decision, says the other class does not count. */
     notes.forEach(function (x) {
       var d = driver(x.driver) || { name: String(x.driver), country: '' }, dsq = x.state === 'dsq';
-      var reason = x.kind === 'class' ? 'Raced in another class' : 'Changed car';
+      var reason = x.kind === 'class' ? 'Raced in another class' : (x.kind === 'other' ? 'Steward decision' : 'Changed car');
       var ruling = dsq ? (x.comment || '-') : (x.state === 'open' ? 'Waiting for a steward decision. Results in the other class do not count.' : 'Results in the other class do not count.');
       rows.push({ cells: { driver: RR.nameWithFlag(d.name, d.country), reason: reason, when: dsq ? 'Whole night' : '-', ruling: ruling, pen: dsq ? 'DSQ for the night' : '-' },
         sort: { driver: d.name.toLowerCase(), reason: reason.toLowerCase(), when: 0, ruling: ruling.toLowerCase(), pen: dsq ? 'dsq' : '' } });

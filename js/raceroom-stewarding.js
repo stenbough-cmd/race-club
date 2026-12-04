@@ -23,6 +23,7 @@
     if (e === 'already-ruled') return 'This protest was already ruled on. Reopen it first.';
     if (e === 'already-decided') return 'This was already decided. Undo it first.';
     if (e === 'bad-penalty') return 'Choose what to do first.';
+    if (e === 'season-ended') return 'This season has ended, so rulings are locked. Reopen it on the Results page, Season tab, first.';
     return 'Could not do that. Try again.';
   }
   function publishNote(res) {
@@ -67,8 +68,10 @@
     RR.arm(go, '', 'Confirm: save this ruling', function () {
       var c = form.choice;
       RR.api('ruleProtest', { protestId: p.id, outcome: c === 'dismiss' ? 'dismiss' : 'penalty', penalty: c === 'dismiss' ? '' : c, comment: form.comment }).then(function (res) {
-        if (res && res.ok) done('Ruling saved for round ' + p.round + '.', res);
-        else { message = { text: problem(res), kind: 'warn' }; draw(); }
+        if (res && res.ok) {
+          done('Ruling saved for round ' + p.round + '.' + (res.unserved > 0 ? ' Only ' + res.taken + ' of the ' + res.due + ' points could be taken: the driver scored ' + res.taken + ' that night. The rest is not served and the public table says so.' : ''), res);
+          if (res.unserved > 0) message.kind = 'warn';
+        } else { message = { text: problem(res), kind: 'warn' }; draw(); }
       });
     }, function () {
       if (!form.choice) { message = { text: 'Choose what to do first.', kind: 'warn' }; draw(); return false; }
@@ -124,6 +127,7 @@
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
     else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet.'));
     else {
+      if (data.ended) box.appendChild(RR.notice('This season has ended. Rulings are locked until you reopen it.', 'warn'));
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; openId = ''; form = null; message = null; load(); }, seasonId);
       /* Posts every penalty ruling that is not on Discord yet, together (one post per round). Rulings are never posted by themselves; a dismissed protest is never posted. */
@@ -160,10 +164,12 @@
   function flagPanel(f) {
     var box = el('div', 'rr-panel rr-stack');
     box.appendChild(RR.heading('Round ' + f.n + ' · ' + f.name));
-    box.appendChild(RR.row(RR.kv('Before this round', f.lockedCar + ' (' + f.lockedClass + ')'), RR.kv('Used in this round', f.usedCar + ' (' + f.usedClass + ')')));
-    if (f.classChange) box.appendChild(RR.notice('A driver can only score in one class. Their results in ' + f.usedClass + ' are not counted in the results or the points, whatever you decide here. A DSQ also takes away the races they did in their own class that night.', 'warn'));
+    if (f.orphan) box.appendChild(RR.notice('The car or class change behind this DSQ is no longer in the results (the round may have been read again). The DSQ still takes away the whole night. Undo it if it should not stand.', 'warn'));
+    else box.appendChild(RR.row(RR.kv('Before this round', f.lockedCar + ' (' + f.lockedClass + ')'), RR.kv('Used in this round', f.usedCar + ' (' + f.usedClass + ')')));
+    if (f.orphan) { /* nothing more to explain for an orphan */ }
+    else if (f.classChange) box.appendChild(RR.notice('A driver can only score in one class. Their results in ' + f.usedClass + ' are not counted in the results or the points, whatever you decide here. A DSQ also takes away the races they did in their own class that night.', 'warn'));
     else box.appendChild(RR.notice('Leave it: ' + f.usedCar + ' becomes their car on their profile and for the rest of the season. DSQ: they keep ' + f.lockedCar + ' as their car, and a later round in ' + f.usedCar + ' is flagged again.', 'ok'));
-    if (f.lockedClass === 'Unknown class' || f.usedClass === 'Unknown class') box.appendChild(RR.notice('The class of one of these cars is not known (it may be missing from the car list). Check the round before you decide.', 'warn'));
+    if (!f.orphan && (f.lockedClass === 'Unknown class' || f.usedClass === 'Unknown class')) box.appendChild(RR.notice('The class of one of these cars is not known (it may be missing from the car list). Check the round before you decide.', 'warn'));
     if (f.state === 'open') {
       if (!form || form.id !== flagKey(f)) form = { id: flagKey(f), comment: '' };
       box.appendChild(el('p', 'rr-body', 'A DSQ takes away every race of that night, with the bonus points. Your comment is shown publicly in the Protest rulings table for that round.' + (f.classChange ? ' Leave it still shows the class change there, with a note that the other class does not count.' : '')));
@@ -206,13 +212,14 @@
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
     else {
       if (message) box.appendChild(RR.notice(message.text, message.kind));
+      if (data.ended) box.appendChild(RR.notice('This season has ended. Decisions are locked until you reopen it.', 'warn'));
       var openFlags = data.flags.filter(function (f) { return f.state === 'open'; }).length;
       if (openFlags) box.appendChild(RR.notice(plural(openFlags, 'driver needs', 'drivers need') + ' a decision.', 'warn'));
       box.appendChild(RR.table([
         { key: 'round', label: 'Round', sorted: true }, { key: 'driver', label: 'Driver' }, { key: 'kind', label: 'Change' }, { key: 'locked', label: 'Before' }, { key: 'used', label: 'Used' }, { key: 'state', label: 'Decision' }, { key: 'act', label: '' }
       ], data.flags.map(function (f) {
         var act = RR.button(f.state === 'open' ? 'Decide' : 'View', function () { openFlag = flagKey(f); form = null; message = null; draw(); });
-        return { cells: { round: 'Round ' + f.n, driver: f.name, kind: f.classChange ? 'Class' : 'Car', locked: RR.cell(f.lockedCar, f.lockedClass), used: RR.cell(f.usedCar, f.usedClass),
+        return { cells: { round: 'Round ' + f.n, driver: f.name, kind: f.orphan ? 'Other' : (f.classChange ? 'Class' : 'Car'), locked: f.orphan ? '-' : RR.cell(f.lockedCar, f.lockedClass), used: f.orphan ? '-' : RR.cell(f.usedCar, f.usedClass),
           state: f.state === 'open' ? 'Waiting' : (f.state === 'dsq' ? 'DSQ' : 'Left as it was'), act: act } };
       }), 'Nobody has changed car or class.'));
     }

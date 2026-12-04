@@ -37,7 +37,7 @@
     panel('After the race', [
       "RaceRoom decides the result. The finishing order and every penalty given in the game stand.",
       "The results are checked and posted on the site. The race story is written later, when the organizers press Write story.",
-      "Protests stay open for 12 hours after the scheduled start of the round. After that the round counts in the standings, once every protest is ruled.",
+      "Protests stay open for 12 hours after the scheduled start of the round. The round counts in the standings as soon as it is confirmed, and a ruling can still change them.",
       "At the end of the season the champion of each class is crowned."
     ])
   ));
@@ -94,7 +94,7 @@
       "Penalty points are taken off your season total. They stay even when the round they came from is dropped. Your points for a night and for the season can never go below zero, so a penalty only takes away points you actually have.",
       "Drivers are ranked inside their own class only. Drivers from different classes are never ranked together.",
       "If two drivers in a class have the same points, the one with more wins is ahead. If that is level, the one with more second places, then more third places, and so on down the finishing order. If they are still level, the one who reached their best result first, in an earlier round, is ahead.",
-      "Finishing places count from every race you finished, including races in a dropped round. Rounds still waiting out their protest window do not count yet, for points or for this tie-break."
+      "Finishing places count from every race you finished, including races in a dropped round. Every confirmed round counts, for points and for this tie-break, even while its protest window is open."
     ])
   ));
 

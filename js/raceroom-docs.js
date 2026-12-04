@@ -53,7 +53,7 @@
         ['4 Waiting', "The round shows Awaiting confirmation. Nothing is public yet. You get an email, and a Discord message if set.", 'Results, Rounds tab'],
         ['5 Confirm', "Results go live and the public data is sent to race-club-data. The story is written later, when you press Write story.", 'Results, Rounds tab'],
         ['6 Protests', "Drivers file with the league password (none in a no-password league) until 12 hours after the scheduled start. You rule on them.", 'Stewarding'],
-        ['7 Standings', "A round counts once its protest window has ended and no protest is open. The page works this out from the clock.", 'Automatic'],
+        ['7 Standings', "A round counts as soon as you confirm it. A ruling after that can still change the standings.", 'Automatic'],
         ['8 End of season', "Champions per class, a recap story, and a Reopen button if you end too soon.", 'Results, Season tab']
       ])
     ]),
@@ -271,7 +271,7 @@
     panel('When something looks wrong', [
       grid(['What you see', 'Look at', 'What to do'], [
         ['A round did not appear after the race', 'Results, Posted by the server, or the Inbox tab', "The Status and Note say why: no race session, nobody classified, duplicate, held or cancelled round. If the file is there, use Race Club > Results: read a round again."],
-        ['The round is waiting and standings are missing it', 'Results, Rounds', "It needs Confirm. After that it counts when the protest window has ended and no protest is open."],
+        ['The round is waiting and standings are missing it', 'Results, Rounds', "It needs Confirm. It counts in the standings as soon as it is confirmed."],
         ['Standings or a page show old data', 'Results, Rounds', "Press Publish site data, then hard refresh (Cmd+Shift+R)."],
         ['Publish says GitHub is not set up', 'Race Club menu', "Publish: set up GitHub, and check the token has not expired."],
         ['A story failed or reads badly', 'News Editor, Story writer', "Retry story, or Rewrite. Or press Edit to change the text. The Edit window also lists the story's pictures: swap one for another from your computer, change its caption, or move it by moving its [image #n] line in the text."],
