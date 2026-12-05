@@ -214,7 +214,7 @@
   /* While ANY request to the service is waiting (reading or writing the Sheet), every button on the page is disabled and a "Working" note shows at
      the top of the screen, so nobody taps twice and the page never feels frozen. Buttons a page had already disabled stay disabled afterwards, and
      buttons the page draws during the wait are locked too. The X of a popup window always stays usable. */
-  var pending = 0, locked = [], lockWatch = null, pill = null, pillTimer = null;
+  var pending = 0, locked = [], lockWatch = null, pill = null, pillTimer = null, workNote = null, workPress = null;
   var LOCKABLE = 'button:not([disabled]), input[type="button"]:not([disabled]), input[type="submit"]:not([disabled])';
   function lockIn(root) {
     Array.prototype.forEach.call(root.querySelectorAll(LOCKABLE), function (b) {
@@ -222,13 +222,33 @@
       b.disabled = true; b._rrLocked = true; locked.push(b);
     });
   }
+  /* A request that a button press started shows "Working... please wait" in the same place the answer will appear (see RR.message); the page may swap
+     it for its own words ("Filing your protest..."). A request nobody pressed a button for (a page loading) uses the note at the top of the screen. */
+  function showWorking() {
+    if (!lastPress || Date.now() - lastPress.at > 600) return false;
+    workPress = lastPress;
+    workNote = RR.notice('Working... please wait', 'info');
+    workNote.setAttribute('data-rr-working', '1');
+    workNote.setAttribute('role', 'status');
+    return putWorking();
+  }
+  /* Beside the pressed button; when that button cannot be found there is no good place, so the note is dropped and the top-of-screen note is used. */
+  function putWorking() {
+    document.body.appendChild(workNote);     /* in the document first, so it can be found and moved beside the button */
+    placeMessage(workNote, workPress);
+    if (workNote.parentNode === document.body) { document.body.removeChild(workNote); workNote = null; workPress = null; return false; }
+    return true;
+  }
   function workStart() {
     pending++;
     if (pending > 1) return;
     document.documentElement.classList.add('rr-working');
+    var inline = showWorking();
     lockIn(document.body);
     if (window.MutationObserver) {
       lockWatch = new MutationObserver(function (list) {
+        /* The page drew again while it waited and the note went with the old drawing: put it back beside the button. */
+        if (workNote && workPress && !workNote.isConnected) putWorking();
         list.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) {
           if (n.nodeType !== 1) return;
           if (n.matches && n.matches(LOCKABLE) && !n.classList.contains('rr-modal-x')) { n.disabled = true; n._rrLocked = true; locked.push(n); }
@@ -238,6 +258,7 @@
       lockWatch.observe(document.body, { childList: true, subtree: true });
     }
     clearTimeout(pillTimer);
+    if (inline) return;
     pillTimer = setTimeout(function () {
       if (!pending) return;
       if (!pill) { pill = el('div', 'rr-working-pill', 'Working... please wait'); pill.setAttribute('role', 'status'); document.body.appendChild(pill); }
@@ -250,6 +271,7 @@
     if (lockWatch) { lockWatch.disconnect(); lockWatch = null; }
     clearTimeout(pillTimer);
     if (pill) pill.hidden = true;
+    if (workNote) { if (workNote.parentNode) workNote.parentNode.removeChild(workNote); workNote = null; workPress = null; }
     document.documentElement.classList.remove('rr-working');
     locked.forEach(function (b) { if (b._rrLocked) { b._rrLocked = false; b.disabled = false; } });
     locked = [];
@@ -1311,7 +1333,7 @@
     if (!b || b.closest('.rr-notice') || b.classList.contains('rr-modal-x')) { return; }
     var inModal = !!b.closest('.rr-modal-body');
     if (!inModal && !b.closest('.rr-content')) return;
-    lastPress = { label: pressLabel(b), where: rowText(b), modal: inModal };
+    lastPress = { label: pressLabel(b), where: rowText(b), modal: inModal, at: Date.now() };
     if (!lastPress.label) lastPress = null;
   }, true);
   var PLACE_IN = '.rr-stack, .rr-panel, .rr-card, .rr-modal-body, .rr-content, [data-rr-view]';
@@ -1356,6 +1378,7 @@
   }
   RR.message = function (m) {
     if (!m) return null;
+    if (m.kind === 'info' && workNote) { if (workNote.parentNode) workNote.parentNode.removeChild(workNote); workNote = null; }   /* the page says it in its own words */
     var n = RR.notice(m.text, m.kind), press = lastPress;
     n._rrMsg = m;
     n.setAttribute('data-rr-reply', '1');
