@@ -678,7 +678,7 @@
         if (!f.reason) m.push('a reason');
         if (!f.race) m.push('the race');
         if (!f.lap) m.push('the lap');
-        if (needsPassword && !f.password) m.push('the league password');
+        if (needsPassword && !f.password) m.push('the race password');
         if (!f.note.trim()) m.push('what happened');
         return m;
       }
@@ -715,7 +715,7 @@
       passwordBox = needsPassword ? RR.input({ label: 'League password', type: 'password', onChange: function (v) { f.password = v; refresh(); } }) : null;
       narrative = RR.textarea({ label: 'What happened?', value: '', onChange: function (v) { f.note = v; refresh(); } });
 
-      var reasons = { 'wrong-password': 'That is not the league password. Only league members have it.', locked: 'Too many wrong passwords for this round. Try again in 10 minutes.',
+      var reasons = { 'wrong-password': 'That is not the race password. It is in the race reminder in Discord.', locked: 'Too many wrong passwords for this round. Try again in 10 minutes.',
         closed: 'The protest window for this round is over.', 'not-open': 'This round is not open for protests.', duplicate: 'You already filed this protest.',
         'too-many': 'You have filed the most protests allowed for this round.', busy: 'Many protests are being filed right now. Try again in a few minutes.',
         unreachable: 'Could not reach the league service. Try again.', 'no-address': 'Protests cannot be filed from this page yet.' };
@@ -734,7 +734,7 @@
           return;
         }
         /* SAMPLE check (sample data only). The real check is done by the service, so the password is never in the page. */
-        if (needsPassword && f.password !== D.sampleRacePassword) { fill(warn, RR.notice('That is not the league password. Only league members have it.', 'warn')); return; }
+        if (needsPassword && f.password !== D.sampleRacePassword) { fill(warn, RR.notice('That is not the race password. It is in the race reminder in Discord.', 'warn')); return; }
         fill(warn);
         message = RR.notice('Your protest was submitted. It stays private until the stewards rule on it.', 'ok');
         pickedRound = r.n;

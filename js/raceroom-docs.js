@@ -52,7 +52,7 @@
         ['3 Relay', "The cloud function passes the file to Apps Script. Duplicates are ignored and the raw file is kept in a private Drive folder.", 'Cloud Run, Apps Script'],
         ['4 Waiting', "The round shows Awaiting confirmation. Nothing is public yet. You get an email, and a Discord message if set.", 'Results, Rounds tab'],
         ['5 Confirm', "Results go live and the public data is sent to race-club-data. The story is written later, when you press Write story.", 'Results, Rounds tab'],
-        ['6 Protests', "Drivers file with the league password (none in a no-password league) until 12 hours after the scheduled start. You rule on them.", 'Stewarding'],
+        ['6 Protests', "Drivers file with the race password (none in a no-password league) until 12 hours after the scheduled start. You rule on them.", 'Stewarding'],
         ['7 Standings', "A round counts as soon as you confirm it. A ruling after that can still change the standings.", 'Automatic'],
         ['8 End of season', "Champions per class, a recap story, and a Reopen button if you end too soon.", 'Results, Season tab']
       ])
@@ -87,7 +87,7 @@
         ['News', 'news.html, story.html', "The race stories and your own posts, newest first. A story opens in a popup."],
         ['League', 'leaderboards.html', "The League menu item. Tabs: Standings, Race Results, Lap Times, Schedule, Season. A season dropdown covers old seasons too."],
         ['Drivers', 'drivers.html, driver.html', "Every driver. A profile has Overview, Race History, Statistics, Achievements and Leaderboards."],
-        ['File a Protest', 'protest.html', "The protest form (the File a protest button on League, Season). It needs the league password, unless the season has no password."],
+        ['File a Protest', 'protest.html', "The protest form (the File a protest button on League, Season). It needs the race password, unless the season has no password."],
         ['Help', 'help.html, raceroom-help.js', "The league rules in short: The league, Points, Penalties."],
         ['About, Legal, 404', 'about.html, legal.html, 404.html', "Plain text pages."]
       ]),
@@ -99,7 +99,7 @@
       grid(['Page', 'Files', 'What it is for'], [
         ['Log in', 'login.html, raceroom-login.js', "Name and password."],
         ['Admin hub', 'admin.html, raceroom-hub.js', "One button for each tool, with an icon in the middle. A new tool gets its button in raceroom-hub.js; the icons are in raceroom-shell.js (ICONS) and the look is .rr-tool in race-club.css."],
-        ['Season Wizard', 'season-wizard.html, raceroom-admin.js', "Seven steps: Season, Classes and cars, Rules, Weekend format, Points, Calendar, Review and export. The server password is on step 1 (or tick No password for a public server). Create season (the season goes live and is the running season; only one can run at a time; the preview story is written later from the News Editor, Story writer tab, after you add context), Reset wizard (blank form). The seasons in the Sheet are listed under the buttons, each with Change password (the new password applies to every round and to protests at once; change the racing server to match), Export season (.zip) and Delete. Nothing is kept in the browser."],
+        ['Season Wizard', 'season-wizard.html, raceroom-admin.js', "Seven steps: Season, Classes and cars, Rules, Weekend format, Points, Calendar, Review and export. The race password is on step 1 (or tick No password for a public server). Create season (the season goes live and is the running season; only one can run at a time; the preview story is written later from the News Editor, Story writer tab, after you add context), Reset wizard (blank form). The seasons in the Sheet are listed under the buttons, each with Change password (the new password applies to every round and to protests at once; change the racing server to match), Export season (.zip) and Delete. Nothing is kept in the browser."],
         ['News Editor', 'news-editor.html, raceroom-news-editor.js', "Two tabs. News: the posts you write yourself (write, edit, withdraw, delete). Story writer: every AI story (race stories, season preview and recap): Add context (notes and photos), Write, Retry, Rewrite, and Edit story (change the text, withdraw or delete). Changing a photo updates a written story, no rewrite needed."],
         ['Discord', 'discord.html, raceroom-discord.js', "Four tabs. Automation: a switch for every kind of automatic post, the channel each goes to, and one pause for all automatic posts to members. Channels: the channels and their webhook addresses (shown in full, to admins only). Post: post any of the usual posts by hand, and write a custom message. Activity: every post and alert with its status (Sent, Failed, Skipped or Resent), filters for status and for alerts or posts, a Resend button on a failed row, and Clear all activity (two clicks) which empties the list on the page and in the Sheet."],
         ['Stewarding', 'stewarding.html, raceroom-stewarding.js', "Tabs: Protests, and Car and class (drivers who changed car or class)."],
@@ -129,7 +129,7 @@
         "Results, Season tab: press Clear test data once, before Season 1. You type the word CLEAR. It empties results, protests, penalties, stories, posts, seasons and rounds. It keeps the admins, the drivers' own settings and the site options.",
         "Clear drivers (same tab, its own button, also needs CLEAR) removes the drivers from the Drivers tab so test drivers leave the website. A banned driver, or one with Hide details on, is kept. Use it before Season 1 only.",
         "Member Management: tick Blacklist for any driver who is banned. The ticks are written into the Bans list of every server file at export.",
-        "Season Wizard: fill in the seven steps. A red exclamation on a step means something is missing. Create season saves it as the running season, with its server password (private). A season cannot be created while another is running, and a created season is never changed: delete it (only before it has results) and create it again. The Season Preview story is NOT written automatically: open News Editor, Story writer, add context, then press Write story.",
+        "Season Wizard: fill in the seven steps. A red exclamation on a step means something is missing. Create season saves it as the running season, with its race password (private). A season cannot be created while another is running, and a created season is never changed: delete it (only before it has results) and create it again. The Season Preview story is NOT written automatically: open News Editor, Story writer, add context, then press Write story.",
         "Export season (.zip) makes one server file per round, named round-NN-ID-track.json. Load each file in the RaceRoom server tool. The server name ends with the 7-digit Round ID, and the results address in the tool is the relay address."
       ])
     ]),
@@ -170,7 +170,7 @@
         ['Publish.gs', "Builds the public data and writes league.js to race-club-data. Also the text of the Season page."],
         ['Stories.gs', "The story writer (Gemini): its instructions, the facts it gets, the pictures, the season memory."],
         ['Discord.gs', "The Discord page behind the scenes: the channels and webhooks, the switch and channel of every kind of post, the pause, posting by hand and the custom message. The two built-in webhooks stay in the Script Properties the Race Club menu uses; extra channels and the switches are kept in DISCORD_CHANNELS, DISCORD_ROUTES and DISCORD_PAUSED. It also writes the DiscordLog tab (one row for every post and alert) and handles Resend and Clear all activity."],
-        ['Reminders.gs', "The two race reminders in Discord: 8:00 on race day and 30 minutes before the server opens. Only one one-time trigger exists at a time; it posts, deletes itself and sets the next one. Change the hour and lead time in RC_REMIND at the top."],
+        ['Reminders.gs', "The two race reminders in Discord: 8:00 on race day and 30 minutes before the server opens. Both carry the current race password (a spoiler). Only one one-time trigger exists at a time; it posts, deletes itself and sets the next one. Change the hour and lead time in RC_REMIND at the top."],
         ['Announce.gs', "Everything posted to the members' Discord channel: the poster's name (RC_ANN.NAME, one line to change), the detailed posts for results, stories, news, a season set up or ended, the next race, and the test posts."],
         ['Stewarding.gs', "Protests, penalties, car and class flags, and the email when a protest form locks."],
         ['News.gs', "The News Editor: your posts, and editing, withdrawing and deleting stories."],
@@ -229,7 +229,7 @@
       list([
         "The relay is a Google Cloud Run function. It takes the server's post, checks a token in the path, and forwards it unchanged to the Apps Script address with the results secret. It is needed because the RaceRoom tool only accepts an address ending in /*.json, and Apps Script needs one ending in /exec.",
         "Admin login: passwords are hashed (PBKDF2) and never stored. 5 wrong tries for one name, or 30 in all, lock the login for 15 minutes.",
-        "Protest forms lock after 10 minutes of wrong league passwords, and you get an email once.",
+        "Protest forms lock after 10 minutes of wrong race passwords, and you get an email once.",
         "Nothing runs on a timer. The public data is rebuilt after Confirm, Deny, Cancel or Restore, a protest, a ruling, ending a season, a round read again, and the Publish site data button.",
         "The GitHub workflow RaceRoom pictures runs by itself every day and keeps assets/r3e current (see Picture database)."
       ])
@@ -254,7 +254,7 @@
         ['Admin button icons', 'js/raceroom-shell.js, ICONS; js/raceroom-hub.js', "Each admin button names an icon in raceroom-hub.js. Icons are drawn in ICONS in the shell. The button look is .rr-tool in css/race-club.css."],
         ['The server banner picture', 'js/raceroom-admin.js, SERVER_IMAGE', "If the picture is uploaded again in the server tool it gets a new address. Copy it from an exported file's Thumbnail."],
         ['Add an admin, change a password, log everyone out', 'The Sheet, Race Club menu', "Add an admin or change a password, Log every admin out."],
-        ['Post the next race to Discord', 'Results, Rounds (Announce next race), or the Discord page, Post tab', "Posts when the server opens, the track, the cars and who leads. It only goes out when you press it. To see how any post looks first, use the Sheet's Race Club > Discord announcements: send a test."],
+        ['Post the next race to Discord', 'Results, Rounds (Announce next race), or the Discord page, Post tab', "Posts when the server opens, the track, the cars and who leads. It only goes out when you press it. On the Post tab the posts are grouped: News and Stories, Race, Event and Season Announcements, Results and Rulings. The race day and server opens soon reminders include the current race password, hidden until a member clicks it; change the password in the Season Wizard, Change password, and every later post uses the new one."],
         ['Switch a Discord post on or off', 'Discord page, Automation tab', "Untick On for that kind of post and press Save settings. Only automatic posts stop; a post you send from the Post tab still goes out. Pause stops every automatic post to members at once."],
         ['Change a Discord webhook or add a channel', 'Discord page, Channels tab', "Paste the new webhook address (Discord: right-click the channel, Edit Channel, Integrations, Webhooks) and press Save settings. Send test checks it first. A removed channel sends its posts to Announcements."],
         ['Post a custom message to Discord', 'Discord page, Post tab', "Pick the channel, write the message and press Announce message twice. With only a message it is plain text; add a title, link or picture for a card. @everyone does not ping anyone."],

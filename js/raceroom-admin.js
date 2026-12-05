@@ -347,7 +347,7 @@
     function add(step, text) { out.push({ step: step, text: text }); }
     if (!String(S.prefix).trim()) add('season', 'Step 1: the server name is empty.');
     if (!Number(S.serverId)) add('season', 'Step 1: the server ID is missing.');
-    if (!S.noPassword && !String(S.password).trim()) add('season', 'Step 1: the server password is empty. Type one, or tick No password.');
+    if (!S.noPassword && !String(S.password).trim()) add('season', 'Step 1: the race password is empty. Type one, or tick No password.');
     if (!cars.length) add('cars', 'Step 2: no cars are chosen.');
     if (!races().length) add('calendar', 'Step 6: there are no rounds.');
     else if (!S.calendar.date) add('calendar', 'Step 6: the first round date is missing.');
@@ -504,9 +504,9 @@
         RR.row(text('Server ID', S, 'serverId', { type: 'number', bad: function () { return !Number(S.serverId); } }),
           RR.input({ label: 'Time zone', value: zoneLabel(S.zone), readOnly: true })),
         RR.row(
-          text('Server password', S, 'password', { wide: true, readOnly: S.noPassword, bad: function () { return !S.noPassword && !String(S.password).trim(); } }),
+          text('Race password', S, 'password', { wide: true, readOnly: S.noPassword, bad: function () { return !S.noPassword && !String(S.password).trim(); } }),
           RR.checkbox('No password (public racing server)', function (v) { S.noPassword = v; if (v) S.password = ''; save(); drawSeason(); drawExport(); }, !!S.noPassword)),
-        note('One password for the whole season, the same in every round file. Drivers use it to join the server and to file a protest. Tick No password for a public server that anyone can join; the blacklist then keeps out anyone who is not allowed.'),
+        note('This is the current race password. It is written into every round file, shown in the Discord race day and server opens soon reminders, and drivers use it to join the server and to file a protest. You can change it any time with Change password in the list at the bottom of the Review step. Tick No password for a public server that anyone can join; the blacklist then keeps out anyone who is not allowed.'),
         RR.row(RR.checkbox('Show server banner', function (v) { S.showBanner = v; save(); }, S.showBanner !== false)),
         note('The server banner is the Race Club picture shown for the server in the RaceRoom game. It is the same picture in every file. Untick the box to leave it out.'),
         note('The server ID is the number of your server in the RaceRoom server tool. Every round is imported onto that one server.'),
@@ -903,7 +903,7 @@
     var win = RR.modal('Change password: ' + s.name), form = { password: '', noPassword: false }, msg = null;
     function draw() {
       win.body.innerHTML = '';
-      var pw = RR.input({ label: 'Server password', value: form.password, wide: true, readOnly: form.noPassword, onChange: function (v) { form.password = v; } });
+      var pw = RR.input({ label: 'Race password', value: form.password, wide: true, readOnly: form.noPassword, onChange: function (v) { form.password = v; } });
       var no = RR.checkbox('No password (public racing server)', function (on) { form.noPassword = on; if (on) form.password = ''; draw(); }, form.noPassword);
       /* Both buttons save the password first. Export new file then also downloads the season's files (.zip) with that password in them. */
       function store(exportAfter) {
@@ -923,7 +923,7 @@
       var exp = RR.arm(RR.button('Export new file (.zip)', null, false, 'download'), '', 'Confirm save and export for "' + s.name + '"', function () { store(true); }, ready);
       win.body.appendChild(pw); win.body.appendChild(no);
       if (msg) win.body.appendChild(RR.notice(msg.text, msg.kind));
-      win.body.appendChild(note('This is the password for every round of the season. Export new file (.zip) saves the password and downloads the files of the season with it. Drivers already in the server keep racing until they leave; anyone joining needs the new password.'));
+      win.body.appendChild(note('This is the current race password. Every later Discord reminder and protest uses it at once; change the racing server to match. Export new file (.zip) saves the password and downloads the files of the season with it. Drivers already in the server keep racing until they leave; anyone joining needs the new password.'));
       win.body.appendChild(RR.row(save, exp));
     }
     draw();

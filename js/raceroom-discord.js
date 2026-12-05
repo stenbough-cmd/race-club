@@ -181,17 +181,26 @@
 
   /* ---------------- Post ---------------- */
 
-  var POSTS = [
-    { kind: 'results', label: 'Results are in', type: 'results', from: 'rounds' },
-    { kind: 'story', label: 'A story', type: 'story', from: 'stories' },
-    { kind: 'news', label: 'A news post', type: 'news', from: 'posts' },
-    { kind: 'season', label: 'A season is set up', type: 'season', from: 'seasons' },
-    { kind: 'ended', label: 'A season has ended', type: 'ended', from: 'seasons' },
-    { kind: 'nextrace', label: 'Next race', type: 'nextrace', from: 'seasons' },
-    { kind: 'raceday', label: 'Race day reminder', type: 'reminder_day', from: 'seasons' },
-    { kind: 'soon', label: 'Server opens soon reminder', type: 'reminder_soon', from: 'seasons' },
-    { kind: 'rulings', label: 'Steward rulings', type: 'rulings', from: 'seasons' }
+  /* The posts are grouped the way you look for them: News and Stories, Race Event and Season Announcements, Results and Rulings. desc is the line under each name. */
+  var POST_GROUPS = [
+    { title: 'News and Stories', posts: [
+      { kind: 'story', label: 'A story', type: 'story', from: 'stories', desc: 'A race story, season preview or season recap, with a link to read it.' },
+      { kind: 'news', label: 'A news post', type: 'news', from: 'posts', desc: 'A post written on the News Editor, with a link to the News page.' }
+    ] },
+    { title: 'Race, Event and Season Announcements', posts: [
+      { kind: 'season', label: 'A season is set up', type: 'season', from: 'seasons', desc: 'The season is created: its classes, cars and calendar.' },
+      { kind: 'nextrace', label: 'Next race', type: 'nextrace', from: 'seasons', desc: 'The next round in the schedule: when, where and what to drive.' },
+      { kind: 'raceday', label: 'Race day reminder', type: 'reminder_day', from: 'seasons', desc: 'The morning post on race day: when the server opens, the track, the cars and the race password.' },
+      { kind: 'soon', label: 'Server opens soon reminder', type: 'reminder_soon', from: 'seasons', desc: 'The short post just before the server opens, with the race password.' },
+      { kind: 'ended', label: 'A season has ended', type: 'ended', from: 'seasons', desc: 'The season is over: the champions and the final standings.' }
+    ] },
+    { title: 'Results and Rulings', posts: [
+      { kind: 'results', label: 'Results are in', type: 'results', from: 'rounds', desc: 'The results of a confirmed round, with the standings.' },
+      { kind: 'rulings', label: 'Steward rulings', type: 'rulings', from: 'seasons', desc: 'The penalties and car or class decisions from the stewards that are not on Discord yet.' }
+    ] }
   ];
+  var POSTS = [];
+  POST_GROUPS.forEach(function (g) { g.posts.forEach(function (p) { POSTS.push(p); }); });
 
   function pickOptions(p) {
     var list = data.options[p.from] || [];
@@ -204,8 +213,8 @@
 
   function postRow(p) {
     var opts = pickOptions(p), route = draft.routes[p.type] || { channel: 'announcements' };
-    var label = RR.kv('Post', p.label + '  ·  goes to ' + channelName(route.channel));
-    if (!opts.length) return RR.row(label, el('p', 'rr-body', 'Nothing to choose from yet.'));
+    var label = RR.kv(p.label, 'Goes to ' + channelName(route.channel)), about = el('p', 'rr-body', p.desc);
+    if (!opts.length) return add(el('div', 'rr-stack'), RR.row(label, el('p', 'rr-body', 'Nothing to choose from yet.')), about);
     if (!picks[p.kind] || !opts.some(function (o) { return o[0] === picks[p.kind]; })) picks[p.kind] = opts[0][0];
     var select = RR.select('Choose', opts, function (v) { picks[p.kind] = v; }, picks[p.kind]);
     var go = RR.confirmButton('Announce', 'Confirm: post to Discord', function () {
@@ -216,15 +225,19 @@
         } else { msg.post = { text: 'Not posted. ' + problem(res), kind: 'warn' }; drawPost(); }
       });
     });
-    return RR.row(label, select, go);
+    return add(el('div', 'rr-stack'), RR.row(label, select, go), about);
   }
 
   function drawPost() {
     var box = shell(views.post, 'Post by hand',
-      'Choose what to post and press Announce. These go out even when their automatic switch is off, to the channel set on the Automation tab. A post cannot be taken back from here: delete it in Discord.');
+      'Find the post in its group, choose which one, and press Announce. These go out even when their automatic switch is off, to the channel set on the Automation tab. A post cannot be taken back from here: delete it in Discord. The two race reminders include the current race password, hidden until a member clicks it.');
     if (!box) return;
-    POSTS.forEach(function (p) { box.appendChild(postRow(p)); });
     note(box, 'post');
+    POST_GROUPS.forEach(function (g) {
+      var panel = add(el('div', 'rr-panel rr-stack'), RR.heading(g.title));
+      g.posts.forEach(function (p) { panel.appendChild(postRow(p)); });
+      views.post.appendChild(panel);
+    });
 
     var cbox = add(el('div', 'rr-panel rr-stack'), RR.heading('Custom message'),
       el('p', 'rr-body', 'Write your own message. With only a message it posts as plain text. Add a title, a link or a picture and it posts as a card like the other posts. Mentions such as @everyone do not ping anyone.'));
