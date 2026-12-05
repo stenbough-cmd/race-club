@@ -19,6 +19,8 @@
   --rr-muted: #536575;
   --rr-red: #F21B0C;
   --rr-up: #1F5C25;
+  --rr-good: #1E8E3E;       /* a message that is good news (green circle, check) */
+  --rr-caution: #E58A00;    /* an important message (orange circle, exclamation mark) */
   --rr-on-red: #FFFFFF;
   --rr-invert-bg: #171717;
   --rr-invert-text: #FFFFFF;
@@ -528,7 +530,16 @@ button, select { font-family: inherit; }
 .rr-form-grid .rr-input { display: flex; }
 .rr-form-grid .rr-input input { text-align: right; }
 .rr-subheading { margin: 8px 0 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rr-muted); }
-.rr-notice { margin: 0; padding: 8px 12px; border-left: 2px solid var(--rr-text); background: var(--rr-panel); }
+.rr-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 8px 12px; border-left: 2px solid var(--rr-text); background: var(--rr-panel); }
+.rr-notice-text { flex: 1 1 auto; min-width: 0; }
+.rr-notice-icon { flex: none; display: flex; }
+.rr-notice-icon svg { display: block; width: 20px; height: 20px; }
+/* The three message kinds: a thin border all round, a thick left edge and the circle icon, all in one color. */
+.rr-notice-ok, .rr-notice-important, .rr-notice-error { box-shadow: none; border: 1px solid var(--rr-notice-color); border-left: 4px solid var(--rr-notice-color); }
+.rr-notice-ok .rr-notice-icon, .rr-notice-important .rr-notice-icon, .rr-notice-error .rr-notice-icon { color: var(--rr-notice-color); }
+.rr-notice-ok { --rr-notice-color: var(--rr-good); }
+.rr-notice-important { --rr-notice-color: var(--rr-caution); }
+.rr-notice-error { --rr-notice-color: var(--rr-red); }
 
 /* ---------- Tree (class, then cars, then liveries) ---------- */
 .rr-tree-row { display: flex; align-items: center; gap: 8px; min-height: 34px; border-bottom: 1px solid var(--rr-line); }

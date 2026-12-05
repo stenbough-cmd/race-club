@@ -27,7 +27,7 @@
     busy = true; draw();
     RR.api('listBackups', {}).then(function (res) {
       busy = false;
-      if (res && res.ok) { data = res; failed = false; } else { failed = true; message = { text: problem(res), kind: 'warn' }; }
+      if (res && res.ok) { data = res; failed = false; } else { failed = true; message = { text: problem(res), kind: 'error' }; }
       draw();
     });
   }
@@ -38,17 +38,17 @@
       el('p', 'rr-body', 'The copy does not include the admin passwords or the keys (Gemini, GitHub). Those are kept in Apps Script, so keep your own note of them.'));
     var now = RR.button('Back up now', null, false, 'download');
     RR.arm(now, '', 'Confirm: make a backup of the Sheet now', function () {
-      message = { text: 'Making the backup. This takes a few seconds.', kind: 'ok' }; draw();
+      message = { text: 'Making the backup. This takes a few seconds.', kind: 'info' }; draw();
       RR.api('backupSheet', {}).then(function (res) {
         if (res && res.ok) { message = { text: 'The backup "' + res.name + '" was made.', kind: 'ok' }; load(); }
-        else { message = { text: problem(res), kind: 'warn' }; draw(); }
+        else { message = { text: problem(res), kind: 'error' }; draw(); }
       });
     });
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
     if (busy) { refresh.disabled = true; now.disabled = true; }
     box.appendChild(RR.row(now, refresh));
     if (message) box.appendChild(RR.notice(message.text, message.kind));
-    if (data === null && !failed) box.appendChild(RR.notice('Reading the backup list...', 'ok'));
+    if (data === null && !failed) box.appendChild(RR.notice('Reading the backup list...', 'info'));
     else if (data) {
       if (!data.backups.length) box.appendChild(RR.empty('No backup has been made yet.'));
       else {

@@ -33,11 +33,11 @@
     return res.publishError ? ' The website data was NOT updated: ' + res.publishError : ' The website data was not updated because GitHub is not set up yet.';
   }
   function done(text, res, kind) {
-    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'warn' : (kind || 'ok') };
+    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'important' : (kind || 'ok') };
     writing = false;
     load();
   }
-  function fail(res) { message = { text: problem(res), kind: 'warn' }; writing = false; draw(); }
+  function fail(res) { message = { text: problem(res), kind: 'error' }; writing = false; draw(); }
 
   function load() {
     if (busy) return;
@@ -70,11 +70,11 @@
         var wr = RR.button(data.story ? 'Retry recap story' : 'Write recap story', null, false);
         RR.arm(wr, '', 'Confirm: write the season recap (about a minute)', function () {
           writing = true;
-          message = { text: 'Writing the season recap. This takes about a minute.', kind: 'ok' };
+          message = { text: 'Writing the season recap. This takes about a minute.', kind: 'info' };
           draw();
           RR.api('writeStory', { kind: 'finale', seasonId: s.seasonId, roundId: '' }).then(function (res) {
             if (res && res.ok) done('The season recap was written.', res);
-            else { writing = false; message = { text: 'The recap could not be written: ' + ((res && res.story && res.story.error) || (res && res.error) || 'unknown reason') + ' Use Retry recap story.', kind: 'warn' }; draw(); }
+            else { writing = false; message = { text: 'The recap could not be written: ' + ((res && res.story && res.story.error) || (res && res.error) || 'unknown reason') + ' Use Retry recap story.', kind: 'error' }; draw(); }
           });
         });
         wr.disabled = writing;
@@ -85,12 +85,12 @@
     var end = RR.button('End season', null, true), left = s.notRun;
     RR.arm(end, '', left ? 'Confirm: end the season with ' + plural(left, 'round', 'rounds') + ' not raced' : 'Confirm: end the season and write the recap', function () {
       writing = true;
-      message = { text: 'Ending the season and writing the recap. This takes about a minute.', kind: 'ok' };
+      message = { text: 'Ending the season and writing the recap. This takes about a minute.', kind: 'info' };
       draw();
       RR.api('endSeason', { seasonId: s.seasonId, allowUnfinished: true }).then(function (res) {
         if (!(res && res.ok)) { fail(res); return; }
         var st = res.story;
-        if (st && st.ok === false) done('The season is ended and the champions are set, but the recap story could not be written: ' + (st.error || 'unknown reason') + ' Use Retry recap story.', res, 'warn');
+        if (st && st.ok === false) done('The season is ended and the champions are set, but the recap story could not be written: ' + (st.error || 'unknown reason') + ' Use Retry recap story.', res, 'important');
         else done('The season is ended. The champions are set and the recap story is written.', res);
       });
     }, function () {
@@ -107,8 +107,8 @@
     box.appendChild(RR.row(RR.kv('Status', s.status === 'Finished' ? 'Finished' + (s.ended ? ' ' + s.ended : '') : s.status || '-'),
       RR.kv('Rounds run', s.live + ' of ' + s.total + (s.cancelled ? ' (' + plural(s.cancelled, 'cancelled', 'cancelled') + ')' : '')),
       RR.kv('Waiting for your decision', String(s.waiting)), RR.kv('Open protests', String(s.openProtests))));
-    s.blockers.forEach(function (b) { if (s.status !== 'Finished') box.appendChild(RR.notice(problem({ error: b }), 'warn')); });
-    if (s.status !== 'Finished' && s.notRun > 0 && !s.blockers.length) box.appendChild(RR.notice(plural(s.notRun, 'round has', 'rounds have') + ' not been raced. You can still end the season; those rounds stay as they are.', 'ok'));
+    s.blockers.forEach(function (b) { if (s.status !== 'Finished') box.appendChild(RR.notice(problem({ error: b }), 'important')); });
+    if (s.status !== 'Finished' && s.notRun > 0 && !s.blockers.length) box.appendChild(RR.notice(plural(s.notRun, 'round has', 'rounds have') + ' not been raced. You can still end the season; those rounds stay as they are.', 'info'));
     box.appendChild(RR.heading(s.status === 'Finished' ? 'Champions' : 'Champions if the season ended now'));
     box.appendChild(RR.table([
       { key: 'cls', label: 'Class' }, { key: 'who', label: 'Champion' }, { key: 'pts', label: 'Points', num: true, sorted: true }, { key: 'wins', label: 'Wins', num: true },
@@ -170,8 +170,8 @@
     if (busy) refresh.disabled = true;
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Season'),
       el('p', 'rr-body', 'When the last round is done, end the season here. It names the champion of every class, marks the season Finished and writes the season recap, which you can edit in the News Editor.'));
-    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
-    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
+    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet. Save one from the Season Wizard.'));
     else {
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),

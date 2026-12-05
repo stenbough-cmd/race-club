@@ -87,8 +87,8 @@
     view.textContent = '';
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading(title), el('p', 'rr-body', text));
     view.appendChild(box);
-    if (failed) { box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn')); return null; }
-    if (data === null) { box.appendChild(RR.notice('Reading the Sheet...', 'ok')); return null; }
+    if (failed) { box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error')); return null; }
+    if (data === null) { box.appendChild(RR.notice('Reading the Sheet...', 'info')); return null; }
     return box;
   }
   function note(box, tab) { if (msg[tab]) box.appendChild(RR.notice(msg[tab].text, msg[tab].kind)); }
@@ -97,7 +97,7 @@
     var payload = { paused: draft.paused, routes: draft.routes, channels: draft.channels.map(function (c) { return { id: c.id, name: c.name, webhook: String(c.webhook || '').trim() }; }) };
     RR.api('discordSave', payload).then(function (res) {
       if (res && res.ok) { data = res; makeDraft(); msg[tab] = { text: doneText, kind: 'ok' }; }
-      else msg[tab] = { text: 'Not saved. ' + problem(res), kind: 'warn' };
+      else msg[tab] = { text: 'Not saved. ' + problem(res), kind: 'error' };
       drawAll();
     });
   }
@@ -137,7 +137,7 @@
       return { cells: { what: RR.cell(t.label, t.note), ch: channelPick(t.key) } };
     }), 'No posts.'));
     var probs = routeProblems();
-    probs.forEach(function (p) { box.appendChild(RR.notice(p, 'warn')); });
+    probs.forEach(function (p) { box.appendChild(RR.notice(p, 'important')); });
     box.appendChild(RR.row(saveButton('auto', 'Saved. The switches and channels are in use now.')));
     note(box, 'auto');
   }
@@ -147,7 +147,7 @@
   function channelRow(c) {
     var test = RR.button('Send test', function () {
       RR.api('discordTest', { channel: c.id, webhook: String(c.webhook || '').trim() }).then(function (res) {
-        msg.chan = res && res.ok ? { text: 'A test line was sent to ' + (c.name || 'the channel') + '. Look for it in Discord.', kind: 'ok' } : { text: 'The test was not sent. ' + problem(res), kind: 'warn' };
+        msg.chan = res && res.ok ? { text: 'A test line was sent to ' + (c.name || 'the channel') + '. Look for it in Discord.', kind: 'ok' } : { text: 'The test was not sent. ' + problem(res), kind: 'error' };
         drawChan();
       });
     }, false, 'chat');
@@ -158,7 +158,7 @@
     ];
     if (!c.builtin) row.push(RR.confirmButton('Remove', 'Confirm remove: press Save settings to finish', function () {
       draft.channels = draft.channels.filter(function (x) { return x !== c; });
-      msg.chan = { text: 'Removed here. Press Save settings to finish. Posts that went to it will go to Announcements.', kind: 'ok' };
+      msg.chan = { text: 'Removed here. Press Save settings to finish. Posts that went to it will go to Announcements.', kind: 'important' };
       drawChan();
     }));
     return RR.row.apply(null, row);
@@ -233,7 +233,7 @@
         if (res && res.ok) {
           msg.post = { text: p.kind === 'rulings' ? 'Posted to Discord: ' + plural(res.rulings, 'ruling', 'rulings') + ' in ' + plural(res.posts, 'post', 'posts') + '.' : 'Posted to Discord: ' + res.title, kind: 'ok' };
           load();
-        } else { msg.post = { text: 'Not posted. ' + problem(res), kind: 'warn' }; drawPost(); }
+        } else { msg.post = { text: 'Not posted. ' + problem(res), kind: 'error' }; drawPost(); }
       });
     });
     return add(el('div', 'rr-stack'), RR.row(label, select, go), about);
@@ -253,7 +253,7 @@
     var cbox = add(el('div', 'rr-panel rr-stack'), RR.heading('Custom message'),
       el('p', 'rr-body', 'Write your own message. With only a message it posts as plain text. Add a title, a link or a picture and it posts as a card like the other posts. Mentions such as @everyone do not ping anyone.'));
     var withHook = channelOptions(true);
-    if (!withHook.length) cbox.appendChild(RR.notice('No channel has a webhook address yet. Add one on the Channels tab.', 'warn'));
+    if (!withHook.length) cbox.appendChild(RR.notice('No channel has a webhook address yet. Add one on the Channels tab.', 'important'));
     else {
       if (!withHook.some(function (o) { return o[0] === custom.channel; })) custom.channel = withHook[0][0];
       cbox.appendChild(RR.row(RR.select('Channel', withHook, function (v) { custom.channel = v; }, custom.channel)));
@@ -271,10 +271,10 @@
             custom.title = ''; custom.text = ''; custom.link = ''; custom.image = ''; customKey++;
             msg.post = { text: 'Your message was posted to ' + where + '.', kind: 'ok' };
             load();
-          } else { msg.post = { text: 'Not posted. ' + problem(res), kind: 'warn' }; drawPost(); }
+          } else { msg.post = { text: 'Not posted. ' + problem(res), kind: 'error' }; drawPost(); }
         });
       }, undefined, function () {
-        if (!custom.text.trim()) { msg.post = { text: problem({ error: 'text-needed' }), kind: 'warn' }; drawPost(); return false; }
+        if (!custom.text.trim()) { msg.post = { text: problem({ error: 'text-needed' }), kind: 'error' }; drawPost(); return false; }
         return true;
       });
       cbox.appendChild(RR.row(send));
@@ -301,7 +301,7 @@
     return RR.confirmButton('Resend', 'Confirm resend to Discord', function () {
       RR.api('discordResend', { id: a.id }).then(function (res) {
         msg.log = res && res.ok ? { text: 'Sent again: ' + (a.title || a.kindLabel), kind: 'ok' }
-          : { text: 'Not sent. ' + problem(res) + (res && res.detail ? ' (' + res.detail + ')' : ''), kind: 'warn' };
+          : { text: 'Not sent. ' + problem(res) + (res && res.detail ? ' (' + res.detail + ')' : ''), kind: 'error' };
         load();
       });
     });
@@ -310,7 +310,7 @@
   function clearButton() {
     return RR.confirmButton('Clear all activity', 'Confirm clear all activity', function () {
       RR.api('discordClearLog', {}).then(function (res) {
-        msg.log = res && res.ok ? { text: 'Cleared ' + plural(res.cleared, 'row', 'rows') + ' from this page and the Sheet.', kind: 'ok' } : { text: 'Not cleared. Try again.', kind: 'warn' };
+        msg.log = res && res.ok ? { text: 'Cleared ' + plural(res.cleared, 'row', 'rows') + ' from this page and the Sheet.', kind: 'ok' } : { text: 'Not cleared. Try again.', kind: 'error' };
         load();
       });
     });

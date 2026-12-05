@@ -21,13 +21,13 @@
   }
   function logIn() {
     if (busy) return;
-    if (!form.name || !form.password) { say('Type your admin name and password.', 'warn'); return; }
+    if (!form.name || !form.password) { say('Type your admin name and password.', 'error'); return; }
     busy = true;
-    say('Checking...', 'ok');
+    say('Checking...', 'info');
     RR.signIn(form.name, form.password).then(function (res) {
       busy = false;
       if (res && res.ok) { location.href = 'admin.html'; return; }
-      say(ERRORS[res && res.error] || 'Log in failed. The service answered: ' + ((res && (res.detail || res.error)) || 'nothing') + '.', 'warn');
+      say(ERRORS[res && res.error] || 'Log in failed. The service answered: ' + ((res && (res.detail || res.error)) || 'nothing') + '.', 'error');
     });
   }
 

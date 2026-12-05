@@ -34,11 +34,11 @@
     return res.publishError ? ' The website data was NOT updated: ' + res.publishError : ' The website data was not updated because GitHub is not set up yet.';
   }
   function done(text, res, kind) {
-    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'warn' : (kind || 'ok') };
+    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'important' : (kind || 'ok') };
     openKey = ''; form = null; working = false;
     load(RR.newsEditor.saved);
   }
-  function fail(res) { message = { text: problem(res), kind: 'warn' }; draw(); }
+  function fail(res) { message = { text: problem(res), kind: 'error' }; draw(); }
 
   var waiting = [];
   function load(then) {
@@ -155,9 +155,9 @@
     shrink(file).then(function (b64) {
       form.heroData = b64;
       form.heroShown = 'data:image/jpeg;base64,' + b64;     /* the box shows the picture just chosen */
-      message = { text: form.key ? 'The hero image is changed. It is not kept until you choose a reason and press Save edit.' : 'The hero image is chosen. It shows as the banner and on the News tile, not in the text, and is saved when you publish.', kind: 'ok' };
+      message = { text: form.key ? 'The hero image is changed. It is not kept until you choose a reason and press Save edit.' : 'The hero image is chosen. It shows as the banner and on the News tile, not in the text, and is saved when you publish.', kind: 'important' };
       draw();
-    }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; draw(); });
+    }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'error' }; draw(); });
   }
   /* Upload the chosen hero image (posts), then carry on. Resolves to the upload's answer, or to ok when there is nothing to upload. */
   function sendHero() {
@@ -199,9 +199,9 @@
     shrink(f).then(function (b64) {
       form.swaps = form.swaps || {}; form.shown = form.shown || {};
       form.swaps[at] = b64; form.shown[at] = 'data:image/jpeg;base64,' + b64;
-      message = { text: (at === 0 ? 'The hero image' : 'Picture ' + (at + 1)) + ' is changed. It is not kept until you choose a reason and press Save edit.', kind: 'ok' };
+      message = { text: (at === 0 ? 'The hero image' : 'Picture ' + (at + 1)) + ' is changed. It is not kept until you choose a reason and press Save edit.', kind: 'important' };
       drawEditorOnly();
-    }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'warn' }; drawNotice(); });
+    }, function () { message = { text: problem({ error: 'bad-photo' }), kind: 'error' }; drawNotice(); });
   });
   /* Move the [image #n] line to the cursor: it is taken out of its old place and put on its own between the paragraphs at the cursor. */
   function moveMarker(n) {
@@ -238,7 +238,7 @@
     var box = el('div', 'rr-panel rr-stack');
     var go = RR.button('Add the link', function () {
       var to = (linkBox.to || '').trim(), text = (linkBox.text || '').trim() || to;
-      if (!/^[^\s@<>"()\[\]]+@[^\s@<>"()\[\]]+\.[^\s@<>"()\[\]]+$/.test(to)) { message = { text: 'Type a full email address, like name@example.com.', kind: 'warn' }; drawNotice(); return; }
+      if (!/^[^\s@<>"()\[\]]+@[^\s@<>"()\[\]]+\.[^\s@<>"()\[\]]+$/.test(to)) { message = { text: 'Type a full email address, like name@example.com.', kind: 'error' }; drawNotice(); return; }
       var a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
       var link = '[' + text.replace(/[\[\]]/g, '') + '](mailto:' + to + ')';
       linkBox = null;
@@ -290,7 +290,7 @@
   function fillEditor(box) {
     var item = form.key ? find(form.key) : null, isNew = !form.key;
     box.appendChild(RR.heading(isNew ? 'New post' : (item.label + ' · ' + stateWord(item.state))));
-    if (!isNew && item.stale) box.appendChild(RR.notice('Results changed after this story was written (a ruling, a penalty or a newer results file). Check that it is still right, or use Rewrite.', 'warn'));
+    if (!isNew && item.stale) box.appendChild(RR.notice('Results changed after this story was written (a ruling, a penalty or a newer results file). Check that it is still right, or use Rewrite.', 'important'));
     editNotice = el('div'); box.appendChild(editNotice); drawNotice();
     if (!isNew) box.appendChild(RR.row(RR.kv('Byline', item.edited && item.kind !== 'post' ? item.byline + ', edited by ' + 'Matt Stenzel' : item.byline), RR.kv('Date', dmy(item.date)),
       RR.kv('Earlier versions kept', String(item.changes)), RR.kv('Last edit', item.edited ? dmy(item.edited) + ': ' + item.editReason : '-')));
@@ -343,7 +343,7 @@
     }, function () {
       if (!form.title.trim()) { fail({ error: 'no-title' }); return false; }
       if (!form.body.trim()) { fail({ error: 'no-body' }); return false; }
-      if (bodyLen() > limit()) { message = { text: 'The text is over ' + thousands(limit()) + ' characters. Shorten it.', kind: 'warn' }; drawNotice(); return false; }
+      if (bodyLen() > limit()) { message = { text: 'The text is over ' + thousands(limit()) + ' characters. Shorten it.', kind: 'error' }; drawNotice(); return false; }
       if (!isNew && !form.reason) {
         reasonMissing = true; if (reasonEl) reasonEl.classList.add('rr-needs');
         fail({ error: 'no-reason' });
@@ -369,11 +369,11 @@
         var again = RR.button('Rewrite', null, false, 'redo');
         RR.arm(again, '', 'Confirm rewrite: the writer makes a new text (about a minute)', function () {
           working = true;
-          message = { text: 'Rewriting the story. This takes about a minute.', kind: 'ok' };
+          message = { text: 'Rewriting the story. This takes about a minute.', kind: 'info' };
           draw();
           RR.api('writeStory', { kind: item.kind, seasonId: item.seasonId, roundId: item.roundId, rewrite: true }).then(function (res) {
             if (res && res.ok) done('The story was rewritten.', res);
-            else { working = false; message = { text: 'The story could not be rewritten: ' + ((res && res.story && res.story.error) || problem(res)), kind: 'warn' }; draw(); }
+            else { working = false; message = { text: 'The story could not be rewritten: ' + ((res && res.story && res.story.error) || problem(res)), kind: 'error' }; draw(); }
           });
         });
         again.disabled = working;
@@ -414,8 +414,8 @@
     noticeHost = el('div');
     box.appendChild(noticeHost);
     if (message) noticeHost.appendChild(RR.notice(message.text, message.kind));
-    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
-    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
+    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else {
       var counts = { published: 0, withdrawn: 0, deleted: 0 };
       posts().forEach(function (i) { counts[i.state] = (counts[i.state] || 0) + 1; });

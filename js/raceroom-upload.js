@@ -90,7 +90,7 @@
     });
     chain.then(function () {
       saving = false;
-      summary = { text: 'Saved ' + plural(done, 'file', 'files') + ' of ' + todo.length + '.', kind: done === todo.length ? 'ok' : 'warn' };
+      summary = { text: 'Saved ' + plural(done, 'file', 'files') + ' of ' + todo.length + '.', kind: done === todo.length ? 'ok' : 'important' };
       draw();
     });
   }
@@ -187,7 +187,7 @@
       var bar = el('div', 'rr-upload-actions');
       add(bar, save, RR.button('Cancel upload', cancelAll));
       stack.appendChild(bar);
-      if (unmatched()) stack.appendChild(RR.notice('Pick a round for each file marked Needs a round, or cancel that file, to save.', 'warn'));
+      if (unmatched()) stack.appendChild(RR.notice('Pick a round for each file marked Needs a round, or cancel that file, to save.', 'important'));
     } else if (!summary) {
       stack.appendChild(RR.empty('No files chosen yet.'));
     }

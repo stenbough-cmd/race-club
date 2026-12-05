@@ -722,10 +722,10 @@
       RR.arm(submit, '', 'Confirm protest', function () {
         if (!D.sample) {
           submit.disabled = true;
-          fill(warn, RR.notice('Filing your protest...', 'ok'));
+          fill(warn, RR.notice('Filing your protest...', 'info'));
           RR.post('fileProtest', { roundId: r.id, password: f.password, me: f.me, other: f.other, self: f.self, race: Number(f.race), lap: Number(f.lap), reason: f.reason, narrative: f.note.trim() }).then(function (res) {
             submit.disabled = false;
-            if (!(res && res.ok)) { fill(warn, RR.notice(reasons[res && res.error] || 'Your protest could not be filed. Check the boxes and try again.', 'warn')); return; }
+            if (!(res && res.ok)) { fill(warn, RR.notice(reasons[res && res.error] || 'Your protest could not be filed. Check the boxes and try again.', 'error')); return; }
             fill(warn);
             message = RR.notice('Your protest was filed. It stays private until the stewards rule on it.', 'ok');
             pickedRound = r.n;
@@ -734,7 +734,7 @@
           return;
         }
         /* SAMPLE check (sample data only). The real check is done by the service, so the password is never in the page. */
-        if (needsPassword && f.password !== D.sampleRacePassword) { fill(warn, RR.notice('That is not the race password. It is in the race reminder in Discord.', 'warn')); return; }
+        if (needsPassword && f.password !== D.sampleRacePassword) { fill(warn, RR.notice('That is not the race password. It is in the race reminder in Discord.', 'error')); return; }
         fill(warn);
         message = RR.notice('Your protest was submitted. It stays private until the stewards rule on it.', 'ok');
         pickedRound = r.n;
@@ -749,7 +749,7 @@
       drawOther();
       refresh();
       add(box, RR.label('File a protest'),
-        RR.notice('Filing a false or misleading protest, including one filed in another driver\u2019s name, is against Race Club\u2019s rules and the spirit of fair competition. A protest stays private until the stewards rule on it, and only a driver who is given a penalty is named in public.', 'warn'),
+        RR.notice('Filing a false or misleading protest, including one filed in another driver\u2019s name, is against Race Club\u2019s rules and the spirit of fair competition. A protest stays private until the stewards rule on it, and only a driver who is given a penalty is named in public.', 'important'),
         RR.row(meSelect, selfBox),
         otherBox,
         RR.row(reasonSelect, raceSelect, lapSelect),

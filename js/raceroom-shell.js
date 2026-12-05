@@ -1282,8 +1282,20 @@
     });
   };
 
-  /* One-line notice. kind: 'warn' (red edge) or 'ok' (white edge). */
-  RR.notice = function (text, kind) { return el('p', 'rr-notice rr-notice-' + (kind || 'ok'), text); };
+  /* One message box. kind says what it is (the one look for each; never style a message by hand):
+       'ok'        good news: a green circle with a check, green borders
+       'important' a heads-up or a rule: an orange circle with an exclamation mark, orange borders
+       'error'     something failed or was refused: a red circle with an X, red borders
+       'info' (or no kind)  a plain note or a "working..." line: no icon, the thin ink edge
+     Pass the kind by what the message says, not by how it looks. */
+  var NOTICE_ICON = { ok: 'check', important: 'alert', error: 'deny' };
+  RR.notice = function (text, kind) {
+    kind = kind === 'warn' ? 'error' : (NOTICE_ICON[kind] ? kind : 'info');
+    var p = el('p', 'rr-notice rr-notice-' + kind);
+    if (NOTICE_ICON[kind]) { var mark = RR.icon(NOTICE_ICON[kind]); mark.classList.add('rr-notice-icon'); p.appendChild(mark); }
+    p.appendChild(el('span', 'rr-notice-text', text));
+    return p;
+  };
 
   /* A row of option boxes that wraps. */
   RR.row = function () {

@@ -32,7 +32,7 @@
     return res.publishError ? ' The website data was NOT updated: ' + res.publishError : ' The website data was not updated because GitHub is not set up yet.';
   }
   function done(text, res) {
-    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'warn' : 'ok' };
+    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'important' : 'ok' };
     openId = ''; openFlag = ''; form = null;
     load();
   }
@@ -70,19 +70,19 @@
       RR.api('ruleProtest', { protestId: p.id, outcome: c === 'dismiss' ? 'dismiss' : 'penalty', penalty: c === 'dismiss' ? '' : c, comment: form.comment }).then(function (res) {
         if (res && res.ok) {
           done('Ruling saved for round ' + p.round + '.' + (res.noResult ? ' The driver has no result in this round, so no points could be taken. The ruling is saved and the public table says so.' : res.unserved > 0 ? ' Only ' + res.taken + ' of the ' + res.due + ' points could be taken: the driver scored ' + res.taken + ' that night. The rest is not served and the public table says so.' : ''), res);
-          if (res.unserved > 0) message.kind = 'warn';
-        } else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          if (res.unserved > 0) message.kind = 'important';
+        } else { message = { text: problem(res), kind: 'error' }; draw(); }
       });
     }, function () {
-      if (!form.choice) { message = { text: 'Choose what to do first.', kind: 'warn' }; draw(); return false; }
-      if (form.choice === 'dsq' && form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'warn' }; draw(); return false; }
+      if (!form.choice) { message = { text: 'Choose what to do first.', kind: 'error' }; draw(); return false; }
+      if (form.choice === 'dsq' && form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'error' }; draw(); return false; }
       return true;
     });
     var row = [go];
     if (p.status === 'Filed') {
       row.push(RR.confirmButton('Mark as reviewing', 'Confirm: mark as reviewing', function () {
         RR.api('reviewProtest', { protestId: p.id }).then(function (res) {
-          if (res && res.ok) { message = { text: 'Marked as reviewing.', kind: 'ok' }; load(); } else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          if (res && res.ok) { message = { text: 'Marked as reviewing.', kind: 'ok' }; load(); } else { message = { text: problem(res), kind: 'error' }; draw(); }
         });
       }));
     }
@@ -104,7 +104,7 @@
       var re = RR.button('Reopen', null, false);
       RR.arm(re, '', 'Confirm reopen: the penalty is cancelled and the protest is open again', function () {
         RR.api('reopenProtest', { protestId: p.id }).then(function (res) {
-          if (res && res.ok) done('The protest was reopened.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          if (res && res.ok) done('The protest was reopened.', res); else { message = { text: problem(res), kind: 'error' }; draw(); }
         });
       });
       box.appendChild(RR.row(re));
@@ -123,11 +123,11 @@
     if (busy) refresh.disabled = true;
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Protests'),
       el('p', 'rr-body', 'Drivers file a protest on the Protest page with the race password, until 12 hours after the round’s scheduled start. Nothing in the game is changed by a ruling; points are taken off the season total.'));
-    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
-    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
+    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet.'));
     else {
-      if (data.ended) box.appendChild(RR.notice('This season has ended. Rulings are locked until you reopen it.', 'warn'));
+      if (data.ended) box.appendChild(RR.notice('This season has ended. Rulings are locked until you reopen it.', 'important'));
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; openId = ''; form = null; message = null; load(); }, seasonId);
       /* Posts every penalty ruling that is not on Discord yet, together (one post per round). Rulings are never posted by themselves; a dismissed protest is never posted. */
@@ -136,7 +136,7 @@
         RR.api('announceRulings', { seasonId: seasonId }).then(function (r) {
           var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Discord page, Channels tab).', 'no-rulings': 'No ruling is waiting: every penalty ruling is already on Discord.', discord: 'Discord did not accept the post. Check the webhook.' };
           if (r && r.ok) { message = { text: 'Posted to Discord: ' + plural(r.rulings, 'ruling', 'rulings') + ' in ' + plural(r.posts, 'post', 'posts') + '.', kind: 'ok' }; load(); }
-          else { message = { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'warn' }; draw(); }
+          else { message = { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'error' }; draw(); }
         });
       });
       if (!waitingPost) announce.disabled = true;
@@ -164,12 +164,12 @@
   function flagPanel(f) {
     var box = el('div', 'rr-panel rr-stack');
     box.appendChild(RR.heading('Round ' + f.n + ' · ' + f.name));
-    if (f.orphan) box.appendChild(RR.notice('The car or class change behind this DSQ is no longer in the results (the round may have been read again). The DSQ still takes away the whole night. Undo it if it should not stand.', 'warn'));
+    if (f.orphan) box.appendChild(RR.notice('The car or class change behind this DSQ is no longer in the results (the round may have been read again). The DSQ still takes away the whole night. Undo it if it should not stand.', 'important'));
     else box.appendChild(RR.row(RR.kv('Before this round', f.lockedCar + ' (' + f.lockedClass + ')'), RR.kv('Used in this round', f.usedCar + ' (' + f.usedClass + ')')));
     if (f.orphan) { /* nothing more to explain for an orphan */ }
-    else if (f.classChange) box.appendChild(RR.notice('Class changes are not allowed. Their results in ' + f.usedClass + ' are erased from the results and the points whatever you decide here, and their profile keeps ' + f.lockedCar + '. A DSQ also takes away the races they did in their own class that night.', 'warn'));
-    else box.appendChild(RR.notice('Allowed: ' + f.usedCar + ' is their car on their profile and for the rest of the season. Not allowed, DSQ: they keep ' + f.lockedCar + ' as their car, and a later round in ' + f.usedCar + ' is flagged again. Until you decide, their profile already shows ' + f.usedCar + '.', 'ok'));
-    if (!f.orphan && (f.lockedClass === 'Unknown class' || f.usedClass === 'Unknown class')) box.appendChild(RR.notice('The class of one of these cars is not known (it may be missing from the car list). Check the round before you decide.', 'warn'));
+    else if (f.classChange) box.appendChild(RR.notice('Class changes are not allowed. Their results in ' + f.usedClass + ' are erased from the results and the points whatever you decide here, and their profile keeps ' + f.lockedCar + '. A DSQ also takes away the races they did in their own class that night.', 'important'));
+    else box.appendChild(RR.notice('Allowed: ' + f.usedCar + ' is their car on their profile and for the rest of the season. Not allowed, DSQ: they keep ' + f.lockedCar + ' as their car, and a later round in ' + f.usedCar + ' is flagged again. Until you decide, their profile already shows ' + f.usedCar + '.', 'important'));
+    if (!f.orphan && (f.lockedClass === 'Unknown class' || f.usedClass === 'Unknown class')) box.appendChild(RR.notice('The class of one of these cars is not known (it may be missing from the car list). Check the round before you decide.', 'important'));
     if (f.state === 'open') {
       if (!form || form.id !== flagKey(f)) form = { id: flagKey(f), comment: '' };
       box.appendChild(el('p', 'rr-body', 'A DSQ takes away every race of that night, with the bonus points. Your comment is shown publicly in the Protest rulings table for that round.' + (f.classChange ? ' Erase results, no DSQ still shows the class change there, with a note that the other class does not count.' : '')));
@@ -177,16 +177,16 @@
       var dsq = RR.button(f.classChange ? 'Erase results, DSQ' : 'Not allowed, DSQ', null, true);
       RR.arm(dsq, '', 'Confirm: DSQ for the whole night', function () {
         RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'dsq', comment: form.comment }).then(function (res) {
-          if (res && res.ok) done(f.name + ' is disqualified from round ' + f.n + '.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          if (res && res.ok) done(f.name + ' is disqualified from round ' + f.n + '.', res); else { message = { text: problem(res), kind: 'error' }; draw(); }
         });
       }, function () {
-        if (form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'warn' }; draw(); return false; }
+        if (form.comment.trim().length < 10) { message = { text: problem({ error: 'comment-needed' }), kind: 'error' }; draw(); return false; }
         return true;
       });
       var leave = RR.button(f.classChange ? 'Erase results, no DSQ' : 'Allowed, no DSQ', null, false);
       RR.arm(leave, '', f.classChange ? 'Confirm: erase the results, no DSQ' : 'Confirm: the car change is allowed', function () {
         RR.api('ruleFlag', { roundId: f.roundId, userId: f.userId, decision: 'clear', comment: form.comment }).then(function (res) {
-          if (res && res.ok) done(f.classChange ? 'The results in the other class are erased. No DSQ.' : 'The car change is allowed.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          if (res && res.ok) done(f.classChange ? 'The results in the other class are erased. No DSQ.' : 'The car change is allowed.', res); else { message = { text: problem(res), kind: 'error' }; draw(); }
         });
       });
       box.appendChild(RR.row(dsq, leave));
@@ -195,7 +195,7 @@
       var undo = RR.button('Undo', null, false);
       RR.arm(undo, '', 'Confirm undo: the decision is cancelled', function () {
         RR.api('reverseFlag', { penaltyId: f.penaltyId }).then(function (res) {
-          if (res && res.ok) done('The decision was undone.', res); else { message = { text: problem(res), kind: 'warn' }; draw(); }
+          if (res && res.ok) done('The decision was undone.', res); else { message = { text: problem(res), kind: 'error' }; draw(); }
         });
       });
       box.appendChild(RR.row(undo));
@@ -208,13 +208,13 @@
     viewF.textContent = '';
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Car and class changes'),
       el('p', 'rr-body', 'A driver’s class is locked by the first class they raced in the season, and points only ever count there. Anyone who raced in another class or car later is listed here as soon as their results file is uploaded, even before the round is confirmed. You decide. Class changes are not allowed: the results in the other class are erased either way, and you choose Erase results, DSQ or Erase results, no DSQ. For a car change, Allowed, no DSQ keeps the new car as the driver’s car (it shows on their profile right away) and Not allowed, DSQ gives them back their old car. Only races count: qualifying in another class does not raise a flag.'));
-    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
-    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
+    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else {
       if (message) box.appendChild(RR.notice(message.text, message.kind));
-      if (data.ended) box.appendChild(RR.notice('This season has ended. Decisions are locked until you reopen it.', 'warn'));
+      if (data.ended) box.appendChild(RR.notice('This season has ended. Decisions are locked until you reopen it.', 'important'));
       var openFlags = data.flags.filter(function (f) { return f.state === 'open'; }).length;
-      if (openFlags) box.appendChild(RR.notice(plural(openFlags, 'driver needs', 'drivers need') + ' a decision.', 'warn'));
+      if (openFlags) box.appendChild(RR.notice(plural(openFlags, 'driver needs', 'drivers need') + ' a decision.', 'important'));
       box.appendChild(RR.table([
         { key: 'round', label: 'Round', sorted: true }, { key: 'driver', label: 'Driver' }, { key: 'kind', label: 'Change' }, { key: 'locked', label: 'Before' }, { key: 'used', label: 'Used' }, { key: 'state', label: 'Decision' }, { key: 'act', label: '' }
       ], data.flags.map(function (f) {

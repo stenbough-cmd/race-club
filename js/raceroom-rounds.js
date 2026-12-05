@@ -74,7 +74,7 @@
     return res.publishError ? ' The website data was NOT updated: ' + res.publishError : ' The website data was not updated because GitHub is not set up yet.';
   }
   function done(text, kind, res) {
-    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'warn' : kind };
+    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'important' : kind };
     review = null; moving = null;
     load();
   }
@@ -87,7 +87,7 @@
     RR.arm(b, '', cancelled ? 'Confirm cancel round' : 'Confirm restore round', function () {
       RR.api('cancelRound', { roundId: r.id, cancelled: cancelled }).then(function (res) {
         if (res && res.ok) done(cancelled ? 'Round ' + r.n + ' is cancelled.' : 'Round ' + r.n + ' is back on the schedule.', 'ok', res);
-        else { message = { text: problem(res), kind: 'warn' }; draw(); }
+        else { message = { text: problem(res), kind: 'error' }; draw(); }
       });
     });
     return b;
@@ -107,12 +107,12 @@
     var save = RR.button('Move round', null, false);
     RR.arm(save, '', 'Confirm: move this round', function () {
       RR.api('moveRound', { roundId: r.id, date: moving.date, time: moving.time }).then(function (res) {
-        if (res && res.ok) done('Round ' + r.n + ' is now on ' + dmy(res.date) + ' at ' + res.time + '.' + (res.outOfOrder ? ' The date is now out of order with the rounds next to it.' : '') + ' Update the RaceRoom server schedule yourself.', res.outOfOrder ? 'warn' : 'ok', res);
-        else { message = { text: problem(res), kind: 'warn' }; draw(); }
+        if (res && res.ok) done('Round ' + r.n + ' is now on ' + dmy(res.date) + ' at ' + res.time + '.' + (res.outOfOrder ? ' The date is now out of order with the rounds next to it.' : '') + ' Update the RaceRoom server schedule yourself.', res.outOfOrder ? 'important' : 'ok', res);
+        else { message = { text: problem(res), kind: 'error' }; draw(); }
       });
     }, function () {
-      if (!moving.date) { message = { text: problem({ error: 'bad-date' }), kind: 'warn' }; draw(); return false; }
-      if (!moving.time) { message = { text: problem({ error: 'bad-time' }), kind: 'warn' }; draw(); return false; }
+      if (!moving.date) { message = { text: problem({ error: 'bad-date' }), kind: 'error' }; draw(); return false; }
+      if (!moving.time) { message = { text: problem({ error: 'bad-time' }), kind: 'error' }; draw(); return false; }
       return true;
     });
     box.appendChild(RR.row(save, RR.button('Close', function () { moving = null; draw(); })));
@@ -125,7 +125,7 @@
     RR.arm(b, '', 'Confirm void: the results leave the standings and wait for your decision again', function () {
       RR.api('voidRound', { roundId: r.id }).then(function (res) {
         if (res && res.ok) done('Round ' + r.n + ' is voided. Its results wait for your decision again: confirm them again or deny them.', 'ok', res);
-        else { message = { text: problem(res), kind: 'warn' }; draw(); }
+        else { message = { text: problem(res), kind: 'error' }; draw(); }
       });
     });
     return b;
@@ -147,7 +147,7 @@
 
   function decide(action, r, fingerprint) {
     RR.api(action, { roundId: r.id, fingerprint: fingerprint }).then(function (res) {
-      if (!(res && res.ok)) { message = { text: problem(res), kind: 'warn' }; if (res && res.error === 'changed') review = null; draw(); if (res && res.error === 'changed') load(); return; }
+      if (!(res && res.ok)) { message = { text: problem(res), kind: 'error' }; if (res && res.error === 'changed') review = null; draw(); if (res && res.error === 'changed') load(); return; }
       if (action === 'denyRound') done('Round ' + r.n + ': the file was denied. It is kept in the Inbox, and nothing was made public.', 'ok');
       else if (res.protestEnds) {
         done('Round ' + r.n + ' is live. Protests close ' + dmy(res.protestEnds) + (res.fromSchedule ? '.' : ' (the round has no usable schedule, so this counts 12 hours from now).') +
@@ -180,8 +180,8 @@
   function reviewPanel() {
     var r = review.round, box = el('div', 'rr-panel rr-stack');
     box.appendChild(RR.heading('Round ' + r.n + ' · ' + r.track + ' ' + r.layout));
-    if (review.busy) { box.appendChild(RR.notice('Reading the file...', 'ok')); return box; }
-    if (review.failed) { box.appendChild(RR.notice(review.error, 'warn')); box.appendChild(RR.row(RR.button('Close', function () { review = null; draw(); }))); return box; }
+    if (review.busy) { box.appendChild(RR.notice('Reading the file...', 'info')); return box; }
+    if (review.failed) { box.appendChild(RR.notice(review.error, 'error')); box.appendChild(RR.row(RR.button('Close', function () { review = null; draw(); }))); return box; }
     var p = review.preview, f = p.file;
     box.appendChild(RR.row(RR.kv('Server name', f.serverName), RR.kv('Received', dmy(f.received)), RR.kv('Sessions', f.sessions || '-'),
       RR.kv('Drivers', f.drivers === '' ? '-' : f.drivers)));
@@ -220,7 +220,7 @@
     var publish = RR.confirmButton('Publish site data', 'Confirm: publish the website data', function () {
       RR.api('publishSite').then(function (r) {
         message = r && r.ok ? { text: r.unchanged ? 'The website data is already up to date.' : 'The website data was updated. GitHub Pages shows it in 1 to 2 minutes.', kind: 'ok' }
-          : { text: 'Not published. ' + ((r && r.error) || 'Try again.'), kind: 'warn' };
+          : { text: 'Not published. ' + ((r && r.error) || 'Try again.'), kind: 'error' };
         draw();
       });
     });
@@ -228,14 +228,14 @@
     var announce = RR.confirmButton('Announce next race', 'Confirm: post the next race to Discord', function () {
       RR.api('announceNextRace', { seasonId: seasonId }).then(function (r) {
         var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Discord page, Channels tab).', 'no-next-race': 'This season has no race waiting, so there is nothing to announce.', discord: 'Discord did not accept the post. Check the webhook.' };
-        message = r && r.ok ? { text: 'Posted to Discord: ' + r.round + '.', kind: 'ok' } : { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'warn' };
+        message = r && r.ok ? { text: 'Posted to Discord: ' + r.round + '.', kind: 'ok' } : { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'error' };
         draw();
       });
     });
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Rounds'),
       el('p', 'rr-body', 'Results the server sends wait here. Look at a round, then confirm or deny it. Nothing is public until you confirm.'));
-    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
-    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
+    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet. Save one from the Season Wizard.'));
     else {
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),

@@ -73,7 +73,7 @@
     return RR.notice(listSource === 'live'
       ? 'Car and track list: the newest one, read just now from RaceRoom\'s file on GitHub.'
       : 'Car and track list: our saved copy from ' + showDate(R3E.copied) + '. The newest list on GitHub could not be reached.',
-      listSource === 'live' ? 'ok' : 'warn');
+      listSource === 'live' ? 'info' : 'important');
   }
   function car(id) { return R3E.cars[id]; }
   function classById(id) { return R3E.classes.filter(function (c) { return c.id === id; })[0]; }
@@ -651,7 +651,7 @@
       panel('Drive assists',
         RR.grid(pick('Preset', PRESETS, S, 'preset', choosePreset)),
         assistRow,
-        unknown ? RR.notice('The values this preset forces are not recorded here yet, so the seven boxes may not match it. The server tool applies its own values for this preset on import.', 'warn') : null,
+        unknown ? RR.notice('The values this preset forces are not recorded here yet, so the seven boxes may not match it. The server tool applies its own values for this preset on import.', 'important') : null,
         note('Changing any of the seven boxes turns the preset back to Custom.'))
     ));
   }
@@ -800,7 +800,7 @@
           order[0], order[1], order[2]),
         times,
         L.max && Number(S.rules.MaxNumOfPlayers) > L.max
-          ? RR.notice('This layout holds ' + L.max + ' cars, but max players is ' + S.rules.MaxNumOfPlayers + '.', 'warn') : null,
+          ? RR.notice('This layout holds ' + L.max + ' cars, but max players is ' + S.rules.MaxNumOfPlayers + '.', 'important') : null,
         RR.row(RR.checkbox('Own weekend format for this round', function (on) {
           r.weekend = on ? JSON.parse(JSON.stringify(S.weekend)) : null;
           save();
@@ -842,25 +842,25 @@
     if (left.length) {
       /* Refused: the steps that need attention get a red mark, and their boxes a red border, until fixed. */
       flagged = true;
-      sheetNote = { text: 'Not created. Fix the ' + left.length + ' item(s) under Checks first. The steps that need attention have a red mark.', kind: 'warn' };
+      sheetNote = { text: 'Not created. Fix the ' + left.length + ' item(s) under Checks first. The steps that need attention have a red mark.', kind: 'error' };
       drawAll();
       return;
     }
     flagged = false;
     var layouts = {};
     races().forEach(function (r) { var L = layoutIndex[r.layoutId]; if (L) layouts[r.layoutId] = { track: L.track, layout: L.layout }; });
-    sheetBusy = true; sheetNote = { text: 'Creating the season in the Sheet...', kind: 'ok' }; drawExport();
+    sheetBusy = true; sheetNote = { text: 'Creating the season in the Sheet...', kind: 'info' }; drawExport();
     RR.api('saveSeason', { season: S, layouts: layouts, classes: classIds().map(function (id) { return classById(id).n; }) }).then(function (res) {
-      if (!res || !res.ok) { sheetDone(sheetError(res || {}), 'warn'); listFromSheet(true); return; }
+      if (!res || !res.ok) { sheetDone(sheetError(res || {}), 'error'); listFromSheet(true); return; }
       sheetDone('Created. ' + S.name + ' is the running season, saved in the Sheet as ' + res.seasonId + ' with ' + res.rounds + ' round(s). Export its server files from the list below. Add your context and write the season preview on the News Editor, Story writer tab.');
       listFromSheet(true);
     });
   }
   function deleteFromSheet(seasonId, name) {
     if (sheetBusy) return;
-    sheetBusy = true; sheetNote = { text: 'Deleting "' + name + '" from the Sheet...', kind: 'ok' }; drawExport();
+    sheetBusy = true; sheetNote = { text: 'Deleting "' + name + '" from the Sheet...', kind: 'info' }; drawExport();
     RR.api('deleteSeason', { seasonId: seasonId }).then(function (res) {
-      if (!res || !res.ok) { sheetDone(sheetError(res || {}), 'warn'); return; }
+      if (!res || !res.ok) { sheetDone(sheetError(res || {}), 'error'); return; }
       if (sheetSeasons) sheetSeasons = sheetSeasons.filter(function (x) { return x.seasonId !== seasonId; });
       sheetDone('Deleted "' + name + '" (' + seasonId + ') from the Sheet.');
     });
@@ -872,7 +872,7 @@
     if (keepNote !== true) sheetNote = null;
     drawExport();
     RR.api('listSeasons').then(function (res) {
-      if (!res || !res.ok) { sheetDone(sheetError(res || {}), 'warn'); return; }
+      if (!res || !res.ok) { sheetDone(sheetError(res || {}), 'error'); return; }
       sheetSeasons = res.seasons;
       sheetBusy = false; drawExport();
     });
@@ -880,18 +880,18 @@
   /* Downloads one saved season's server files (one zip). The season is read from the Sheet, checked, then built with the same code as the wizard's own season. */
   function exportFromSheet(seasonId, name) {
     if (sheetBusy) return;
-    sheetBusy = true; sheetNote = { text: 'Reading "' + name + '" from the Sheet...', kind: 'ok' }; drawExport();
+    sheetBusy = true; sheetNote = { text: 'Reading "' + name + '" from the Sheet...', kind: 'info' }; drawExport();
     Promise.all([RR.api('loadSeason', { seasonId: seasonId }), readBans()]).then(function (got) {
       var res = got[0], bans = got[1];
-      if (!res || !res.ok || !res.season || res.season.version !== 1) { sheetDone(sheetError(res || {}), 'warn'); return; }
-      if (!bans) { sheetDone('Nothing was exported. The blacklist could not be read from the Sheet. Check that you are logged in and try again.', 'warn'); return; }
+      if (!res || !res.ok || !res.season || res.season.version !== 1) { sheetDone(sheetError(res || {}), 'error'); return; }
+      if (!bans) { sheetDone('Nothing was exported. The blacklist could not be read from the Sheet. Check that you are logged in and try again.', 'error'); return; }
       var mine = S, files = null, left = [];
       try {
         S = res.season; tidy();
         left = problems();
         if (!left.length) files = { zip: makeZip(exportFiles(bans)), file: slug(S.name || 'season') + '-server-files.zip', n: races().length };
       } finally { S = mine; }
-      if (!files) { sheetDone('Nothing was exported. "' + name + '" has ' + left.length + ' item(s) that are not filled in: ' + left.join(' '), 'warn'); return; }
+      if (!files) { sheetDone('Nothing was exported. "' + name + '" has ' + left.length + ' item(s) that are not filled in: ' + left.join(' '), 'error'); return; }
       download(files.zip, files.file);
       sheetDone('Downloaded ' + files.n + ' round file(s) for "' + name + '" in one zip. Blacklist: ' + bans.length + (bans.length === 1 ? ' member.' : ' members.') + ' The zip contains your server password. Keep it on your computer.');
     });
@@ -909,7 +909,7 @@
       function store(exportAfter) {
         form.password = form.password.trim();
         RR.api('changePassword', { seasonId: s.seasonId, password: form.password, noPassword: form.noPassword }).then(function (res) {
-          if (!res || !res.ok) { msg = { text: sheetError(res || {}), kind: 'warn' }; draw(); return; }
+          if (!res || !res.ok) { msg = { text: sheetError(res || {}), kind: 'error' }; draw(); return; }
           win.close();
           sheetDone('Password changed for "' + s.name + '" (' + s.seasonId + '). Change the racing server to the same password. ' + (form.noPassword ? 'Protests no longer ask for one.' : 'Protests now use the new password.'), 'ok');
           if (exportAfter) exportFromSheet(s.seasonId, s.name);
@@ -917,7 +917,7 @@
       }
       function ready() {
         if (form.noPassword || form.password.trim()) return true;
-        msg = { text: 'Type a password, or tick No password.', kind: 'warn' }; draw(); return false;
+        msg = { text: 'Type a password, or tick No password.', kind: 'error' }; draw(); return false;
       }
       var save = RR.arm(RR.button('Save password', null, true, 'check'), '', 'Confirm new password for "' + s.name + '"', function () { store(false); }, ready);
       var exp = RR.arm(RR.button('Export new file (.zip)', null, false, 'download'), '', 'Confirm save and export for "' + s.name + '"', function () { store(true); }, ready);
@@ -966,7 +966,7 @@
   function drawExport() {
     var issues = problems(), checks = panel('Checks');
     if (!issues.length) checks.appendChild(RR.notice('Everything needed for the export is filled in.', 'ok'));
-    issues.forEach(function (t) { checks.appendChild(RR.notice(t, 'warn')); });
+    issues.forEach(function (t) { checks.appendChild(RR.notice(t, 'important')); });
     var status = el('p', 'rr-body', (window.RR_ADMIN && window.RR_ADMIN.lastStatus) || '');
     if (window.RR_ADMIN) window.RR_ADMIN.lastStatus = '';
     var rows = S.rounds.map(function (r) {

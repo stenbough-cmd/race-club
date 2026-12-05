@@ -51,7 +51,7 @@
       if (res && res.ok) { message = { text: 'The post was deleted.', kind: 'ok' }; load(); }
       else {
         var why = res && res.error === 'live' ? 'Live results cannot be deleted here.' : (res && res.error === 'changed' ? 'That post changed. Press Refresh and try again.' : 'Could not delete it. Try again.');
-        message = { text: why, kind: 'warn' }; draw();
+        message = { text: why, kind: 'error' }; draw();
       }
     });
   }
@@ -65,8 +65,8 @@
       el('p', 'rr-body', 'Results the RaceRoom server sent by itself after a session, newest first. Every post is listed, including repeats and files that could not be read. Press Refresh to look again.'),
       RR.row(refresh));
     if (message) box.appendChild(RR.notice(message.text, message.kind));
-    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
-    else if (posts === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
+    else if (posts === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else {
       box.appendChild(RR.table([
         { key: 'when', label: 'Received', sorted: true }, { key: 'round', label: 'Round' }, { key: 'sessions', label: 'Sessions' },

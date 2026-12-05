@@ -36,7 +36,7 @@
     return text + (res && res.storyUpdated ? ' The written story now shows it (no rewrite needed).' : ' It is used when the story is written.') + publishNote(res);
   }
   function done(text, kind, res) {
-    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'warn' : kind };
+    message = { text: text + publishNote(res), kind: res && res.published === false && res.publishError ? 'important' : kind };
     load();
   }
   function load() {
@@ -70,12 +70,12 @@
   /* Write, retry or rewrite a story. Takes about a minute: the page says so and waits. */
   function writeStory(opts, label, rewrite) {
     writing = true;
-    message = { text: 'Writing the ' + label + '. This takes about a minute.', kind: 'ok' };
+    message = { text: 'Writing the ' + label + '. This takes about a minute.', kind: 'info' };
     draw();
     RR.api('writeStory', { kind: opts.kind, seasonId: opts.seasonId || '', roundId: opts.roundId || '', rewrite: !!rewrite }).then(function (res) {
       writing = false;
       if (res && res.ok) done((rewrite ? 'The ' + label + ' was rewritten.' : 'The ' + label + ' was written.'), 'ok', res);
-      else done('The ' + label + ' could not be written: ' + ((res && res.story && res.story.error) || problem(res)), 'warn', res);
+      else done('The ' + label + ' could not be written: ' + ((res && res.story && res.story.error) || problem(res)), 'error', res);
     });
   }
   function storyButtons(opts, label, s) {
@@ -130,7 +130,7 @@
   }
   function panelFail(res) {
     var e = res && res.error;
-    message = { text: e === 'bad-photo' ? 'That picture could not be used. Try another one.' : e === 'github' ? 'The picture could not be saved: ' + (res.detail || 'GitHub refused it.') : problem(res), kind: 'warn' };
+    message = { text: e === 'bad-photo' ? 'That picture could not be used. Try another one.' : e === 'github' ? 'The picture could not be saved: ' + (res.detail || 'GitHub refused it.') : problem(res), kind: 'error' };
     draw();
   }
   /* target (optional): where the picture is saved. Default is the round r; the season preview uses { action: 'saveSeasonContext', ids: { seasonId } }. */
@@ -145,13 +145,13 @@
     pick.addEventListener('change', function () {
       var f = pick.files && pick.files[0];
       if (!f) return;
-      message = { text: 'Saving photo ' + (i + 1) + '...', kind: 'ok' };
+      message = { text: 'Saving photo ' + (i + 1) + '...', kind: 'info' };
       draw();
       shrink(f).then(function (data) {
         send({ slot: i + 1, caption: panel.caps[i], data: data }).then(function (res) {
           if (res && res.ok) { message = { text: picNote(res, 'Photo ' + (i + 1) + ' saved.'), kind: 'ok' }; load(); } else panelFail(res);
         });
-      }, function () { message = { text: 'That file is not a picture this page can use.', kind: 'warn' }; draw(); });
+      }, function () { message = { text: 'That file is not a picture this page can use.', kind: 'error' }; draw(); });
     });
     row.appendChild(RR.button(p && p.src ? 'Change photo' : 'Choose photo', function () { pick.click(); }));
     if (p && p.src) {
@@ -289,8 +289,8 @@
     if (busy) refresh.disabled = true;
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Story writer'),
       el('p', 'rr-body', 'Every AI story is managed here: add notes and photos, write, retry or rewrite, and edit a written story (change its text, withdraw or delete it). Posts you write yourself are on the News tab. A race story is written when you press Write story, once the round’s results are live and you have added your own context. The preview is written when you press Write story, after you have added your own context. The recap can be written once the season has ended.'));
-    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'warn'));
-    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+    if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
+    else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are created yet. Create one from the Season Wizard.'));
     else {
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),

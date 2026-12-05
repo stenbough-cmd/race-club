@@ -36,7 +36,7 @@
     RR.api('listMembers').then(function (res) {
       busy = false;
       if (res && res.ok) { members = res.members; remember(); notice = null; }
-      else { failed = true; notice = { text: problem(res), kind: 'warn' }; }
+      else { failed = true; notice = { text: problem(res), kind: 'error' }; }
       draw();
     });
   }
@@ -44,11 +44,11 @@
   function save() {
     var changes = dirty();
     if (busy || !changes.length) return;
-    busy = true; notice = { text: 'Saving...', kind: 'ok' }; draw();
+    busy = true; notice = { text: 'Saving...', kind: 'info' }; draw();
     RR.api('saveMembers', { changes: changes.map(function (m) { return { id: m.id, blacklist: m.blacklist, hide: m.hide }; }) }).then(function (res) {
       busy = false;
       if (res && res.ok) { remember(); notice = { text: 'Saved ' + plural(changes.length, 'member', 'members') + '.', kind: 'ok' }; }
-      else notice = { text: 'Not saved. ' + problem(res), kind: 'warn' };
+      else notice = { text: 'Not saved. ' + problem(res), kind: 'error' };
       draw();
     });
   }
@@ -62,7 +62,7 @@
     if (failed) {
       box.appendChild(RR.row(RR.button('Try again', load)));
     } else if (members === null) {
-      box.appendChild(RR.notice('Reading the Sheet...', 'ok'));
+      box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     } else {
       var banned = members.filter(function (m) { return m.blacklist; }).length;
       box.appendChild(el('div', 'rr-label', plural(members.length, 'member', 'members') + ' · ' + plural(banned, 'blacklisted', 'blacklisted')));
