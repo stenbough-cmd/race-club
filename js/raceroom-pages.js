@@ -722,10 +722,9 @@
       RR.arm(submit, '', 'Confirm protest', function () {
         if (!D.sample) {
           submit.disabled = true;
-          fill(warn, RR.notice('Filing your protest...', 'info'));
           RR.post('fileProtest', { roundId: r.id, password: f.password, me: f.me, other: f.other, self: f.self, race: Number(f.race), lap: Number(f.lap), reason: f.reason, narrative: f.note.trim() }).then(function (res) {
             submit.disabled = false;
-            if (!(res && res.ok)) { fill(warn, RR.notice(reasons[res && res.error] || 'Your protest could not be filed. Check the boxes and try again.', 'error')); return; }
+            if (!(res && res.ok)) { fill(warn, RR.message({ text: reasons[res && res.error] || 'Your protest could not be filed. Check the boxes and try again.', kind: 'error' })); return; }
             fill(warn);
             message = RR.message({ text: 'Your protest was filed. It stays private until the stewards rule on it.', kind: 'ok' });
             pickedRound = r.n;
@@ -734,7 +733,7 @@
           return;
         }
         /* SAMPLE check (sample data only). The real check is done by the service, so the password is never in the page. */
-        if (needsPassword && f.password !== D.sampleRacePassword) { fill(warn, RR.notice('That is not the race password. It is in the race reminder in Discord.', 'error')); return; }
+        if (needsPassword && f.password !== D.sampleRacePassword) { fill(warn, RR.message({ text: 'That is not the race password. It is in the race reminder in Discord.', kind: 'error' })); return; }
         fill(warn);
         message = RR.message({ text: 'Your protest was submitted. It stays private until the stewards rule on it.', kind: 'ok' });
         pickedRound = r.n;

@@ -180,7 +180,7 @@
   function reviewPanel() {
     var r = review.round, box = el('div', 'rr-panel rr-stack');
     box.appendChild(RR.heading('Round ' + r.n + ' · ' + r.track + ' ' + r.layout));
-    if (review.busy) { box.appendChild(RR.notice('Reading the file...', 'info')); return box; }
+    if (review.busy) { box.appendChild(RR.message({ text: 'Reading the file...', kind: 'info' })); return box; }
     if (review.failed) { box.appendChild(RR.notice(review.error, 'error')); box.appendChild(RR.row(RR.button('Close', function () { review = null; draw(); }))); return box; }
     var p = review.preview, f = p.file;
     box.appendChild(RR.row(RR.kv('Server name', f.serverName), RR.kv('Received', dmy(f.received)), RR.kv('Sessions', f.sessions || '-'),
