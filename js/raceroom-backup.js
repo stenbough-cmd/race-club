@@ -47,7 +47,7 @@
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
     if (busy) { refresh.disabled = true; now.disabled = true; }
     box.appendChild(RR.row(now, refresh));
-    if (message) box.appendChild(RR.notice(message.text, message.kind));
+    if (message) box.appendChild(RR.message(message));
     if (data === null && !failed) box.appendChild(RR.notice('Reading the backup list...', 'info'));
     else if (data) {
       if (!data.backups.length) box.appendChild(RR.empty('No backup has been made yet.'));

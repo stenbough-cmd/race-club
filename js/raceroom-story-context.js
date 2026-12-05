@@ -277,7 +277,7 @@
     if (modal) keep = modal.body.scrollTop;
     else modal = RR.modal('Add context', function () { modal = null; panel = null; });
     modal.body.textContent = '';
-    if (message) modal.body.appendChild(RR.notice(message.text, message.kind));   /* the list under the window is covered, so the result shows here */
+    if (message) modal.body.appendChild(RR.message(message));   /* the list under the window is covered, so the result shows here */
     modal.body.appendChild(sp);
     modal.body.scrollTop = keep;
   }
@@ -296,7 +296,7 @@
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; message = null; panel = null; draw(); }, seasonId);
       box.appendChild(RR.row(pick, refresh));
-      if (message) box.appendChild(RR.notice(message.text, message.kind));
+      if (message) box.appendChild(RR.message(message));
       var rounds = data.rounds.filter(function (r) { return r.season === seasonId; });
       var thisSeason = data.seasons.filter(function (x) { return x.seasonId === seasonId; })[0] || {};
       var pv = storyState(thisSeason.preview), rc = storyState(thisSeason.finale), ended = thisSeason.status === 'Finished';

@@ -91,7 +91,7 @@
     if (data === null) { box.appendChild(RR.notice('Reading the Sheet...', 'info')); return null; }
     return box;
   }
-  function note(box, tab) { if (msg[tab]) box.appendChild(RR.notice(msg[tab].text, msg[tab].kind)); }
+  function note(box, tab) { if (msg[tab]) box.appendChild(RR.message(msg[tab])); }
 
   function save(tab, doneText) {
     var payload = { paused: draft.paused, routes: draft.routes, channels: draft.channels.map(function (c) { return { id: c.id, name: c.name, webhook: String(c.webhook || '').trim() }; }) };

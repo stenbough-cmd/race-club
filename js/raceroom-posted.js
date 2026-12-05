@@ -64,7 +64,7 @@
       RR.heading('Posted by the server'),
       el('p', 'rr-body', 'Results the RaceRoom server sent by itself after a session, newest first. Every post is listed, including repeats and files that could not be read. Press Refresh to look again.'),
       RR.row(refresh));
-    if (message) box.appendChild(RR.notice(message.text, message.kind));
+    if (message) box.appendChild(RR.message(message));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
     else if (posts === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else {

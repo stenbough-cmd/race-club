@@ -241,7 +241,7 @@
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; review = null; message = null; draw(); }, seasonId);
       box.appendChild(RR.row(pick, refresh, publish, announce));
-      if (message) box.appendChild(RR.notice(message.text, message.kind));
+      if (message) box.appendChild(RR.message(message));
       var rounds = data.rounds.filter(function (r) { return r.season === seasonId; });
       box.appendChild(RR.table([
         { key: 'n', label: 'Round' }, { key: 'track', label: 'Track' }, { key: 'date', label: 'Scheduled', sorted: true },

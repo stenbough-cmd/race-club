@@ -1297,6 +1297,72 @@
     return p;
   };
 
+  /* ---- The answer to a click sits next to the button that was clicked ----
+     RR.message(message) draws a message ({ text, kind }) that an action produced. Once the page has drawn it, it is moved to just under the row that
+     holds the button the person last pressed (inside a popup: just above that row, over the popup's buttons), and scrolled into view when it is not
+     on the screen. It stays until the page draws something else. Pages pass the message here instead of calling RR.notice, so no page has to
+     know where its button is. A fixed note that is not an answer to a click (for example "This season has ended") still uses RR.notice. */
+  var lastPress = null, scrolled = [];
+  function pressLabel(b) { return (b.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function rowBox(b) { return b.closest('tr') || b.closest('.rr-form-row') || b.parentNode; }
+  function rowText(b) { var r = rowBox(b); return r ? (r.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90) : ''; }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button, a.rr-btn') : null;
+    if (!b || b.closest('.rr-notice') || b.classList.contains('rr-modal-x')) { return; }
+    var inModal = !!b.closest('.rr-modal-body');
+    if (!inModal && !b.closest('.rr-content')) return;
+    lastPress = { label: pressLabel(b), where: rowText(b), modal: inModal };
+    if (!lastPress.label) lastPress = null;
+  }, true);
+  var PLACE_IN = '.rr-stack, .rr-panel, .rr-card, .rr-modal-body, .rr-content, [data-rr-view]';
+  /* The row to put the message beside: climb until the parent is a plain content box. A table row stays a table row. */
+  function pressRow(b) {
+    var tr = b.closest('tr');
+    if (tr) return tr;
+    var n = b;
+    while (n.parentNode && n.parentNode.nodeType === 1 && !n.parentNode.matches(PLACE_IN)) n = n.parentNode;
+    return n;
+  }
+  function findPress(press) {
+    var scope = press.modal ? (document.querySelector('.rr-modal-body') || null) : document.querySelector('.rr-content');
+    if (!scope) return null;
+    var all = Array.prototype.filter.call(scope.querySelectorAll('button, a.rr-btn'), function (x) { return !x.closest('.rr-notice') && pressLabel(x) === press.label; });
+    if (!all.length) return null;
+    var same = all.filter(function (x) { return rowText(x) === press.where; });
+    return (same[0] || all[0]);
+  }
+  function placeMessage(node, press) {
+    if (!node.parentNode) return;
+    var b = findPress(press);
+    if (!b || b.contains(node) || node.contains(b)) return;
+    var row = pressRow(b), modal = !!b.closest('.rr-modal-body'), parent = row.parentNode;
+    if (!parent || row === node || row.contains(node)) return;
+    if (row.tagName === 'TR') {
+      var wrap = document.createElement('tr'), cell = document.createElement('td');
+      wrap.className = 'rr-notice-row'; cell.colSpan = Math.max(1, row.children.length); cell.appendChild(node); wrap.appendChild(cell);
+      parent.insertBefore(wrap, modal ? row : row.nextSibling);
+    } else {
+      var after = row.nextSibling;
+      /* A short description line that belongs to the row (the grey sentence under a post's name) stays right under the row; the message goes below it. */
+      if (!modal && after && after.nodeType === 1 && after.tagName === 'P' && after.classList.contains('rr-body') && !after.classList.contains('rr-notice')) after = after.nextSibling;
+      parent.insertBefore(node, modal ? row : after);
+    }
+    /* Bring it into view when the screen is showing something else (a long page, a popup that scrolled). */
+    var r = node.getBoundingClientRect();
+    if (scrolled.indexOf(node._rrMsg) < 0 && (r.top < 0 || r.bottom > window.innerHeight) && node.scrollIntoView) {
+      scrolled.push(node._rrMsg); if (scrolled.length > 20) scrolled.shift();
+      node.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  RR.message = function (m) {
+    if (!m) return null;
+    var n = RR.notice(m.text, m.kind), press = lastPress;
+    n._rrMsg = m;
+    n.setAttribute('data-rr-reply', '1');
+    if (press && typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(function () { placeMessage(n, press); });
+    return n;
+  };
+
   /* A row of option boxes that wraps. */
   RR.row = function () {
     var r = el('div', 'rr-form-row');

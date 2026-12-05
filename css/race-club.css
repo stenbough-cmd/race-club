@@ -532,6 +532,7 @@ button, select { font-family: inherit; }
 .rr-subheading { margin: 8px 0 0; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rr-muted); }
 .rr-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 8px 12px; border-left: 2px solid var(--rr-text); background: var(--rr-panel); }
 .rr-notice-text { flex: 1 1 auto; min-width: 0; }
+.rr-notice-row > td { padding: 8px 0; font-weight: 400; }   /* a message under a table row (RR.message) */
 .rr-notice-icon { flex: none; display: flex; }
 .rr-notice-icon svg { display: block; width: 20px; height: 20px; }
 /* The three message kinds: a thin border all round, a thick left edge and the circle icon, all in one color. */

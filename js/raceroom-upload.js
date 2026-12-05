@@ -177,7 +177,7 @@
     main.textContent = '';
     var stack = el('div', 'rr-stack');
     stack.appendChild(drop);
-    if (summary) stack.appendChild(RR.notice(summary.text, summary.kind));
+    if (summary) stack.appendChild(RR.message(summary));
     items.forEach(function (it) { stack.appendChild(panel(it)); });
     if (items.length) {
       var n = items.filter(ready).length;

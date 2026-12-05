@@ -922,7 +922,7 @@
       var save = RR.arm(RR.button('Save password', null, true, 'check'), '', 'Confirm new password for "' + s.name + '"', function () { store(false); }, ready);
       var exp = RR.arm(RR.button('Export new file (.zip)', null, false, 'download'), '', 'Confirm save and export for "' + s.name + '"', function () { store(true); }, ready);
       win.body.appendChild(pw); win.body.appendChild(no);
-      if (msg) win.body.appendChild(RR.notice(msg.text, msg.kind));
+      if (msg) win.body.appendChild(RR.message(msg));
       win.body.appendChild(note('This is the current race password. Every later Discord reminder and protest uses it at once; change the racing server to match. Export new file (.zip) saves the password and downloads the files of the season with it. Drivers already in the server keep racing until they leave; anyone joining needs the new password.'));
       win.body.appendChild(RR.row(save, exp));
     }
@@ -941,7 +941,7 @@
         S = newSeason(); flagged = false; sheetNote = null; drawAll();
       })));
     if (running) p.appendChild(note('"' + running.name + '" (' + running.seasonId + ') is the running season. To start a new season, end it on the Results page, Season tab, or delete it in the list below (only possible while it has no race results; the Delete button is greyed out once it has).'));
-    if (sheetNote) p.appendChild(RR.notice(sheetNote.text, sheetNote.kind));
+    if (sheetNote) p.appendChild(RR.message(sheetNote));
     if (sheetSeasons) {
       p.appendChild(RR.table([
         { key: 'name', label: 'Season' }, { key: 'id', label: 'Season ID' }, { key: 'status', label: 'Status' },

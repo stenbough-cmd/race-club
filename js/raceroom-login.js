@@ -17,7 +17,7 @@
   };
   function say(text, kind) {
     status.textContent = '';
-    if (text) status.appendChild(RR.notice(text, kind));
+    if (text) status.appendChild(RR.message({ text: text, kind: kind }));
   }
   function logIn() {
     if (busy) return;

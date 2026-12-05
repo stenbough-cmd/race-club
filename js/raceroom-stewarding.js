@@ -141,7 +141,7 @@
       });
       if (!waitingPost) announce.disabled = true;
       box.appendChild(RR.row(pick, refresh, announce));
-      if (message) box.appendChild(RR.notice(message.text, message.kind));
+      if (message) box.appendChild(RR.message(message));
       var open = data.protests.filter(function (p) { return p.status !== 'Ruled'; }).length;
       box.appendChild(el('p', 'rr-body', (open ? plural(open, 'protest is', 'protests are') + ' waiting for a ruling.' : 'No protest is waiting.') +
         (waitingPost ? ' ' + plural(waitingPost, 'penalty ruling is', 'penalty rulings are') + ' not on Discord yet.' : '')));
@@ -211,7 +211,7 @@
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else {
-      if (message) box.appendChild(RR.notice(message.text, message.kind));
+      if (message) box.appendChild(RR.message(message));
       if (data.ended) box.appendChild(RR.notice('This season has ended. Decisions are locked until you reopen it.', 'important'));
       var openFlags = data.flags.filter(function (f) { return f.state === 'open'; }).length;
       if (openFlags) box.appendChild(RR.notice(plural(openFlags, 'driver needs', 'drivers need') + ' a decision.', 'important'));

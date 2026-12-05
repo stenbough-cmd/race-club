@@ -255,7 +255,7 @@
     [noticeHost, editNotice].forEach(function (h) {
       if (!h) return;
       h.textContent = '';
-      if (message) h.appendChild(RR.notice(message.text, message.kind));
+      if (message) h.appendChild(RR.message(message));
     });
   }
   function drawEditorOnly() { if (editorHost) { var k = modal ? modal.body.scrollTop : 0; editorHost.textContent = ''; fillEditor(editorHost); refreshAux(); if (modal) modal.body.scrollTop = k; } drawNotice(); }
@@ -413,7 +413,7 @@
       el('p', 'rr-body', 'The posts you write yourself, signed Matt Stenzel. The race stories, season previews and recaps are on the Story writer tab. Nothing is ever erased: a delete only hides a post, and every edit keeps the earlier text out of sight.'));
     noticeHost = el('div');
     box.appendChild(noticeHost);
-    if (message) noticeHost.appendChild(RR.notice(message.text, message.kind));
+    if (message) noticeHost.appendChild(RR.message(message));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else {

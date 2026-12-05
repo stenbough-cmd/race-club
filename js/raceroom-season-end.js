@@ -177,7 +177,7 @@
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; message = null; load(); }, seasonId);
       box.appendChild(RR.row(pick, refresh));
-      if (message) box.appendChild(RR.notice(message.text, message.kind));
+      if (message) box.appendChild(RR.message(message));
       if (data.season) box.appendChild(seasonPanel());
     }
     view.appendChild(box);
