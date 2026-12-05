@@ -940,7 +940,7 @@
       RR.arm(RR.button('Reset wizard', null, false, 'startover'), '', 'Confirm reset wizard', function () {
         S = newSeason(); flagged = false; sheetNote = null; drawAll();
       })));
-    if (running) p.appendChild(note('"' + running.name + '" (' + running.seasonId + ') is the running season. To start a new season, end it on the Results page, Season tab, or delete it in the list below (only possible while it has no race results).'));
+    if (running) p.appendChild(note('"' + running.name + '" (' + running.seasonId + ') is the running season. To start a new season, end it on the Results page, Season tab, or delete it in the list below (only possible while it has no race results; the Delete button is greyed out once it has).'));
     if (sheetNote) p.appendChild(RR.notice(sheetNote.text, sheetNote.kind));
     if (sheetSeasons) {
       p.appendChild(RR.table([
@@ -949,6 +949,7 @@
         { key: 'by', label: 'Created by' }, { key: 'act', label: '' }
       ], sheetSeasons.map(function (s) {
         var remove = RR.arm(RR.button('Delete', null, false, 'trash'), '', 'Confirm delete "' + s.name + '"', function () { deleteFromSheet(s.seasonId, s.name); });
+        if (s.canDelete === false) { remove.disabled = true; remove.setAttribute('data-rr-tip', 'This season has race results, so it cannot be deleted'); }   /* greyed out: the Sheet refuses it too */
         var exp = RR.button('Export season (.zip)', function () { exportFromSheet(s.seasonId, s.name); });
         var chg = RR.button('Change password', function () { changePassword(s); });
         return { cells: { name: s.name, id: s.seasonId, status: s.status, first: s.firstRound ? longDate(s.firstRound) : '-',
