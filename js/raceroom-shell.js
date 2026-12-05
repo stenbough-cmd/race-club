@@ -182,6 +182,7 @@
     node._rrWas = { tip: node.getAttribute('data-rr-tip'), label: node.getAttribute('aria-label') };
     node.classList.add('rr-confirming');
     node.setAttribute('data-rr-tip', text);
+    placeModalTip({ target: node });   /* inside a popup the tooltip is drawn in the window: put it under the button now, because the pointer is already over it and no new hover event comes */
     if (node._rrWas.label !== null) node.setAttribute('aria-label', text);
     node._rrArm = setTimeout(function () { disarm(node); }, 3000);
   }
