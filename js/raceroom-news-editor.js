@@ -252,11 +252,10 @@
   /* ---------------- The editor ---------------- */
   var editorHost = null, noticeHost = null, editNotice = null;
   function drawNotice() {
-    [noticeHost, editNotice].forEach(function (h) {
-      if (!h) return;
-      h.textContent = '';
-      if (message) h.appendChild(RR.message(message));
-    });
+    /* One message only: in the popup when one is open (it covers the page), otherwise on the page. */
+    var shown = editNotice && modal ? editNotice : noticeHost;
+    [noticeHost, editNotice].forEach(function (h) { if (h) h.textContent = ''; });
+    if (shown && message) shown.appendChild(RR.message(message));
   }
   function drawEditorOnly() { if (editorHost) { var k = modal ? modal.body.scrollTop : 0; editorHost.textContent = ''; fillEditor(editorHost); refreshAux(); if (modal) modal.body.scrollTop = k; } drawNotice(); }
 

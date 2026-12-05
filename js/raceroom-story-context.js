@@ -296,7 +296,7 @@
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; message = null; panel = null; draw(); }, seasonId);
       box.appendChild(RR.row(pick, refresh));
-      if (message) box.appendChild(RR.message(message));
+      if (message && !modal) box.appendChild(RR.message(message));   /* with the popup open the message is in the popup only */
       var rounds = data.rounds.filter(function (r) { return r.season === seasonId; });
       var thisSeason = data.seasons.filter(function (x) { return x.seasonId === seasonId; })[0] || {};
       var pv = storyState(thisSeason.preview), rc = storyState(thisSeason.finale), ended = thisSeason.status === 'Finished';

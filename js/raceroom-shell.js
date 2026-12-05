@@ -214,7 +214,7 @@
   /* While ANY request to the service is waiting (reading or writing the Sheet), every button on the page is disabled and a "Working" note shows at
      the top of the screen, so nobody taps twice and the page never feels frozen. Buttons a page had already disabled stay disabled afterwards, and
      buttons the page draws during the wait are locked too. The X of a popup window always stays usable. */
-  var pending = 0, locked = [], lockWatch = null, pill = null, pillTimer = null, workNote = null, workPress = null;
+  var pending = 0, locked = [], lockWatch = null, pill = null, pillTimer = null, workNote = null, workPress = null, workSince = 0;
   var LOCKABLE = 'button:not([disabled]), input[type="button"]:not([disabled]), input[type="submit"]:not([disabled])';
   function lockIn(root) {
     Array.prototype.forEach.call(root.querySelectorAll(LOCKABLE), function (b) {
@@ -227,6 +227,9 @@
   function showWorking() {
     if (!lastPress || Date.now() - lastPress.at > 600) return false;
     workPress = lastPress;
+    /* The answer to an earlier click is out of date now: it goes, so only the working note shows. */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rr-reply]'), function (o) { var w = o.closest('.rr-notice-row'); (w || o).parentNode.removeChild(w || o); });
+    workSince = Date.now();
     workNote = RR.notice('Working... please wait', 'info');
     workNote.setAttribute('data-rr-working', '1');
     workNote.setAttribute('role', 'status');
@@ -1333,7 +1336,7 @@
     if (!b || b.closest('.rr-notice') || b.classList.contains('rr-modal-x')) { return; }
     var inModal = !!b.closest('.rr-modal-body');
     if (!inModal && !b.closest('.rr-content')) return;
-    lastPress = { label: pressLabel(b), where: rowText(b), modal: inModal, at: Date.now() };
+    lastPress = { label: pressLabel(b), where: rowText(b), modal: inModal, at: Date.now(), view: inModal ? null : b.closest('[data-rr-view]') };
     if (!lastPress.label) lastPress = null;
   }, true);
   var PLACE_IN = '.rr-stack, .rr-panel, .rr-card, .rr-modal-body, .rr-content, [data-rr-view]';
@@ -1346,7 +1349,8 @@
     return n;
   }
   function findPress(press) {
-    var scope = press.modal ? (document.querySelector('.rr-modal-body') || null) : document.querySelector('.rr-content');
+    /* Only the part of the page the button was in: its popup, or its tab (a button of the same name on another tab is not it). */
+    var scope = press.modal ? (document.querySelector('.rr-modal-body') || null) : (press.view && press.view.isConnected ? press.view : document.querySelector('.rr-content'));
     if (!scope) return null;
     var all = Array.prototype.filter.call(scope.querySelectorAll('button, a.rr-btn'), function (x) { return !x.closest('.rr-notice') && pressLabel(x) === press.label; });
     if (!all.length) return null;
@@ -1357,6 +1361,9 @@
     if (!node.parentNode) return;
     var b = findPress(press);
     if (!b || b.contains(node) || node.contains(b)) return;
+    /* A copy drawn in another tab, or on the page behind a popup, is not the one for this click: leave it (it is removed below when the right one is placed). */
+    var home = node.closest('.rr-modal-body') ? 'modal' : (node.closest('[data-rr-view]') || null);
+    if (!node.hasAttribute('data-rr-working') && ((press.modal && home !== 'modal') || (!press.modal && home && home !== b.closest('[data-rr-view]')))) return;
     var row = pressRow(b), modal = !!b.closest('.rr-modal-body'), parent = row.parentNode;
     if (!parent || row === node || row.contains(node)) return;
     if (row.tagName === 'TR') {
@@ -1369,6 +1376,10 @@
       if (!modal && after && after.nodeType === 1 && after.tagName === 'P' && after.classList.contains('rr-body') && !after.classList.contains('rr-notice')) after = after.nextSibling;
       parent.insertBefore(node, modal ? row : after);
     }
+    /* One message only: any other copy of this same message (drawn in another place by the page) goes. */
+    if (node._rrMsg) Array.prototype.forEach.call(document.querySelectorAll('[data-rr-reply]'), function (o) {
+      if (o !== node && o._rrMsg === node._rrMsg) { var w = o.closest('.rr-notice-row'); (w || o).parentNode.removeChild(w || o); }
+    });
     /* Bring it into view when the screen is showing something else (a long page, a popup that scrolled). */
     var r = node.getBoundingClientRect();
     if (scrolled.indexOf(node._rrMsg) < 0 && (r.top < 0 || r.bottom > window.innerHeight) && node.scrollIntoView) {
@@ -1378,6 +1389,9 @@
   }
   RR.message = function (m) {
     if (!m) return null;
+    if (!m._rrSeen) m._rrSeen = Date.now();
+    /* While a request waits, a message made before it started is an old answer: the page may draw it again, but it is not shown. */
+    if (workNote && m.kind !== 'info' && m._rrSeen < workSince) return document.createDocumentFragment();
     if (m.kind === 'info' && workNote) { if (workNote.parentNode) workNote.parentNode.removeChild(workNote); workNote = null; }   /* the page says it in its own words */
     var n = RR.notice(m.text, m.kind), press = lastPress;
     n._rrMsg = m;
