@@ -192,6 +192,7 @@
       { kind: 'nextrace', label: 'Next race', type: 'nextrace', from: 'seasons', desc: 'The next round in the schedule: when, where and what to drive.' },
       { kind: 'raceday', label: 'Race day reminder', type: 'reminder_day', from: 'seasons', desc: 'The morning post on race day: when the server opens, the track, the cars and the race password.' },
       { kind: 'soon', label: 'Server opens soon reminder', type: 'reminder_soon', from: 'seasons', desc: 'The short post just before the server opens, with the race password.' },
+      { kind: 'password', label: 'Password updated', type: 'password', from: 'seasons', desc: 'Tells drivers the race password changed. It carries the new password, hidden until a member clicks it, and the next race.' },
       { kind: 'ended', label: 'A season has ended', type: 'ended', from: 'seasons', desc: 'The season is over: the champions and the final standings.' }
     ] },
     { title: 'Results and Rulings', posts: [
@@ -230,7 +231,7 @@
 
   function drawPost() {
     var box = shell(views.post, 'Post by hand',
-      'Find the post in its group, choose which one, and press Announce. These go out even when their automatic switch is off, to the channel set on the Automation tab. A post cannot be taken back from here: delete it in Discord. The two race reminders include the current race password, hidden until a member clicks it.');
+      'Find the post in its group, choose which one, and press Announce. These go out even when their automatic switch is off, to the channel set on the Automation tab. A post cannot be taken back from here: delete it in Discord. The race reminders and the Password updated post include the current race password, hidden until a member clicks it.');
     if (!box) return;
     note(box, 'post');
     POST_GROUPS.forEach(function (g) {
