@@ -93,8 +93,8 @@
   function protestPanel(p) {
     var box = el('div', 'rr-panel rr-stack');
     box.appendChild(RR.heading('Round ' + p.round + ' · race ' + p.race + ' · lap ' + p.lap));
-    box.appendChild(RR.row(RR.kv('Filed by', p.byName), RR.kv(p.self ? 'Hit' : 'Against', p.againstName), RR.kv('Reason', p.reason), RR.kv('Filed', p.filed || '-')));
-    box.appendChild(RR.row(RR.kv('Status', statusText(p)), RR.kv('Penalty would land on', p.targetName)));
+    box.appendChild(RR.row(RR.kv('Filed by', RR.nameText(p.byName)), RR.kv(p.self ? 'Hit' : 'Against', RR.nameText(p.againstName)), RR.kv('Reason', p.reason), RR.kv('Filed', p.filed || '-')));
+    box.appendChild(RR.row(RR.kv('Status', statusText(p)), RR.kv('Penalty would land on', RR.nameText(p.targetName))));
     if (p.self) box.appendChild(el('p', 'rr-body', 'This is a self report: the driver says they caused the contact. A penalty lands on the driver who filed it. You can raise it to a DSQ for intentional wrecking.'));
     box.appendChild(el('h3', 'rr-card-title', 'What the driver wrote'));
     box.appendChild(el('p', 'rr-body', p.narrative || '-'));
@@ -150,7 +150,7 @@
         { key: 'by', label: 'Filed by' }, { key: 'against', label: 'Against' }, { key: 'reason', label: 'Reason' }, { key: 'status', label: 'Status' }, { key: 'act', label: '' }
       ], data.protests.map(function (p) {
         var act = RR.button(p.status === 'Ruled' ? 'View' : 'Rule', function () { openId = p.id; form = null; message = null; draw(); });
-        return { cells: { round: 'Round ' + p.round, race: p.race, lap: p.lap, by: p.byName, against: p.self ? RR.cell(p.againstName, 'self report') : p.againstName,
+        return { cells: { round: 'Round ' + p.round, race: p.race, lap: p.lap, by: RR.cell(p.byName), against: RR.cell(p.againstName, p.self ? 'self report' : ''),
           reason: p.reason, status: statusText(p), act: act } };
       }), 'No protests have been filed this season.'));
     }
@@ -219,7 +219,7 @@
         { key: 'round', label: 'Round', sorted: true }, { key: 'driver', label: 'Driver' }, { key: 'kind', label: 'Change' }, { key: 'locked', label: 'Before' }, { key: 'used', label: 'Used' }, { key: 'state', label: 'Decision' }, { key: 'act', label: '' }
       ], data.flags.map(function (f) {
         var act = RR.button(f.state === 'open' ? 'Decide' : 'View', function () { openFlag = flagKey(f); form = null; message = null; draw(); });
-        return { cells: { round: 'Round ' + f.n, driver: f.name, kind: f.orphan ? 'Other' : (f.classChange ? 'Class' : 'Car'), locked: f.orphan ? '-' : RR.cell(f.lockedCar, f.lockedClass), used: f.orphan ? '-' : RR.cell(f.usedCar, f.usedClass),
+        return { cells: { round: 'Round ' + f.n, driver: RR.cell(f.name), kind: f.orphan ? 'Other' : (f.classChange ? 'Class' : 'Car'), locked: f.orphan ? '-' : RR.cell(f.lockedCar, f.lockedClass), used: f.orphan ? '-' : RR.cell(f.usedCar, f.usedClass),
           state: f.state === 'open' ? 'Waiting' : (f.state === 'dsq' ? 'DSQ' : (f.classChange ? 'Results erased' : 'Allowed')), act: act } };
       }), 'Nobody has changed car or class.'));
     }

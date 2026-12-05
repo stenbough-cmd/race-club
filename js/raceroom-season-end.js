@@ -114,7 +114,7 @@
       { key: 'cls', label: 'Class' }, { key: 'who', label: 'Champion' }, { key: 'pts', label: 'Points', num: true, sorted: true }, { key: 'wins', label: 'Wins', num: true },
       { key: 'second', label: 'Runner-up' }, { key: 'gap', label: 'Margin', num: true }
     ], (data.champions || []).map(function (c) {
-      return { cells: { cls: c.className, who: c.name, pts: String(c.points), wins: String(c.wins), second: c.runnerUp || '-', gap: c.runnerUp ? '+' + c.margin : '-' } };
+      return { cells: { cls: c.className, who: RR.cell(c.name), pts: String(c.points), wins: String(c.wins), second: c.runnerUp ? RR.cell(c.runnerUp) : '-', gap: c.runnerUp ? '+' + c.margin : '-' } };
     }), 'No class has a result yet.'));
     box.appendChild(RR.row(RR.kv('Season recap story', storyLine(data.story)),
       RR.kv('Where to change it', data.story && data.story.status === 'published' ? 'News Editor' : '-')));

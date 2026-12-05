@@ -885,8 +885,13 @@
 
   /* Label and value */
   RR.kv = function (label, value, inRow) {
-    return add(el('div', 'rr-kv' + (inRow ? ' rr-kv-row' : '')), RR.label(label), el('div', 'rr-kv-value', dash(value)));
+    var v = el('div', 'rr-kv-value');
+    if (value && value.nodeType) v.appendChild(value); else v.textContent = dash(value);
+    return add(el('div', 'rr-kv' + (inRow ? ' rr-kv-row' : '')), RR.label(label), v);
   };
+  /* A driver's name used as a value outside a table (the same capitals as the names in the tables, which come from RR.cell or RR.nameWithFlag).
+     One rule for the whole site: a driver's name is always drawn by RR.cell, RR.nameWithFlag or RR.nameText, never as plain text. */
+  RR.nameText = function (name) { return el('span', 'rr-name-text', dash(name)); };
 
   /* Card. status: {earned:'15.11.2026'} | {progress:[2,10]} | {notYet:true} */
   RR.card = function (o) {

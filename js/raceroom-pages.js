@@ -1015,7 +1015,7 @@
         var played = Object.keys(attended).length, ran = doneRounds(season).length;
         add(standing, add(el('div', 'rr-kv-list'), RR.kv('Season', season.name), RR.kv('Class', className(myCls)), RR.kv('Position', RR.pos(place) + ' of ' + table.length)),
           add(el('div', 'rr-kv-list'),
-            RR.kv('Class leader', place > 1 ? lead.d.name : 'Leading'),
+            RR.kv('Class leader', place > 1 ? RR.nameText(lead.d.name) : 'Leading'),
             RR.kv('Behind the leader', place > 1 ? String(pts(lead.t.total - mineRow.t.total)) : '-'),
             RR.kv(place > 1 ? 'Behind the car ahead' : 'Lead over second', place > 1 ? String(pts(ahead.t.total - mineRow.t.total)) : (behind ? String(pts(mineRow.t.total - behind.t.total)) : '-'))),
           add(el('div', 'rr-kv-list'),

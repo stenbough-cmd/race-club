@@ -70,7 +70,7 @@
         { key: 'name', label: 'Name', sorted: true }, { key: 'id', label: 'ID' }, { key: 'blacklist', label: '' }, { key: 'hide', label: '' }
       ], members.map(function (m) {
         return { cells: {
-          name: m.name, id: m.id,
+          name: RR.cell(m.name), id: m.id,
           blacklist: RR.checkbox('Blacklist', function (v) { m.blacklist = v; refreshBar(); }, m.blacklist),
           hide: RR.checkbox('Hide Details', function (v) { m.hide = v; refreshBar(); }, m.hide)
         } };
