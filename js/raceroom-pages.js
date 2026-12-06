@@ -451,11 +451,10 @@
       return w;
     }
     var TIMES_OF_DAY = ['Dawn', 'Morning', 'Noon', 'Afternoon', 'Sunset'];
-    /* The races plus the bye weeks, in calendar order. A bye week comes after the race named in its after field. */
+    /* The races plus the bye weeks, in calendar order. A bye week comes after the race named in its after field. With Only upcoming ticked, bye weeks are never shown. */
     function scheduleItems() {
-      var today = new Date(), iso = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
       var list = season.rounds.filter(function (r) { return !onlyUpcoming || (!r.done && !r.cancelled); });
-      (season.byes || []).forEach(function (b) { if (!onlyUpcoming || b.iso >= iso) list.push({ bye: true, date: b.date, iso: b.iso, after: b.after }); });
+      (season.byes || []).forEach(function (b) { if (!onlyUpcoming) list.push({ bye: true, date: b.date, iso: b.iso, after: b.after }); });
       return list.sort(function (a, b) { return (a.bye ? a.after + 0.5 : a.n) - (b.bye ? b.after + 0.5 : b.n); });
     }
     function drawSchedule() {
