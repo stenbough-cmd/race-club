@@ -14,3 +14,6 @@ _raceroom-apps-script/
 _archive-lmu-site/
 
 _server-files/
+
+# Candidate photos of each track, to look through before one is moved up into the track's own folder as hero-image.jpg (kept only on this computer)
+_candidates/
