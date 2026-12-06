@@ -89,6 +89,8 @@ button, select { font-family: inherit; }
 /* ---------- Top bar ---------- */
 .rr-app > .rr-topbar { z-index: 5; }
 .rr-app > .rr-page-head { z-index: 4; }
+/* A dropdown in the page header is drawn over the tab row under it (the tab row is one layer higher), but only while it is open. */
+.rr-app > .rr-page-head:has(.rr-select-btn[aria-expanded="true"]), .rr-app > .rr-page-head:focus-within { z-index: 6; }
 .rr-topbar {
   --rr-text: var(--rr-bar-text);
   --rr-muted: var(--rr-bar-muted);
