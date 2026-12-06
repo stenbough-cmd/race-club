@@ -1391,9 +1391,12 @@
     var row = pressRow(b), modal = !!b.closest('.rr-modal-body'), parent = row.parentNode;
     if (!parent || row === node || row.contains(node)) return;
     if (row.tagName === 'TR') {
-      var wrap = document.createElement('tr'), cell = document.createElement('td');
-      wrap.className = 'rr-notice-row'; cell.colSpan = Math.max(1, row.children.length); cell.appendChild(node); wrap.appendChild(cell);
-      parent.insertBefore(wrap, modal ? row : row.nextSibling);
+      /* A table row never gets a second row: the message goes inside the cell that holds the button, right under the button (above it in a popup). */
+      var cell = b.closest('td, th'), holder = b;
+      while (cell && holder.parentNode && holder.parentNode !== cell) holder = holder.parentNode;
+      if (!cell || holder.parentNode !== cell) return;
+      cell.classList.add('rr-cell-notice');
+      cell.insertBefore(node, modal ? holder : holder.nextSibling);
     } else {
       var after = row.nextSibling;
       /* A short description line that belongs to the row (the grey sentence under a post's name) stays right under the row; the message goes below it. */

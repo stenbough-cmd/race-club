@@ -284,6 +284,8 @@
     }
 
     function drawStandings() {
+      /* Nothing has been raced yet: the same one line as the Results tab, not an empty table. */
+      if (!doneRounds(season).length) { fill(RR.view('standings'), RR.empty('No races have been run yet.')); return; }
       var rows = seasonRows(season, cls);
       var finished = season.status === 'Finished';
       /* The rows come best first, so Pos is the sorted column. Points columns sort high to low on the first click. */
