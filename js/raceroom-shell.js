@@ -22,7 +22,7 @@
   ];
   /* The short legal notice shown at the bottom of every page. The full text is on legal.html. */
   /* The site version, shown in the footer of every page. Change it here and nowhere else each time the site is updated. */
-  var VERSION = '2.23.2';
+  var VERSION = '2.23.3';
   /* The league's Discord invite and admin email. The one place to change them is js/config.js; these are only the fallback. */
   var DISCORD_URL = (window.RC_CONFIG && window.RC_CONFIG.discord) || 'https://discord.gg/UxWgwDwc9U';
   var ADMIN_EMAIL = (window.RC_CONFIG && window.RC_CONFIG.email) || 'admin@raceclubonline.com';
@@ -1309,6 +1309,17 @@
     if (icon === undefined) icon = RR.buttonIcon(text);
     if (icon) a.innerHTML = iconSvg(icon);
     a.appendChild(document.createTextNode(text));
+    return a;
+  };
+  /* The Join Discord button: Discord's blurple, white text and Discord's own logo. The logo file is assets/images/discord-logo-white.svg
+     (download Discord's brand kit at discord.com/branding, use the white symbol as it is). Until the file is there the button shows its text alone. */
+  RR.discordButton = function () {
+    var a = el('a', 'rr-btn rr-btn-discord'), img = el('img', 'rr-discord-logo');
+    a.href = RR.discord; a.target = '_blank'; a.rel = 'noopener';
+    img.src = 'assets/images/discord-logo-white.svg'; img.alt = '';
+    img.addEventListener('error', function () { if (img.parentNode) img.parentNode.removeChild(img); });
+    a.appendChild(img);
+    a.appendChild(document.createTextNode('Join Discord'));
     return a;
   };
   /* Make any button two-click. `hoverText` is not used (a button only has a hover tooltip if its own design has one,

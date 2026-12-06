@@ -28,7 +28,7 @@
       "A round is one night on a dedicated server: practice, qualifying, then one or more races. The [Season tab](leaderboards.html#season) shows the exact format.",
       "[Join the Discord](discord) to get the server name and, if the league has one, its password. There is no sign up on this site. You are in a season once you finish a session in one of its rounds.",
       "Names, results and lap times are public."
-    ], RR.row(RR.linkButton('Join the Discord', RR.discord, 'chat'))),
+    ], RR.row(RR.discordButton())),
     panel('One car for the season', [
       "Pick one car and class and stay in it all season. The first class you race in is your class for the whole season, and you can only ever score points in it.",
       "Results in any other class are never counted, and the stewards are told about them as soon as the results are uploaded. Racing a later round in another car can also get you disqualified from that night.",

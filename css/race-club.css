@@ -18,6 +18,7 @@
   --rr-text: #171717;
   --rr-muted: #536575;
   --rr-red: #F21B0C;
+  --rr-discord: #5865F2;   /* Discord's own blurple, for the Join Discord button only */
   --rr-up: #1F5C25;
   --rr-good: #1E8E3E;       /* a message that is good news (green circle, check) */
   --rr-caution: #E58A00;    /* an important message (orange circle, exclamation mark) */
@@ -872,6 +873,11 @@ button, select { font-family: inherit; }
 .rr-btn.rr-btn-save:hover { background: var(--rr-red); border-color: var(--rr-red); color: var(--rr-on-red); }
 .rr-promo:hover .rr-btn, .rr-promo:focus-visible .rr-btn { text-shadow: none; }   /* the dark text on the white hovered button has no soft shadow */
 .rr-btn-save { background: var(--rr-red); border-color: var(--rr-red); color: var(--rr-on-red); }
+/* The Join Discord button: Discord's blurple with white text and Discord's own logo (assets/images/discord-logo-white.svg, from discord.com/branding, not recolored). */
+.rr-btn.rr-btn-discord { background: var(--rr-discord); border-color: var(--rr-discord); color: #fff; text-decoration: none; }
+.rr-btn.rr-btn-discord:hover, .rr-btn.rr-btn-discord:focus-visible { background: var(--rr-discord); border-color: var(--rr-discord); color: #fff; filter: brightness(0.9); }
+.rr-btn-discord .rr-discord-logo { display: block; height: 16px; width: auto; margin-right: 8px; }
+.rr-about-list .rr-btn { margin-top: 8px; }
 .rr-btn[disabled] { opacity: 0.4; cursor: default; pointer-events: none; }
 /* While the service is busy (RR.api / RR.post pending) every button is disabled and greyed, and a note shows at the top of the screen. */
 .rr-working, .rr-working * { cursor: progress; }
