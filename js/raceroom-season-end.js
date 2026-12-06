@@ -14,9 +14,9 @@
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function problem(res) {
     var e = res && res.error;
-    if (e === 'results-waiting') return 'A round has results waiting for your decision. Confirm or deny them on the Rounds tab first.';
-    if (e === 'protests-open') return 'A protest is still open. Rule on it on the Stewarding page first.';
-    if (e === 'flags-open') return 'A driver who changed car or class still needs a decision. Decide on the Stewarding page, Car and class tab, first.';
+    if (e === 'results-waiting') return 'A round has results waiting for your decision. Confirm or deny them on the [Rounds tab](league-management.html#rounds) first.';
+    if (e === 'protests-open') return 'A protest is still open. Rule on it on the [Stewarding page](stewarding.html) first.';
+    if (e === 'flags-open') return 'A driver who changed car or class still needs a decision. Decide on the [Stewarding page, Car and class tab](stewarding.html#policy), first.';
     if (e === 'window-open') return 'A round\'s protest window is still open. End the season after it has closed.';
     if (e === 'no-rounds') return 'No round of this season has live results yet.';
     if (e === 'rounds-left') return 'Some rounds were not raced. Use the button again to end the season anyway.';
@@ -124,10 +124,10 @@
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
     if (busy) refresh.disabled = true;
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Season'),
-      el('p', 'rr-body', 'When the last round is done, end the season here. It names the champion of every class, marks the season Finished and writes the season recap, which you can edit in the News Editor.'));
+      RR.inline(el('p', 'rr-body'), 'When the last round is done, end the season here. It names the champion of every class, marks the season Finished and writes the season recap, which you can edit in the [News Editor](news-editor.html#context).', true));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
-    else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet. Save one from the Season Wizard.'));
+    else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet. Save one from the [Season Wizard](season-wizard.html).'));
     else {
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; message = null; load(); }, seasonId);

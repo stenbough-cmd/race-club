@@ -8,15 +8,40 @@
   'use strict';
   var RR = window.RR, el = RR.el, add = RR.add;
 
+  /* Where something is done: a phrase such as "Discord page, Channels tab" or "Season Wizard" becomes a link to that page (and tab). Used for the short
+     "where" cells of the tables and for every line of text, so an admin can click straight there. A name with .gs after it (Stewarding.gs) is a file, not a page. */
+  var PLACES = [
+    [/Discord page, (Automation|Channels|Post|Activity) tab/, function (m) { return 'discord.html#' + m[1].toLowerCase(); }],
+    [/News Editor, Story writer( tab)?/, function () { return 'news-editor.html#context'; }],
+    [/Results(?: page)?, (Season|Rounds) tab/, function (m) { return 'league-management.html#' + m[1].toLowerCase(); }],
+    [/Stewarding, (Protests|Car and class)/, function (m) { return 'stewarding.html#' + (m[1] === 'Protests' ? 'protests' : 'policy'); }],
+    [/Season Wizard/, function () { return 'season-wizard.html'; }],
+    [/Member Management/, function () { return 'members.html'; }],
+    [/News Editor/, function () { return 'news-editor.html'; }],
+    [/Stewarding(?![.\w])/, function () { return 'stewarding.html'; }]
+  ];
+  function place(text) {
+    var out = '', rest = String(text);
+    while (rest) {
+      var best = null;
+      PLACES.forEach(function (pl) { var m = pl[0].exec(rest); if (m && (!best || m.index < best.m.index)) best = { m: m, to: pl[1](m) }; });
+      if (!best) break;
+      out += rest.slice(0, best.m.index) + '[' + best.m[0] + '](' + best.to + ')';
+      rest = rest.slice(best.m.index + best.m[0].length);
+    }
+    return out + rest;
+  }
+  /* Text that may carry [text](page.html) links, with the places linked. Text that is already written with a link is left as written. */
+  function linked(node, text) { return RR.inline(node, /\]\(/.test(text) ? text : place(text), true); }
   function panel(title, nodes) {
     var p = el('div', 'rr-panel rr-stack');
     p.appendChild(RR.heading(title));
-    nodes.forEach(function (n) { p.appendChild(typeof n === 'string' ? el('p', 'rr-body', n) : n); });
+    nodes.forEach(function (n) { p.appendChild(typeof n === 'string' ? linked(el('p', 'rr-body'), n) : n); });
     return p;
   }
   function list(items) {
     var ul = el('ul', 'rr-body rr-list');
-    items.forEach(function (t) { ul.appendChild(el('li', '', t)); });
+    items.forEach(function (t) { ul.appendChild(linked(el('li'), t)); });
     return ul;
   }
   function stack() {
@@ -29,7 +54,7 @@
     var cols = heads.map(function (h, i) { return { key: 'c' + i, label: h }; });
     return RR.table(cols, rows.map(function (r) {
       var cells = {};
-      r.forEach(function (v, i) { cells['c' + i] = v; });
+      r.forEach(function (v, i) { cells['c' + i] = typeof v === 'string' && place(v) !== v ? linked(el('span'), v) : v; });
       return { cells: cells };
     }));
   }
@@ -87,8 +112,8 @@
         ['News', 'news.html, story.html', "The race stories and your own posts, newest first. A story opens in a popup."],
         ['League', 'leaderboards.html', "The League menu item. Tabs: Standings, Race Results, Lap Times, Schedule, Season. A season dropdown covers old seasons too."],
         ['Drivers', 'drivers.html, driver.html', "Every driver. A profile has Overview, Race History, Statistics, Achievements and Leaderboards."],
-        ['File a Protest', 'protest.html', "The protest form (the File a protest button on League, Season). It needs the race password, unless the season has no password."],
-        ['Help', 'help.html, raceroom-help.js', "The league rules in short: The league, Points, Penalties."],
+        ['File a Protest', 'protest.html', "The protest form (the File a protest tile on the home page, and the link in Help). It needs the race password, unless the season has no password."],
+        ['Help', 'help.html, raceroom-help.js', "The league rules in short: The league, Race Conduct, Points, Penalties."],
         ['About, Legal, 404', 'about.html, legal.html, 404.html', "Plain text pages."]
       ]),
       "Every public page loads raceroom-data.js (it fetches league.js) and raceroom-pages.js (it draws the page).",

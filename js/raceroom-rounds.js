@@ -58,7 +58,7 @@
   function problem(res) {
     var e = res && res.error;
     if (e === 'changed') return 'A newer file arrived or the round changed, so nothing was done. Look at it again.';
-    if (e === 'season-ended') return 'This season has ended, so its results cannot be confirmed. Reopen the season first (Season tab).';
+    if (e === 'season-ended') return 'This season has ended, so its results cannot be confirmed. Reopen the season first on the [Season tab](league-management.html#season).';
     if (e === 'has-results') return 'This round has results, so it cannot be cancelled or moved.';
     if (e === 'bad-date') return 'Choose a valid date.';
     if (e === 'bad-time') return 'Choose a valid server start time.';
@@ -151,7 +151,7 @@
       if (action === 'denyRound') done('Round ' + r.n + ': the file was denied. It is kept in the Inbox, and nothing was made public.', 'ok');
       else if (res.protestEnds) {
         done('Round ' + r.n + ' is live. Protests close ' + dmy(res.protestEnds) + (res.fromSchedule ? '.' : ' (the round has no usable schedule, so this counts 12 hours from now).') +
-          (res.newDrivers ? ' ' + plural(res.newDrivers, 'new driver was', 'new drivers were') + ' added.' : '') + ' Add context and press Write story on the News Editor, Story writer tab, when you are ready.', 'ok', res);
+          (res.newDrivers ? ' ' + plural(res.newDrivers, 'new driver was', 'new drivers were') + ' added.' : '') + ' Add context and press Write story on the [News Editor, Story writer tab](news-editor.html#context), when you are ready.', 'ok', res);
       } else done('Round ' + r.n + ': the results were replaced with the newer file.', 'ok', res);
     });
   }
@@ -227,7 +227,7 @@
     /* Posts the next race of the chosen season (when the server opens, the track, the cars, who leads) to the members' Discord channel. Nothing is posted on a timer. */
     var announce = RR.confirmButton('Announce next race', 'Confirm: post the next race to Discord', function () {
       RR.api('announceNextRace', { seasonId: seasonId }).then(function (r) {
-        var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Discord page, Channels tab).', 'no-next-race': 'This season has no race waiting, so there is nothing to announce.', discord: 'Discord did not accept the post. Check the webhook.' };
+        var why = { 'no-webhook': 'The Discord announcements webhook is not set yet ([Discord page, Channels tab](discord.html#channels)).', 'no-next-race': 'This season has no race waiting, so there is nothing to announce.', discord: 'Discord did not accept the post. Check the webhook.' };
         message = r && r.ok ? { text: 'Posted to Discord: ' + r.round + '.', kind: 'ok' } : { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'error' };
         draw();
       });
@@ -236,7 +236,7 @@
       el('p', 'rr-body', 'Results the server sends wait here. Look at a round, then confirm or deny it. Nothing is public until you confirm.'));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
-    else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet. Save one from the Season Wizard.'));
+    else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet. Save one from the [Season Wizard](season-wizard.html).'));
     else {
       var pick = RR.select('Season', data.seasons.map(function (s) { return [s.seasonId, s.name + (s.status ? ' (' + s.status + ')' : '')]; }),
         function (v) { seasonId = v; review = null; message = null; draw(); }, seasonId);

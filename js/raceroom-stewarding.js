@@ -23,7 +23,7 @@
     if (e === 'already-ruled') return 'This protest was already ruled on. Reopen it first.';
     if (e === 'already-decided') return 'This was already decided. Undo it first.';
     if (e === 'bad-penalty') return 'Choose what to do first.';
-    if (e === 'season-ended') return 'This season has ended, so rulings are locked. Reopen it on the Results page, Season tab, first.';
+    if (e === 'season-ended') return 'This season has ended, so rulings are locked. Reopen it on the [Results page, Season tab](league-management.html#season), first.';
     return 'Could not do that. Try again.';
   }
   function publishNote(res) {
@@ -134,7 +134,7 @@
       var waitingPost = data.rulingsWaiting || 0;
       var announce = RR.confirmButton('Announce rulings', 'Confirm: post the waiting rulings to Discord', function () {
         RR.api('announceRulings', { seasonId: seasonId }).then(function (r) {
-          var why = { 'no-webhook': 'The Discord announcements webhook is not set yet (Discord page, Channels tab).', 'no-rulings': 'No ruling is waiting: every penalty ruling is already on Discord.', discord: 'Discord did not accept the post. Check the webhook.' };
+          var why = { 'no-webhook': 'The Discord announcements webhook is not set yet ([Discord page, Channels tab](discord.html#channels)).', 'no-rulings': 'No ruling is waiting: every penalty ruling is already on Discord.', discord: 'Discord did not accept the post. Check the webhook.' };
           if (r && r.ok) { message = { text: 'Posted to Discord: ' + plural(r.rulings, 'ruling', 'rulings') + ' in ' + plural(r.posts, 'post', 'posts') + '.', kind: 'ok' }; load(); }
           else { message = { text: 'Not posted. ' + ((r && why[r.error]) || 'Try again.'), kind: 'error' }; draw(); }
         });

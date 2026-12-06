@@ -917,6 +917,9 @@ a.rr-btn { text-decoration: none; }
 
 /* ---------- Links in text ---------- */
 .rr-link:hover { text-decoration: underline; }
+/* Every link that sits inside a sentence (it sends the visitor or admin somewhere): white, always underlined, the bluish gray highlight on hover. */
+.rr-textlink { color: var(--rr-text); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: background-color var(--rr-speed) ease; }
+.rr-textlink:hover, .rr-textlink:focus-visible { background: var(--rr-hover); }
 .rr-store-link { display: inline-flex; align-items: center; gap: 5px; vertical-align: bottom; padding: 2px 6px; margin: -2px -6px -2px 4px; transition: background-color var(--rr-speed) ease; }
 .rr-store-link:hover, .rr-store-link:focus-visible { text-decoration: none; background: var(--rr-hover); }   /* a bluish gray rectangle behind the text and basket instead of an underline */   /* the basket icon sits before the store link text */
 .rr-store-link .rr-icon { display: inline-flex; }

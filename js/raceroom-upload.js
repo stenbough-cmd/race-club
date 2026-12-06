@@ -154,7 +154,7 @@
     else if (item.status === 'failed') line = 'Not saved: ' + item.note;
     p.appendChild(el('div', 'rr-label ' + st[1], line));
     if (item.status === 'ready' && item.note) p.appendChild(el('p', 'rr-body', item.note));
-    if (item.status === 'held') p.appendChild(el('p', 'rr-body', 'This round is already live, so this file is saved but changes nothing yet. Open Rounds to use it or deny it.'));
+    if (item.status === 'held') p.appendChild(RR.inline(el('p', 'rr-body'), 'This round is already live, so this file is saved but changes nothing yet. Open [Rounds](league-management.html#rounds) to use it or deny it.', true));
 
     if (item.status === 'no-round') {
       if (item.rounds.length) {
@@ -164,7 +164,7 @@
         var opts = [['', 'Choose a round']].concat(item.rounds.map(function (r) { return [r.id, roundText(r)]; }));
         p.appendChild(RR.select('Round', opts, function (v) { item.choice = v; draw(); }, item.choice));
       } else {
-        p.appendChild(el('p', 'rr-body', 'No rounds are saved in the Sheet yet. Save a season from the Season Wizard first, then add this file again.'));
+        p.appendChild(RR.inline(el('p', 'rr-body'), 'No rounds are saved in the Sheet yet. Save a season from the [Season Wizard](season-wizard.html) first, then add this file again.', true));
       }
     }
     if (item.status !== 'saved' && item.status !== 'held' && item.status !== 'saving' && item.status !== 'checking') {

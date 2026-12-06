@@ -457,7 +457,7 @@
     for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]);
     return p;
   }
-  function note(text) { return el('p', 'rr-body', text); }
+  function note(text) { return RR.inline(el('p', 'rr-body'), text, true); }
   /* A dropdown tied to obj[key]. Numbers stay numbers. bad (optional) returns true when the choice fails a check. */
   function pick(label, options, obj, key, after, bad) {
     var box = RR.select(label, options, function (v) {
@@ -832,7 +832,7 @@
   function sheetError(res) {
     if (res.error === 'round-ids-taken') return 'Not created. Round ID ' + res.ids.join(', ') + ' already belongs to a season in the Sheet. Remove that round here and add it again to give it a new ID.';
     if (res.error === 'bad-round-ids') return 'Not created. These round IDs are not valid: ' + res.ids.join(', ') + '.';
-    if (res.error === 'season-running') return 'Not created. "' + res.name + '" (' + res.seasonId + ') is still running. End it on the Results page, Season tab, or delete it first.';
+    if (res.error === 'season-running') return 'Not created. "' + res.name + '" (' + res.seasonId + ') is still running. End it on the [Results page, Season tab](league-management.html#season), or delete it first.';
     return SHEET_ERRORS[res.error] || 'The service answered: ' + (res.detail || res.error || 'nothing') + '.';
   }
   function sheetDone(text, kind) { sheetBusy = false; sheetNote = { text: text, kind: kind || 'ok' }; drawExport(); }
@@ -854,7 +854,7 @@
     sheetBusy = true; sheetNote = { text: 'Creating the season in the Sheet...', kind: 'info' }; drawExport();
     RR.api('saveSeason', { season: S, layouts: layouts, classes: classIds().map(function (id) { return classById(id).n; }) }).then(function (res) {
       if (!res || !res.ok) { sheetDone(sheetError(res || {}), 'error'); listFromSheet(true); return; }
-      sheetDone('Created. ' + S.name + ' is the running season, saved in the Sheet as ' + res.seasonId + ' with ' + res.rounds + ' round(s). Export its server files from the list below. Add your context and write the season preview on the News Editor, Story writer tab.');
+      sheetDone('Created. ' + S.name + ' is the running season, saved in the Sheet as ' + res.seasonId + ' with ' + res.rounds + ' round(s). Export its server files from the list below. Add your context and write the season preview on the [News Editor, Story writer tab](news-editor.html#context).');
       listFromSheet(true);
     });
   }
@@ -942,7 +942,7 @@
       RR.arm(RR.button('Reset wizard', null, false, 'startover'), '', 'Confirm reset wizard', function () {
         S = newSeason(); flagged = false; sheetNote = null; drawAll();
       })));
-    if (running) p.appendChild(note('"' + running.name + '" (' + running.seasonId + ') is the running season. To start a new season, end it on the Results page, Season tab, or delete it in the list below (only possible while it has no race results; the Delete button is greyed out once it has).'));
+    if (running) p.appendChild(note('"' + running.name + '" (' + running.seasonId + ') is the running season. To start a new season, end it on the [Results page, Season tab](league-management.html#season), or delete it in the list below (only possible while it has no race results; the Delete button is greyed out once it has).'));
     if (sheetNote) p.appendChild(RR.message(sheetNote));
     if (sheetSeasons) {
       p.appendChild(RR.table([

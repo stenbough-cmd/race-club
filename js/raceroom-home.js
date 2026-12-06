@@ -8,9 +8,9 @@
   var TILES = [
     { title: 'News', icon: 'news', desc: 'The latest from the league.', href: 'news.html' },
     { title: 'League', icon: 'trophy', desc: 'Standings, results and lap times.', href: 'leaderboards.html' },
-    { title: 'Drivers', icon: 'members', desc: 'Comprehensive race reports.', href: 'drivers.html' },
+    { title: 'Drivers', icon: 'members', desc: 'Every driver, with their results.', href: 'drivers.html' },
     { title: 'File a Protest', icon: 'protest', desc: 'Dispute an incident from a race.', href: 'protest.html' },
-    { title: 'Help and Rules', icon: 'book', desc: 'The league, points and penalties.', href: 'help.html' },
+    { title: 'Help and Rules', icon: 'book', desc: 'The league, race conduct, points and penalties.', href: 'help.html' },
     { title: 'About Race Club', icon: 'info', desc: 'What the league is and how it works.', href: 'about.html' }
   ];
 

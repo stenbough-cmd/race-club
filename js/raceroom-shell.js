@@ -718,16 +718,25 @@
     var probe = new Image(); probe.onerror = art; probe.src = src;
     return node;
   };
-  /* Written text, drawn without HTML: **bold**, *italic*, __underline__ and [text](mailto:name@example.com) inside a line.
-     Used by the news stories and by the News Editor preview. */
-  RR.inline = function (node, text) {
-    var re = /\*\*(.+?)\*\*|__(.+?)__|\*(\S(?:.*?\S)?)\*|\[([^\]]+)\]\(mailto:([^)\s]+)\)/g, at = 0, m, s = String(text);
+  /* Written text, drawn without HTML: **bold**, *italic*, __underline__ and links inside a line.
+     A link is [text](where). Where is a page of this site (leaderboards.html, leaderboards.html#season), mailto:name@example.com,
+     discord (the league's Discord invite) or email (the league admin's address). Every link is the same underlined text (class rr-textlink).
+     Used by the news stories, the News Editor preview, the Help page and the notices. linksOnly keeps ** * __ as they are and only turns links into links. */
+  RR.inline = function (node, text, linksOnly) {
+    var re = /\*\*(.+?)\*\*|__(.+?)__|\*(\S(?:.*?\S)?)\*|\[([^\]]+)\]\((mailto:[^)\s]+|[a-z0-9-]+\.html(?:#[a-z0-9-]+)?|discord|email)\)/g, at = 0, m, s = String(text);
+    if (linksOnly) re = /\[([^\]]+)\]\((mailto:[^)\s]+|[a-z0-9-]+\.html(?:#[a-z0-9-]+)?|discord|email)\)/g;
     while ((m = re.exec(s))) {
       if (m.index > at) node.appendChild(document.createTextNode(s.slice(at, m.index)));
-      if (m[1] !== undefined) node.appendChild(RR.inline(el('strong'), m[1]));
-      else if (m[2] !== undefined) node.appendChild(RR.inline(el('u'), m[2]));
-      else if (m[3] !== undefined) node.appendChild(RR.inline(el('em'), m[3]));
-      else if (/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(m[5])) { var a = el('a', '', m[4]); a.href = 'mailto:' + m[5]; node.appendChild(a); }
+      var label = linksOnly ? m[1] : m[4], where = linksOnly ? m[2] : m[5];
+      if (!linksOnly && m[1] !== undefined) node.appendChild(RR.inline(el('strong'), m[1]));
+      else if (!linksOnly && m[2] !== undefined) node.appendChild(RR.inline(el('u'), m[2]));
+      else if (!linksOnly && m[3] !== undefined) node.appendChild(RR.inline(el('em'), m[3]));
+      else if (where === 'discord' || where === 'email' || /^[a-z0-9-]+\.html/.test(where) || /^mailto:[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(where)) {
+        var a = el('a', 'rr-textlink', label);
+        a.href = where === 'discord' ? RR.discord : where === 'email' ? 'mailto:' + RR.email : where;
+        if (where === 'discord') { a.target = '_blank'; a.rel = 'noopener'; }
+        node.appendChild(a);
+      }
       else node.appendChild(document.createTextNode(m[0]));
       at = m.index + m[0].length;
     }
@@ -748,7 +757,7 @@
     }
     return RR.inline(el('p'), text);
   };
-  RR.empty = function (text) { return el('p', 'rr-empty', text); };
+  RR.empty = function (text) { return RR.inline(el('p', 'rr-empty'), text, true); };   /* [text](page.html) is a link */
 
   /* A popup window for editing something on its own (Add context, Edit story). It sits in the centre of the screen over a dim cover, the page behind
      cannot scroll, and it closes with the X in its corner or the Esc key (not by clicking outside, so a half-written edit is never lost by accident).
@@ -1331,7 +1340,7 @@
     kind = kind === 'warn' ? 'error' : (NOTICE_ICON[kind] ? kind : 'info');
     var p = el('p', 'rr-notice rr-notice-' + kind);
     if (NOTICE_ICON[kind]) { var mark = RR.icon(NOTICE_ICON[kind]); mark.classList.add('rr-notice-icon'); p.appendChild(mark); }
-    p.appendChild(el('span', 'rr-notice-text', text));
+    p.appendChild(RR.inline(el('span', 'rr-notice-text'), text, true));   /* [text](page.html) in a notice is a link */
     return p;
   };
 

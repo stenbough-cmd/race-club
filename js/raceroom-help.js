@@ -10,7 +10,7 @@
     var p = el('div', 'rr-panel rr-stack');
     p.appendChild(RR.heading(title));
     var ul = el('ul', 'rr-body rr-list');
-    items.forEach(function (t) { ul.appendChild(el('li', '', t)); });
+    items.forEach(function (t) { ul.appendChild(RR.inline(el('li'), t, true)); });   /* [text](page.html#tab) is a link */
     p.appendChild(ul);
     if (extra) { var a = extra.querySelector('a'); if (a) { a.target = '_blank'; a.rel = 'noopener'; } p.appendChild(extra); }
     return p;
@@ -25,8 +25,8 @@
   add(RR.view('league'), stack(
     panel('The format', [
       "Race Club is a RaceRoom league run in seasons. Each season has its own classes, cars, rules and calendar.",
-      "A round is one night on a dedicated server: practice, qualifying, then one or more races. The season page shows the exact format.",
-      "Join in Discord to get the server name and, if the league has one, its password. There is no sign up on this site. You are in a season once you finish a session in one of its rounds.",
+      "A round is one night on a dedicated server: practice, qualifying, then one or more races. The [Season tab](leaderboards.html#season) shows the exact format.",
+      "[Join the Discord](discord) to get the server name and, if the league has one, its password. There is no sign up on this site. You are in a season once you finish a session in one of its rounds.",
       "Names, results and lap times are public."
     ], RR.row(RR.linkButton('Join the Discord', RR.discord, 'chat'))),
     panel('One car for the season', [
@@ -36,8 +36,8 @@
     ]),
     panel('After the race', [
       "RaceRoom decides the result. The finishing order and every penalty given in the game stand.",
-      "The results are checked and posted on the site. The race story is written later, when the organizers press Write story.",
-      "Protests stay open for 12 hours after the scheduled start of the round. The round counts in the standings as soon as it is confirmed, and a ruling can still change them.",
+      "The results are checked and posted on the [Race Results](leaderboards.html#results) tab, and the [Standings](leaderboards.html#standings) update at once. The race story follows later on the [News](news.html) page.",
+      "You can [file a protest](protest.html) for 12 hours after the scheduled start of the round. The round counts in the standings as soon as it is confirmed, and a ruling can still change them.",
       "At the end of the season the champion of each class is crowned."
     ])
   ));
@@ -71,14 +71,14 @@
     panel('When things go wrong', [
       "Accidents will happen. It is okay. Breathe. These are high performance cars, and even when everyone does everything right, drivers will touch.",
       "Do not abandon the race. A race needs leaders, a middle of the pack and slower drivers, and it is most exciting with a mix of all of them. Leaving early makes the race worse for everyone.",
-      "If something happened that the game missed, see Penalties for how to file a protest. Breaking these rules can lead to a penalty."
+      "If something happened that the game missed, see [Penalties](help.html#penalties) for how to [file a protest](protest.html). Breaking these rules can lead to a penalty."
     ])
   ));
 
   /* ---------------- Points ---------------- */
   add(RR.view('points'), stack(
     panel('Race points', [
-      "Only races score. Points go by your finishing place in your own class, using the points table for that class on the Season page.",
+      "Only races score. Points go by your finishing place in your own class, using the points table for that class on the [Season tab](leaderboards.html#season).",
       "If a night has more than one race, each race scores on its own.",
       "To score you must finish, or retire having completed at least half the laps of the winner of your class. Fewer laps than that, a no start or a disqualification scores zero."
     ]),
@@ -86,12 +86,12 @@
       "Pole position: the fastest qualifying lap in your class. Given once per night.",
       "Fastest lap: the fastest valid race lap among the drivers who score in your class. Given in every race.",
       "Clean race: you finished the race with no incident points from the game. Given in every race.",
-      "How many points each bonus is worth is set for each class, and is on the Season page.",
-      "A disqualification takes away every bonus."
+      "How many points each bonus is worth is set for each class, and is on the [Season tab](leaderboards.html#season).",
+      "A disqualification in a race takes away that race\u2019s bonuses. A disqualification for the whole night also takes away the pole bonus."
     ]),
     panel('Dropped rounds and ties', [
       "Each season drops its worst rounds. A round you missed counts as zero and is dropped first. Bonus points go with the round they were earned in.",
-      "Penalty points are taken off your season total. They stay even when the round they came from is dropped. Your points for a night and for the season can never go below zero, so a penalty only takes away points you actually have.",
+      "Penalty points are taken off your season total. They stay even when the round they came from is dropped. A penalty only takes away points you scored in the round it was given for, so your points for a night, and for the season, never go below zero.",
       "Drivers are ranked inside their own class only. Drivers from different classes are never ranked together.",
       "If two drivers in a class have the same points, the one with more wins is ahead. If that is level, the one with more second places, then more third places, and so on down the finishing order. If they are still level, the one who reached their best result first, in an earlier round, is ahead.",
       "Finishing places count from every race you finished, including races in a dropped round. Every confirmed round counts, for points and for this tie-break, even while its protest window is open."
@@ -113,8 +113,8 @@
       "Intentionally wrecking another driver can lead to a disqualification."
     ]),
     panel('Filing a protest', [
-      "Open League, then the Season tab, and use the File a protest button. You need the race password from the race reminder in Discord, so only league members can protest.",
-      "Choose the race, the driver, the lap and a reason, then describe what happened. If you caused the contact yourself, tick Self report.",
+      "Open [File a protest](protest.html) and choose the round. If the round is still inside its protest window, the form is on that page. If the season has a race password, you need it from the race reminder in Discord, so only league members can protest.",
+      "Choose the race, the driver, the lap and a reason, then describe what happened. If you caused the contact yourself, tick Self report. You can file up to 6 protests for one round.",
       "A protest must be filed within 12 hours of the scheduled start of the round.",
       "The league admin rules on every protest. They can dismiss it or give a penalty.",
       "Protests are private until the stewards rule on them. Only a protest that ends in a penalty is shown, and it names only the driver who got the penalty, the infraction, the steward\u2019s comment and the points. Dismissed protests are never shown, and nobody who filed a protest is ever named.",
@@ -123,7 +123,7 @@
     panel('Good to know', [
       "A ruling never changes the race result itself. It is added on top, and it can be reversed.",
       "The league can ban a driver from its servers.",
-      "A driver can ask to be left out of the news stories by name by emailing the admin (the link is on the About page). The story then calls them the driver of their car."
+      "A driver can ask to be left out of the news stories by name by emailing the admin. The link is on the [About page](about.html). The story then calls them the driver of their car."
     ])
   ));
 })();

@@ -39,8 +39,8 @@
     if (e === 'no-news-post') return 'That news post is not in the Sheet any more. Press Refresh and choose again.';
     if (e === 'no-season') return 'That season is not in the Sheet any more. Press Refresh and choose again.';
     if (e === 'no-next-race') return (res.season ? res.season + ' has' : 'That season has') + ' no race waiting: every race is already run or cancelled, so there is no next race to announce.';
-    if (e === 'no-season-file') return 'The saved setup of ' + (res.season || 'that season') + ' could not be found, so its race password cannot be read. Open the Season Wizard to check the season.';
-    if (e === 'no-password') return (res.season || 'That season') + ' has no race password saved. Set one with Change password in the Season Wizard (or tick No password), then post again.';
+    if (e === 'no-season-file') return 'The saved setup of ' + (res.season || 'that season') + ' could not be found, so its race password cannot be read. Open the [Season Wizard](season-wizard.html) to check the season.';
+    if (e === 'no-password') return (res.season || 'That season') + ' has no race password saved. Set one with Change password in the [Season Wizard](season-wizard.html) (or tick No password), then post again.';
     if (e === 'build-failed') return 'The post could not be built' + (res.detail ? ' (' + res.detail + ')' : '') + '. It was written to the AdminLog tab.';
     if (e === 'no-rulings') return 'No ruling is waiting: every penalty ruling is already on Discord.';
     if (e === 'discord') return 'Discord did not accept the post. Check the webhook address on the Channels tab, and look at the Activity tab for what Discord answered.';
