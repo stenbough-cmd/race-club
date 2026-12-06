@@ -468,6 +468,11 @@ button, select { font-family: inherit; }
 .rr-check:hover .rr-check-box, .rr-check input:focus-visible + .rr-check-box { border-color: var(--rr-text); }
 
 .rr-check-partial .rr-check-box::after { height: 4px; opacity: 1; }
+/* A long label wraps inside its container in portrait instead of running past it. */
+@media (orientation: portrait) {
+  .rr-check { height: auto; min-height: 34px; max-width: 100%; white-space: normal; }
+  .rr-check-box { flex: none; }
+}
 
 /* ---------- Text box (same look as a dropdown) ---------- */
 .rr-input {

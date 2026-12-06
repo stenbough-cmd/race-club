@@ -123,7 +123,7 @@
     panel('Good to know', [
       "A ruling never changes the race result itself. It is added on top.",
       "The league can ban a driver from its servers.",
-      "A driver can ask to be left out of the news stories by name by emailing the admin. The link is on the [About page](about.html). The story then calls them the driver of their car."
+      "The race stories are written by Gemini, Google’s AI. If you do not want your name in them, email the admin (the link is on the [About page](about.html)). The stories then call you the driver of your car. Your name still shows in the results and standings."
     ])
   ));
 })();
