@@ -167,7 +167,11 @@
   };
 
   /* ---- Season helpers: every Leaderboards and profile page reads the league through these ---- */
-  function seasonById(id) { return byId(D.seasons, id) || D.seasons[0]; }
+  /* A brand new league has no season yet. Pages then read this empty one, so they show their "nothing yet" lines instead of failing. */
+  var NO_SEASON = { id: '', name: '', status: '', dropWeeks: 0, rounds: [], results: [], totals: {}, champion: null, order: {},
+    setup: { classes: [], rules: [], weekend: [], points: { classes: [], bonuses: [], dropWeeks: 0 } } };
+  function firstSeason() { return D.seasons[0] || NO_SEASON; }
+  function seasonById(id) { return byId(D.seasons, id) || firstSeason(); }
   function roundOf(season, n) { return season.rounds.filter(function (r) { return r.n === n; })[0]; }
   function doneRounds(season) { return season.rounds.filter(function (r) { return r.done; }); }
   /* A confirmed round counts toward the standings and the lap time boards at once. */
@@ -276,7 +280,7 @@
 
   /* ---------------- LEADERBOARDS (leaderboards.html): everything follows the Season and Class dropdowns ---------------- */
   PAGES.leaderboards = function () {
-    var season = D.seasons[0], cls = 'all', pickedRound = null, pickedTrack = null, onlyUpcoming = false, pickedRace = 1, pickedLapRace = 1;
+    var season = firstSeason(), cls = 'all', pickedRound = null, pickedTrack = null, onlyUpcoming = false, pickedRace = 1, pickedLapRace = 1;
     var classBox = el('div');
     /* The pole bonus points for a race row: only on the row that carries the pole, and only when the season pays one. */
     function poleFor(x) {
@@ -584,6 +588,7 @@
     }
     function drawSeason() {
       var setup = season.setup, node = RR.view('season');
+      if (!D.seasons.length) { fill(node, RR.empty('No season has been created yet.')); return; }
       var out = el('div', 'rr-stack');
       out.appendChild(seasonSummary());
       if (!setup) { out.appendChild(RR.empty('The details for this season have not been posted yet.')); fill(node, out); return; }
@@ -623,7 +628,7 @@
         function (v) { cls = v; drawAll(); }, cls));
     }
 
-    RR.headTool(RR.select('Season', D.seasons.map(function (s) { return [s.id, seasonLabel(s)]; }), function (v) {
+    if (D.seasons.length) RR.headTool(RR.select('Season', D.seasons.map(function (s) { return [s.id, seasonLabel(s)]; }), function (v) {
       season = seasonById(v); pickedRound = null; pickedTrack = null; drawClassSelect(); drawAll();
     }, season.id));
     RR.headTool(classBox);
@@ -634,7 +639,7 @@
 
   /* ---------------- PROTEST (protest.html): file a protest during the 12 hours after a race, and read past rulings ---------------- */
   PAGES.protest = function () {
-    var season = D.seasons[0], pickedRound = null;
+    var season = firstSeason(), pickedRound = null;
     var holder = el('div', 'rr-stack');
     var message = null;
 
@@ -722,24 +727,15 @@
         'too-many': 'You have filed the most protests allowed for this round.', busy: 'Many protests are being filed right now. Try again in a few minutes.',
         unreachable: 'Could not reach the league service. Try again.', 'no-address': 'Protests cannot be filed from this page yet.' };
       RR.arm(submit, '', 'Confirm protest', function () {
-        if (!D.sample) {
-          submit.disabled = true;
-          RR.post('fileProtest', { roundId: r.id, password: f.password, me: f.me, other: f.other, self: f.self, race: Number(f.race), lap: Number(f.lap), reason: f.reason, narrative: f.note.trim() }).then(function (res) {
-            submit.disabled = false;
-            if (!(res && res.ok)) { fill(warn, RR.message({ text: reasons[res && res.error] || 'Your protest could not be filed. Check the boxes and try again.', kind: 'error' })); return; }
-            fill(warn);
-            message = RR.message({ text: 'Your protest was filed. It stays private until the stewards rule on it.', kind: 'ok' });
-            pickedRound = r.n;
-            drawBody();
-          });
-          return;
-        }
-        /* SAMPLE check (sample data only). The real check is done by the service, so the password is never in the page. */
-        if (needsPassword && f.password !== D.sampleRacePassword) { fill(warn, RR.message({ text: 'That is not the race password. It is in the race reminder in Discord.', kind: 'error' })); return; }
-        fill(warn);
-        message = RR.message({ text: 'Your protest was submitted. It stays private until the stewards rule on it.', kind: 'ok' });
-        pickedRound = r.n;
-        drawBody();
+        submit.disabled = true;
+        RR.post('fileProtest', { roundId: r.id, password: f.password, me: f.me, other: f.other, self: f.self, race: Number(f.race), lap: Number(f.lap), reason: f.reason, narrative: f.note.trim() }).then(function (res) {
+          submit.disabled = false;
+          if (!(res && res.ok)) { fill(warn, RR.message({ text: reasons[res && res.error] || 'Your protest could not be filed. Check the boxes and try again.', kind: 'error' })); return; }
+          fill(warn);
+          message = RR.message({ text: 'Your protest was filed. It stays private until the stewards rule on it.', kind: 'ok' });
+          pickedRound = r.n;
+          drawBody();
+        });
       }, function () {
         if (!missing().length) return true;
         flagged = true;
@@ -760,7 +756,7 @@
       return box;
     }
 
-    RR.headTool(RR.select('Season', D.seasons.map(function (s) { return [s.id, seasonLabel(s)]; }), function (v) {
+    if (D.seasons.length) RR.headTool(RR.select('Season', D.seasons.map(function (s) { return [s.id, seasonLabel(s)]; }), function (v) {
       season = seasonById(v); pickedRound = null; drawBody();
     }, season.id));
     document.querySelector('main').appendChild(holder);
@@ -954,7 +950,7 @@
     function p1(n) { return n.toFixed(1); }
 
     function drawOverview(rows, st) {
-      var season = sel === 'all' ? D.season : seasonById(sel);
+      var season = sel === 'all' ? firstSeason() : seasonById(sel);
       var myCls = classIn(season, d), table = seasonRows(season, myCls), place = table.map(function (r) { return r.d.id; }).indexOf(d.id) + 1;
       var lead = table[0], mineRow = table[place - 1], last = rows[0];
       var best = rows.filter(function (r) { return r.x.status === 'Finished'; }).sort(function (a, b) { return a.x.pos - b.x.pos; })[0];
