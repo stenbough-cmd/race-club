@@ -254,6 +254,8 @@
   }
   function weekendOf(r) { return r.weekend || S.weekend; }
   /* Races each night: 1 for a single-race season, 2 or 3 for a multi-race season. */
+  /* "Race 1" only when the night has more than one race; with a single race it is just "Race" (Matt 2026-12-05). */
+  function raceName(i) { return raceCount() > 1 ? 'Race ' + i : 'Race'; }
   function raceCount() { return S.format && S.format.multi ? Math.min(3, Math.max(2, Number(S.format.races) || 2)) : 1; }
   /* Change the number of races: races beyond the count get length 0 (not run); a race that is switched on gets Race 1's length. */
   function setRaceCount(n) {
@@ -679,7 +681,7 @@
         });
       }
       drawWeather();
-      box.appendChild(panel(def[1],
+      box.appendChild(panel(isRace ? raceName(Number(def[0].slice(4))) : def[1],
         RR.row(
           text('Length', s, 'len', { type: 'number', min: 0, after: changed, bad: isRace ? function () { return noRaceLength(w); } : null }),
           isRace ? pick('In', [['M', 'Minutes'], ['L', 'Laps']], s, 'unit', changed) : null,
@@ -790,7 +792,7 @@
       var L = layoutIndex[r.layoutId] || { track: 'Unknown track', layout: '', max: 0 }, times = el('p', 'rr-body');
       function showTimes() {
         var t = startTimes(r);
-        times.textContent = 'Server name: ' + serverName(r) + ' \u00B7 Qualifying starts ' + t.quali + ' \u00B7 Race 1 starts ' + t.race;
+        times.textContent = 'Server name: ' + serverName(r) + ' \u00B7 Qualifying starts ' + t.quali + ' \u00B7 ' + raceName(1) + ' starts ' + t.race;
       }
       showTimes();
       list.appendChild(panel('Round ' + roundNo(r) + ' \u00B7 ' + L.track + ' \u00B7 ' + L.layout,
@@ -983,7 +985,7 @@
         note('3. Start the server before the online time. It goes online by itself at that time.')),
       panel('Rounds', RR.table([
         { key: 'n', label: 'Round' }, { key: 'track', label: 'Track' }, { key: 'date', label: 'Date' }, { key: 'online', label: 'Server online' },
-        { key: 'race', label: 'Race 1 starts' }, { key: 'id', label: 'Round ID' }, { key: 'own', label: 'Weekend format' }
+        { key: 'race', label: raceName(1) + ' starts' }, { key: 'id', label: 'Round ID' }, { key: 'own', label: 'Weekend format' }
       ], rows, 'No rounds yet.')),
       sheetPanel()
     ));
