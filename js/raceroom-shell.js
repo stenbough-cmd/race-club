@@ -1342,8 +1342,12 @@
     var inModal = !!b.closest('.rr-modal-body');
     if (!inModal && !b.closest('.rr-content')) return;
     lastPress = { label: pressLabel(b), where: rowText(b), modal: inModal, at: Date.now(), view: inModal ? null : b.closest('[data-rr-view]') };
+    /* Its place among the buttons of its tab or popup, for when the page redraws and the button now has another name (End season becomes Reopen season). */
+    var scope0 = inModal ? b.closest('.rr-modal-body') : (lastPress.view || document.querySelector('.rr-content'));
+    lastPress.idx = scope0 ? pressButtons(scope0).indexOf(b) : -1;
     if (!lastPress.label) lastPress = null;
   }, true);
+  function pressButtons(scope) { return Array.prototype.filter.call(scope.querySelectorAll('button, a.rr-btn'), function (x) { return !x.closest('.rr-notice'); }); }
   var PLACE_IN = '.rr-stack, .rr-panel, .rr-card, .rr-modal-body, .rr-content, [data-rr-view]';
   /* The row to put the message beside: climb until the parent is a plain content box. A table row stays a table row. */
   function pressRow(b) {
@@ -1357,8 +1361,12 @@
     /* Only the part of the page the button was in: its popup, or its tab (a button of the same name on another tab is not it). */
     var scope = press.modal ? (document.querySelector('.rr-modal-body') || null) : (press.view && press.view.isConnected ? press.view : document.querySelector('.rr-content'));
     if (!scope) return null;
-    var all = Array.prototype.filter.call(scope.querySelectorAll('button, a.rr-btn'), function (x) { return !x.closest('.rr-notice') && pressLabel(x) === press.label; });
-    if (!all.length) return null;
+    var all = pressButtons(scope).filter(function (x) { return pressLabel(x) === press.label; });
+    if (!all.length) {
+      /* The button was renamed or is gone: use the button now standing in its place, so the message stays where the person was looking. */
+      var every = pressButtons(scope);
+      return press.idx >= 0 && every.length ? every[Math.min(press.idx, every.length - 1)] : null;
+    }
     var same = all.filter(function (x) { return rowText(x) === press.where; });
     return (same[0] || all[0]);
   }
