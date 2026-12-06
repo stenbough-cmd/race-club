@@ -122,7 +122,7 @@
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
     if (busy) refresh.disabled = true;
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Protests'),
-      el('p', 'rr-body', 'Drivers file a protest on the Protest page with the race password, until 12 hours after the round’s scheduled start. Nothing in the game is changed by a ruling; points are taken off the season total.'));
+      RR.inline(el('p', 'rr-body'), 'Drivers file a protest on the [Protest page](protest.html) with the race password, until 12 hours after the round’s scheduled start. Nothing in the game is changed by a ruling; points are taken off the season total.', true));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are saved in the Sheet yet.'));

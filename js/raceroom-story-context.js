@@ -282,7 +282,7 @@
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
     if (busy) refresh.disabled = true;
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Story writer'),
-      el('p', 'rr-body', 'Every AI story is managed here: add notes and photos, write, retry or rewrite, and edit a written story (change its text, withdraw or delete it). Posts you write yourself are on the News tab. A race story is written when you press Write story, once the round’s results are live and you have added your own context. The preview is written when you press Write story, after you have added your own context. The recap can be written once the season has ended.'));
+      RR.inline(el('p', 'rr-body'), 'Every AI story is managed here: add notes and photos, write, retry or rewrite, and edit a written story (change its text, withdraw or delete it). Posts you write yourself are on the [News tab](news-editor.html#posts). A race story is written when you press Write story, once the round’s results are live and you have added your own context. The preview is written when you press Write story, after you have added your own context. The recap can be written once the season has ended.', true));
     if (failed) box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error'));
     else if (data === null) box.appendChild(RR.notice('Reading the Sheet...', 'info'));
     else if (!data.seasons.length) box.appendChild(RR.empty('No seasons are created yet. Create one from the [Season Wizard](season-wizard.html).'));

@@ -114,7 +114,7 @@
       return { cells: { cls: c.className, who: RR.cell(c.name), pts: String(c.points), wins: String(c.wins), second: c.runnerUp ? RR.cell(c.runnerUp) : '-', gap: c.runnerUp ? '+' + c.margin : '-' } };
     }), 'No class has a result yet.'));
     box.appendChild(RR.row(RR.kv('Season recap story', storyLine(data.story)),
-      RR.kv('Where to change it', data.story && data.story.status === 'published' ? 'News Editor' : '-')));
+      RR.kv('Where to change it', data.story && data.story.status === 'published' ? RR.inline(el('span'), '[News Editor](news-editor.html#context)', true) : '-')));
     box.appendChild(RR.row.apply(null, endButtons(s)));
     return box;
   }

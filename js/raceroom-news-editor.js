@@ -409,7 +409,7 @@
     if (busy) refresh.disabled = true;
     var newPost = RR.button('New post', function () { openItem(null); });
     var box = add(el('div', 'rr-panel rr-stack'), RR.heading('News'),
-      el('p', 'rr-body', 'The posts you write yourself, signed Matt Stenzel. The race stories, season previews and recaps are on the Story writer tab. Nothing is ever erased: a delete only hides a post, and every edit keeps the earlier text out of sight.'));
+      RR.inline(el('p', 'rr-body'), 'The posts you write yourself, signed Matt Stenzel. The race stories, season previews and recaps are on the [Story writer tab](news-editor.html#context). Nothing is ever erased: a delete only hides a post, and every edit keeps the earlier text out of sight.', true));
     noticeHost = el('div');
     box.appendChild(noticeHost);
     if (message) noticeHost.appendChild(RR.message(message));

@@ -30,7 +30,7 @@
     if (e === 'name-needed') return 'Every extra channel needs a name.';
     if (e === 'name-taken') return 'Two channels are called ' + (res.which || 'the same') + '. Give each a different name.';
     if (e === 'too-many') return 'There is a limit of ' + (data ? data.maxChannels : 10) + ' extra channels.';
-    if (e === 'no-webhook') return 'That channel has no webhook address yet. Add it on the Channels tab.';
+    if (e === 'no-webhook') return 'That channel has no webhook address yet. Add it on the [Channels tab](discord.html#channels).';
     if (e === 'nothing') return 'There is nothing to post for that choice, and the reason could not be found.';
     if (e === 'pick-one') return 'Choose which one to post first.';
     if (e === 'no-round') return 'That round is not in the Sheet any more. Press Refresh and choose again.';
@@ -43,10 +43,10 @@
     if (e === 'no-password') return (res.season || 'That season') + ' has no race password saved. Set one with Change password in the [Season Wizard](season-wizard.html) (or tick No password), then post again.';
     if (e === 'build-failed') return 'The post could not be built' + (res.detail ? ' (' + res.detail + ')' : '') + '. It was written to the AdminLog tab.';
     if (e === 'no-rulings') return 'No ruling is waiting: every penalty ruling is already on Discord.';
-    if (e === 'discord') return 'Discord did not accept the post. Check the webhook address on the Channels tab, and look at the Activity tab for what Discord answered.';
+    if (e === 'discord') return 'Discord did not accept the post. Check the webhook address on the [Channels tab](discord.html#channels), and look at the [Activity tab](discord.html#activity) for what Discord answered.';
     if (e === 'not-failed') return 'That row is not a failed post any more.';
     if (e === 'no-row') return 'That row is gone. Press Refresh.';
-    if (e === 'no-payload') return 'That post was too big to keep, so it cannot be sent again. Post it again from the Post tab.';
+    if (e === 'no-payload') return 'That post was too big to keep, so it cannot be sent again. Post it again from the [Post tab](discord.html#post).';
     if (e === 'text-needed') return 'Write a message first.';
     if (e === 'bad-link') return 'The link must be a page of this site (for example news.html) or a full https address.';
     if (e === 'bad-image') return 'The picture address must start with https://.';
@@ -85,7 +85,7 @@
   /* Shared by the tabs: opening line, a notice, and the page state. */
   function shell(view, title, text, tab) {
     view.textContent = '';
-    var box = add(el('div', 'rr-panel rr-stack'), RR.heading(title), el('p', 'rr-body', text));
+    var box = add(el('div', 'rr-panel rr-stack'), RR.heading(title), RR.inline(el('p', 'rr-body'), text, true));
     view.appendChild(box);
     if (failed) { box.appendChild(RR.notice('Could not reach the Sheet. Try again.', 'error')); return null; }
     if (data === null) { box.appendChild(RR.notice('Reading the Sheet...', 'info')); return null; }
@@ -121,7 +121,7 @@
 
   function drawAuto() {
     var box = shell(views.auto, 'Automatic posts',
-      'A switch turns one kind of automatic post on or off, and the Sent to column says which channel gets it. To use an extra channel, add it on the Channels tab, then choose it here. A post you send yourself from the Post tab always goes out, even when its switch is off. Nothing is saved until you press Save settings.');
+      'A switch turns one kind of automatic post on or off, and the Sent to column says which channel gets it. To use an extra channel, add it on the [Channels tab](discord.html#channels), then choose it here. A post you send yourself from the [Post tab](discord.html#post) always goes out, even when its switch is off. Nothing is saved until you press Save settings.');
     if (!box) return;
     box.appendChild(RR.checkbox('Pause every automatic post to members (admin alerts keep working)', function (v) { draft.paused = v; }, draft.paused));
     var rows = data.types.filter(function (t) { return t.group !== 'manual'; });
@@ -166,11 +166,11 @@
 
   /* One line under a channel: the kinds of post that go to it right now (from the settings being edited). */
   function receivesText(c) {
-    if (!c.id) return 'Save settings first, then choose this channel in the Sent to column on the Automation tab.';
+    if (!c.id) return 'Save settings first, then choose this channel in the Sent to column on the [Automation tab](discord.html#automation).';
     var list = data.types.filter(function (t) { return draft.routes[t.key] && draft.routes[t.key].channel === c.id; }).map(function (t) {
       return t.label + (t.group !== 'manual' && !draft.routes[t.key].on ? ' (off)' : '');
     });
-    return list.length ? 'Gets: ' + list.join(', ') + '.' : 'Nothing is sent here yet. Choose this channel in the Sent to column on the Automation tab.';
+    return list.length ? 'Gets: ' + list.join(', ') + '.' : 'Nothing is sent here yet. Choose this channel in the Sent to column on the [Automation tab](discord.html#automation).';
   }
 
   function drawChan() {
@@ -178,7 +178,7 @@
       'Each channel is a Discord channel with a webhook address. Announcements is for members and Alerts is for you only; add more if you want, for example one for results. ' + HOOK_HELP +
       ' Treat the addresses like passwords: anyone who has one can post in that channel.');
     if (!box) return;
-    draft.channels.forEach(function (c) { box.appendChild(channelRow(c)); box.appendChild(el('p', 'rr-body', receivesText(c))); });
+    draft.channels.forEach(function (c) { box.appendChild(channelRow(c)); box.appendChild(RR.inline(el('p', 'rr-body'), receivesText(c), true)); });
     var extras = draft.channels.filter(function (c) { return !c.builtin; }).length;
     var addBtn = RR.button('Add channel', function () {
       draft.channels.push({ id: '', name: '', webhook: '', builtin: false });
@@ -195,7 +195,7 @@
   var POST_GROUPS = [
     { title: 'News and Stories', posts: [
       { kind: 'story', label: 'A story', type: 'story', from: 'stories', desc: 'A race story, season preview or season recap, with a link to read it.' },
-      { kind: 'news', label: 'A news post', type: 'news', from: 'posts', desc: 'A post written on the News Editor, with a link to the News page.' }
+      { kind: 'news', label: 'A news post', type: 'news', from: 'posts', desc: 'A post written on the [News Editor](news-editor.html), with a link to the News page.' }
     ] },
     { title: 'Race, Event and Season Announcements', posts: [
       { kind: 'season', label: 'A season is set up', type: 'season', from: 'seasons', desc: 'The season is created: its classes, cars and calendar.' },
@@ -241,7 +241,7 @@
 
   function drawPost() {
     var box = shell(views.post, 'Post by hand',
-      'Find the post in its group, choose which one, and press Announce. These go out even when their automatic switch is off, to the channel set on the Automation tab. A post cannot be taken back from here: delete it in Discord. The race reminders and the Password updated post include the current race password, hidden until a member clicks it.');
+      'Find the post in its group, choose which one, and press Announce. These go out even when their automatic switch is off, to the channel set on the [Automation tab](discord.html#automation). A post cannot be taken back from here: delete it in Discord. The race reminders and the Password updated post include the current race password, hidden until a member clicks it.');
     if (!box) return;
     note(box, 'post');
     POST_GROUPS.forEach(function (g) {
@@ -253,7 +253,7 @@
     var cbox = add(el('div', 'rr-panel rr-stack'), RR.heading('Custom message'),
       el('p', 'rr-body', 'Write your own message. With only a message it posts as plain text. Add a title, a link or a picture and it posts as a card like the other posts. Mentions such as @everyone do not ping anyone.'));
     var withHook = channelOptions(true);
-    if (!withHook.length) cbox.appendChild(RR.notice('No channel has a webhook address yet. Add one on the Channels tab.', 'important'));
+    if (!withHook.length) cbox.appendChild(RR.notice('No channel has a webhook address yet. Add one on the [Channels tab](discord.html#channels).', 'important'));
     else {
       if (!withHook.some(function (o) { return o[0] === custom.channel; })) custom.channel = withHook[0][0];
       cbox.appendChild(RR.row(RR.select('Channel', withHook, function (v) { custom.channel = v; }, custom.channel)));
