@@ -64,7 +64,6 @@
       var p = currentPage();
       var items = p === 1 ? posts.slice(0, FIRST) : posts.slice(FIRST + (p - 2) * REST, FIRST + (p - 1) * REST);
       main.textContent = '';
-      if (!posts.length) { main.appendChild(RR.empty('No posts yet.')); return; }
       var grid = el('div', 'rr-news-grid ' + (p === 1 && !portraitQuery.matches ? 'rr-news-first' : 'rr-news-rest'));
       items.forEach(function (n, i) {
         var big = p === 1 && i === 0 && !portraitQuery.matches;   /* only the large card on the first page keeps the one-sentence synopsis */
@@ -80,6 +79,9 @@
           openStory(posts, posts.indexOf(n));
         });
       });
+      /* Spots with no story get an empty outlined container, so the block always looks full. */
+      var slots = p === 1 ? FIRST : REST;
+      for (var e = items.length; e < slots; e++) grid.appendChild(el('div', 'rr-news-empty'));
       main.appendChild(add(el('div', 'rr-news'), grid,
         RR.pager(pages, p, function (n) { location.hash = n === 1 ? '' : 'page-' + n; })));
       RR.scrollTop();

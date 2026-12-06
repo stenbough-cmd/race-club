@@ -610,6 +610,7 @@ button, select { font-family: inherit; }
   grid-template-rows: repeat(2, minmax(170px, 1fr));
 }
 .rr-news-grid .rr-promo { min-height: 0; }
+.rr-news-empty { border: 1px solid var(--rr-line); min-height: 0; }   /* a spot with no story yet: thin outline, no fill, no text */
 .rr-news-first { grid-template-columns: 2fr 1fr; }
 .rr-news-first > :first-child { grid-row: span 2; }
 .rr-news-rest { grid-template-columns: repeat(3, minmax(0, 1fr)); }
