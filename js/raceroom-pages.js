@@ -29,6 +29,7 @@
   }
   /* The red tag on a story's tile and in its popup: the league's own posts are Race Club News, every written race story, preview and recap is a Season Story. */
   function storyTag(n) { return n.kind === 'story' ? 'Season story' : 'Race Club news'; }
+  function storyTagKind(n) { return n.kind === 'story' ? '' : 'news'; }
   /* A story with no banner picture of its own (a post written by the admin) takes the picture the editor's Hero image button put on the first line of
      the text: it becomes the story's banner and its tile picture, and is taken out of the text. */
   function heroFromBody(n) {
@@ -68,7 +69,7 @@
       items.forEach(function (n, i) {
         var big = p === 1 && i === 0 && !portraitQuery.matches;   /* only the large card on the first page keeps the one-sentence synopsis */
         grid.appendChild(RR.promo({
-          feature: big, tag: storyTag(n), meta: n.date, title: n.title, desc: big ? n.desc : '',
+          feature: big, tag: storyTag(n), tagKind: storyTagKind(n), art: true, meta: n.date, title: n.title, desc: big ? n.desc : '',
           photo: n.photos && n.photos[0] && n.photos[0].src ? n.photos[0].src : '',
           href: 'story.html?id=' + encodeURIComponent(n.id)
         }));
@@ -96,9 +97,8 @@
     /* The first photo is the banner: the same picture as the story's tile on the News page, with the title over it. The other photos sit inside the story. */
     var allPhotos = (n.photos || []).filter(function (ph) { return ph && ph.src; });
     var hero = allPhotos[0] || null, photos = allPhotos.slice(1);
-    var banner = el('div', 'rr-story-hero' + (hero ? ' rr-has-photo' : ''));
-    if (hero) banner.style.backgroundImage = 'url("' + hero.src + '")';
-    add(banner, add(el('div', 'rr-article-meta'), RR.tag(storyTag(n)), el('span', 'rr-label', n.date),
+    var banner = RR.backdrop(el('div', 'rr-story-hero'), hero ? hero.src : '');
+    add(banner, add(el('div', 'rr-article-meta'), RR.tag(storyTag(n), false, storyTagKind(n)), el('span', 'rr-label', n.date),
       n.byline ? el('span', 'rr-label', 'By ' + n.byline) : null), el('h2', 'rr-story-title', n.title));
     /* A written story: "## Heading" lines are subheadings, **name** is bold, and each photo is placed inside the paragraph number
        photo.at (0 is the first paragraph) with the text wrapping around it. Older posts are plain paragraphs. */

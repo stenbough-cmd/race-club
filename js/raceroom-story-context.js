@@ -176,10 +176,9 @@
      The hero is the picture that opens the story: the one ticked, else the track picture when used, else the first upload. */
   function pictureState(r) {
     var ups = [0, 1, 2].filter(function (i) { return r.photos && r.photos[i] && r.photos[i].src; });
-    var track = ups.length >= 3 ? false : (panel.choice.track === undefined ? ups.length === 0 : !!panel.choice.track);
-    var used = ups.map(function (i) { return String(i + 1); }).concat(track ? ['track'] : []);
-    var hero = used.indexOf(panel.choice.hero) >= 0 ? panel.choice.hero : (track ? 'track' : (used[0] || ''));
-    return { ups: ups, track: track, hero: hero, full: ups.length >= 3 };
+    var used = ups.map(function (i) { return String(i + 1); });
+    var hero = used.indexOf(panel.choice.hero) >= 0 ? panel.choice.hero : (used[0] || '');
+    return { ups: ups, hero: hero };
   }
   function pictureChoices(r) {
     var ps = pictureState(r), box = el('div', 'rr-stack');
@@ -187,15 +186,10 @@
     ps.ups.forEach(function (i) {
       rows.push(RR.row(el('span', 'rr-body', 'Photo ' + (i + 1)), RR.checkbox('Hero (opens the story)', function (on) { panel.choice.hero = on ? String(i + 1) : ''; draw(); }, ps.hero === String(i + 1))));
     });
-    var trackBox = RR.checkbox('Use a track photo', function (on) { panel.choice.track = on; if (!on && panel.choice.hero === 'track') panel.choice.hero = ''; draw(); }, ps.track);
-    if (ps.full) trackBox.querySelector('input').disabled = true;
-    rows.push(RR.row(trackBox, ps.track ? RR.checkbox('Hero (opens the story)', function (on) { panel.choice.hero = on ? 'track' : ''; draw(); }, ps.hero === 'track') : null));
     rows.forEach(function (x) { box.appendChild(x); });
-    box.appendChild(el('p', 'rr-body', ps.full ? 'Three of your photos are used, which is the most a story has, so there is no room for a track photo.' :
-      (ps.ups.length || panel.choice.track !== undefined ? 'The story uses the pictures ticked here. The writer only decides where each one sits among the paragraphs.' : 'Nothing is chosen yet, so the story opens with a picture of the track.')));
+    box.appendChild(el('p', 'rr-body', ps.ups.length ? 'The story uses the pictures you added. The writer only decides where each one sits among the paragraphs.' : 'No pictures added yet. Without one, the story opens with the dark Race Club panel.'));
     box.appendChild(RR.row(RR.confirmButton('Save picture choices', 'Confirm: save these picture choices', function () {
       var send = { roundId: r.id, hero: panel.choice.hero };
-      if (panel.choice.track !== undefined) send.track = panel.choice.track;
       RR.api('savePhotoChoice', send).then(function (res) {
         if (res && res.ok) { message = { text: picNote(res, 'Picture choices saved.'), kind: 'ok' }; load(); } else panelFail(res);
       });
@@ -230,7 +224,7 @@
       });
     })));
     box.appendChild(el('h3', 'rr-card-title', 'Photos'));
-    box.appendChild(el('p', 'rr-body', 'Up to 3 photos with a caption each. You decide which pictures are used and which one opens the story; the writer only places them among the paragraphs from their captions. If you choose nothing, the story uses a picture of the track.'));
+    box.appendChild(el('p', 'rr-body', 'Up to 3 photos with a caption each. You decide which pictures are used and which one opens the story; the writer only places them among the paragraphs from their captions. If you add none, the story opens with the dark Race Club panel.'));
     for (var i = 0; i < 3; i++) box.appendChild(photoSlot(r, i));
     box.appendChild(pictureChoices(r));
     box.appendChild(RR.row(RR.button('Close', function () { if (modal) modal.close(); })));
@@ -260,7 +254,7 @@
       });
     })));
     box.appendChild(el('h3', 'rr-card-title', 'Photos'));
-    box.appendChild(el('p', 'rr-body', 'Up to 3 photos with a caption each, for example ' + (fin ? 'the champions or the best moments of the season' : 'the cars racing') + '. Photo 1 is the hero that opens the ' + word + ' and is the picture on its News tile. Track pictures fill any empty places.'));
+    box.appendChild(el('p', 'rr-body', 'Up to 3 photos with a caption each, for example ' + (fin ? 'the champions or the best moments of the season' : 'the cars racing') + '. Photo 1 is the hero that opens the ' + word + ' and is the picture on its News tile. ' + (fin ? 'No track pictures are added.' : 'Track pictures fill any empty places.') + ''));
     var holder = { photos: (fin ? s.recapPhotos : s.previewPhotos) || [] };
     for (var i = 0; i < 3; i++) box.appendChild(photoSlot(holder, i, { action: 'saveSeasonContext', ids: { seasonId: s.seasonId, kind: panel.kind } }));
     box.appendChild(RR.row(RR.button('Close', function () { if (modal) modal.close(); })));

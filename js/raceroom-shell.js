@@ -709,7 +709,15 @@
     });
     return box;
   };
-  RR.tag = function (text, outline) { return el('span', outline ? 'rr-tag-outline' : 'rr-tag', text); };
+  RR.tag = function (text, outline, kind) { return el('span', outline ? 'rr-tag-outline' : 'rr-tag' + (kind === 'news' ? ' rr-tag-news' : ''), text); };   /* kind 'news': the gray tag of a Race Club News post, so it is told apart from the red Season story tag */
+  /* A picture as the background of a tile or banner. No picture, or one that does not load: the dark Race Club panel (rr-art-dark), never an empty box. */
+  RR.backdrop = function (node, src) {
+    function art() { node.style.backgroundImage = ''; node.classList.add('rr-has-photo', 'rr-art-dark'); }
+    if (!src) { art(); return node; }
+    node.classList.add('rr-has-photo'); node.style.backgroundImage = 'url("' + src + '")';
+    var probe = new Image(); probe.onerror = art; probe.src = src;
+    return node;
+  };
   /* Written text, drawn without HTML: **bold**, *italic*, __underline__ and [text](mailto:name@example.com) inside a line.
      Used by the news stories and by the News Editor preview. */
   RR.inline = function (node, text) {
@@ -927,11 +935,11 @@
     var soon = !o.href;
     var a = el(soon ? 'div' : 'a', 'rr-promo' + (soon ? ' rr-promo-soon' : ' rr-block-link') + (o.feature ? ' rr-promo-feature' : '') + (o.tech ? ' rr-promo-tech' : ''));   /* o.tech: a light panel drawn with CSS shapes, no picture */
     if (!soon) a.href = o.href;
-    if (o.photo) { a.classList.add('rr-has-photo'); a.style.backgroundImage = 'url("' + o.photo + '")'; }
+    if (o.photo || o.art) RR.backdrop(a, o.photo || '');   /* o.art: a tile that should always have a picture; with none it gets the dark panel */
     /* The eyebrow, title and description are one block, so the title always sits right above the description;
        the button is beside the block at the bottom. A tile with a button and a tile without one are then spaced the same. */
     /* A red tag (or the NOT YET tag) sits just above the title, with the date beside it when there is one. */
-    var tags = soon || o.tag ? add(el('div', 'rr-promo-tags'), soon ? RR.tag('Not yet', true) : RR.tag(o.tag), o.meta ? el('span', 'rr-label', o.meta) : null) : null;
+    var tags = soon || o.tag ? add(el('div', 'rr-promo-tags'), soon ? RR.tag('Not yet', true) : RR.tag(o.tag, false, o.tagKind), o.meta ? el('span', 'rr-label', o.meta) : null) : null;
     var text = add(el('div', 'rr-promo-text'), o.icon ? add(el('div', 'rr-promo-icon'), RR.icon(o.icon)) : null, o.eyebrow ? el('div', 'rr-label rr-red', o.eyebrow) : null, tags, !tags && o.meta ? el('div', 'rr-label', o.meta) : null,
       el('h3', 'rr-tile-title', o.title), el('p', 'rr-body', o.desc || ''));
     a.appendChild(add(el('div', 'rr-promo-foot'), text, soon ? null : el('span', 'rr-btn', o.button || 'Read')));

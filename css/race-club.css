@@ -737,6 +737,7 @@ button, select { font-family: inherit; }
   white-space: nowrap;
 }
 .rr-tag { background: var(--rr-red); color: var(--rr-on-red); }
+.rr-tag-news { background: #000; border-color: rgba(255, 255, 255, 0.55); color: var(--rr-photo-text); }   /* Race Club News: black, so it is told apart from the red Season story tag */
 .rr-tag-outline { border-color: var(--rr-text); }
 
 /* ---------- Change indicator ---------- */
@@ -947,6 +948,22 @@ a.rr-btn { text-decoration: none; }
 .rr-tool .rr-body { max-width: 28ch; font-size: 13px; }
 .rr-tool:hover, .rr-tool:focus-visible { background: var(--rr-hover); border-color: var(--rr-hover); color: var(--rr-text); }
 @media (orientation: portrait) { .rr-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rr-tool { min-height: 160px; } }
+
+/* ---------- A post with no picture (rr-art-dark) ----------
+   The home tile panel turned around: near black, with gray slanted bands, a fine white hatch in the upper right corner and two nested squares
+   turned on their corner in the upper left. Used on a News tile or story banner that has no picture, or whose picture did not load. */
+.rr-art-dark {
+  background-color: #111214;
+  isolation: isolate; overflow: hidden;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px 9px),
+    linear-gradient(65deg, transparent 0 56%, rgba(150, 156, 163, 0.16) 56% 64%, transparent 64% 70%, rgba(255, 255, 255, 0.10) 70% 74%, transparent 74% 80%, rgba(150, 156, 163, 0.16) 80% 82%, transparent 82%);
+  background-size: 55% 60%, 100% 100%; background-position: right top, 0 0; background-repeat: no-repeat;
+}
+.rr-art-dark::after {
+  content: ""; position: absolute; left: -60px; top: -80px; width: 170px; height: 170px; z-index: -1; pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.22); outline: 1px solid rgba(255, 255, 255, 0.22); outline-offset: -28px; transform: rotate(45deg);
+}
 
 /* ---------- Empty state ---------- */
 .rr-empty { padding: 16px; background: var(--rr-panel); color: var(--rr-muted); }
