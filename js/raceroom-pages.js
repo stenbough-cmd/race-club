@@ -576,8 +576,7 @@
         if (names.length) kv.appendChild(RR.kv(names.length > 1 ? 'Champions' : 'Champion', names.join(', ')));
       }
       kv.appendChild(RR.kv('Protests', 'Open for 12 hours after each race'));
-      return seasonPanel(season.name, RR.label(sub.join(' \u00B7 ')), kv,
-        add(el('div', 'rr-form-row'), RR.linkButton('Help and rules', 'help.html', 'help'), RR.linkButton('File a protest', 'protest.html', 'protest')));
+      return seasonPanel(season.name, RR.label(sub.join(' \u00B7 ')), kv);
     }
     function drawSeason() {
       var setup = season.setup, node = RR.view('season');
