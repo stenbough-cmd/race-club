@@ -1345,6 +1345,7 @@
     /* Its place among the buttons of its tab or popup, for when the page redraws and the button now has another name (End season becomes Reopen season). */
     var scope0 = inModal ? b.closest('.rr-modal-body') : (lastPress.view || document.querySelector('.rr-content'));
     lastPress.idx = scope0 ? pressButtons(scope0).indexOf(b) : -1;
+    var pr0 = pressRow(b); lastPress.rtag = pr0.tagName; lastPress.pcls = pr0.parentNode ? pr0.parentNode.className : '';
     if (!lastPress.label) lastPress = null;
   }, true);
   function pressButtons(scope) { return Array.prototype.filter.call(scope.querySelectorAll('button, a.rr-btn'), function (x) { return !x.closest('.rr-notice'); }); }
@@ -1365,7 +1366,9 @@
     if (!all.length) {
       /* The button was renamed or is gone: use the button now standing in its place, so the message stays where the person was looking. */
       var every = pressButtons(scope);
-      return press.idx >= 0 && every.length ? every[Math.min(press.idx, every.length - 1)] : null;
+      var cand = press.idx >= 0 && every.length ? every[Math.min(press.idx, every.length - 1)] : null, cr = cand ? pressRow(cand) : null;
+      /* Only a button in the same kind of place (a table row, or a button row of the same box): after a panel closes, a button somewhere else is not it. */
+      return cr && cr.tagName === press.rtag && cr.parentNode && cr.parentNode.className === press.pcls ? cand : null;
     }
     var same = all.filter(function (x) { return rowText(x) === press.where; });
     return (same[0] || all[0]);
