@@ -2,8 +2,6 @@
    End season: fixes one champion per class from the official standings, sets the season to Finished and writes the season recap story
    (about a minute). It will not end a season while a round waits for your decision or a protest is open. A season with rounds not raced yet is
    ended only after you confirm that. Reopen season undoes it (champions cleared, the recap story withdrawn).
-   Clear test data empties the results, protests, penalties, stories, news posts, seasons and rounds so the first real season starts clean.
-   It needs the word CLEAR typed first and keeps the admins, the drivers' own settings and the website options.
    Read when the tab opens and after a change made here (never on a timer). Built only from the shared builders in raceroom-shell.js (RR.*). */
 (function () {
   'use strict';
@@ -11,7 +9,7 @@
   var el = RR.el, add = RR.add;
   var view = RR.view('season');
 
-  var data = null, busy = false, failed = false, seasonId = '', message = null, word = '', drvWord = '', writing = false;
+  var data = null, busy = false, failed = false, seasonId = '', message = null, writing = false;
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function problem(res) {
@@ -24,7 +22,6 @@
     if (e === 'rounds-left') return 'Some rounds were not raced. Use the button again to end the season anyway.';
     if (e === 'already-ended') return 'This season is already ended.';
     if (e === 'not-ended') return 'This season is not ended.';
-    if (e === 'word') return 'Type the word CLEAR first.';
     return 'Could not do that. Try again.';
   }
   function publishNote(res) {
@@ -122,48 +119,6 @@
     return box;
   }
 
-  function clearPanel() {
-    var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Clear test data'),
-      el('p', 'rr-body', 'Empties the results, laps, posted files, protests, penalties, stories, news posts, seasons and rounds, so the first real season starts clean. Kept: the admins, the log, the drivers’ own settings (Hide details, blacklist) and the website options. This cannot be undone.'));
-    var go = RR.button('Clear test data', null, true);
-    function unlocked() { return String(word).trim() === (data && data.clearWord || 'CLEAR'); }
-    /* The button stays greyed out and cannot be pressed until the word is typed. */
-    function lock() { go.disabled = !unlocked(); }
-    box.appendChild(RR.input({ label: 'Type CLEAR to unlock the button', value: word, onChange: function (v) { word = v; lock(); } }));
-    RR.arm(go, '', 'Confirm: empty all test data now', function () {
-      RR.api('clearTestData', { word: word }).then(function (res) {
-        if (res && res.ok) { word = ''; seasonId = ''; done('Test data cleared.', res); } else fail(res);
-      });
-    }, function () {
-      if (!unlocked()) { fail({ error: 'word' }); return false; }
-      return true;
-    });
-    lock();
-    box.appendChild(RR.row(go));
-    return box;
-  }
-
-  /* Clear drivers: the Drivers tab only. Kept apart from Clear test data so a clear after real drivers have joined never removes them by accident. */
-  function driversPanel() {
-    var box = add(el('div', 'rr-panel rr-stack'), RR.heading('Clear drivers'),
-      el('p', 'rr-body', 'Removes drivers from the Drivers tab, so the test drivers disappear from the website. Results are not touched. A driver who is banned or has Hide details on is kept. A driver is added again when a confirmed results file brings them in. Use it before the first real season, and not once real drivers have joined.'));
-    var go = RR.button('Clear drivers', null, true);
-    function unlocked() { return String(drvWord).trim() === (data && data.clearWord || 'CLEAR'); }
-    function lock() { go.disabled = !unlocked(); }
-    box.appendChild(RR.input({ label: 'Type CLEAR to unlock the button', value: drvWord, onChange: function (v) { drvWord = v; lock(); } }));
-    RR.arm(go, '', 'Confirm: remove the drivers now', function () {
-      RR.api('clearDrivers', { word: drvWord }).then(function (res) {
-        if (res && res.ok) { drvWord = ''; done('Drivers cleared (' + res.cleared + ' removed' + (res.kept ? ', ' + res.kept + ' kept because they are banned or hidden' : '') + ').', res); } else fail(res);
-      });
-    }, function () {
-      if (!unlocked()) { fail({ error: 'word' }); return false; }
-      return true;
-    });
-    lock();
-    box.appendChild(RR.row(go));
-    return box;
-  }
-
   function draw() {
     view.textContent = '';
     var refresh = RR.button(busy ? 'Reading...' : 'Refresh', load);
@@ -181,7 +136,6 @@
       if (data.season) box.appendChild(seasonPanel());
     }
     view.appendChild(box);
-    if (data !== null || failed) { view.appendChild(clearPanel()); view.appendChild(driversPanel()); }
   }
 
   draw();

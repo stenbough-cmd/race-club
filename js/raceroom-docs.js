@@ -126,8 +126,7 @@
   add(RR.view('season'), stack(
     panel('Before the season', [
       list([
-        "Results, Season tab: press Clear test data once, before Season 1. You type the word CLEAR. It empties results, protests, penalties, stories, posts, seasons and rounds. It keeps the admins, the drivers' own settings and the site options.",
-        "Clear drivers (same tab, its own button, also needs CLEAR) removes the drivers from the Drivers tab so test drivers leave the website. A banned driver, or one with Hide details on, is kept. Use it before Season 1 only.",
+        "Starting over (Google Sheet, Race Club menu, Danger, Erase All Data): type DELETE EVERYTHING to empty every tab except Admins (seasons, rounds, results, laps, drivers and their blacklist, protests, penalties, stories, posts, logs). The website's data is emptied right after. The website itself has no wipe button.",
         "Member Management: tick Blacklist for any driver who is banned. The ticks are written into the Bans list of every server file at export.",
         "Season Wizard: fill in the seven steps. A red exclamation on a step means something is missing. Create season saves it as the running season, with its race password (private). A season cannot be created while another is running, and a created season is never changed: delete it (only before it has results) and create it again. The Season Preview story is NOT written automatically: open News Editor, Story writer, add context, then press Write story.",
         "Export season (.zip) makes one server file per round, named round-NN-ID-track.json. Load each file in the RaceRoom server tool. The server name ends with the 7-digit Round ID, and the results address in the tool is the relay address."
@@ -174,7 +173,7 @@
         ['Announce.gs', "Everything posted to the members' Discord channel: the poster's name (RC_ANN.NAME, one line to change), the detailed posts for results, stories, news, a season set up or ended, the next race, and the test posts."],
         ['Stewarding.gs', "Protests, penalties, car and class flags, and the email when a protest form locks."],
         ['News.gs', "The News Editor: your posts, and editing, withdrawing and deleting stories."],
-        ['EndSeason.gs', "End season, Reopen season, Clear test data, Clear drivers."]
+        ['EndSeason.gs', "End season and Reopen season."]
       ])
     ]),
     panel('Sheet tabs', [
