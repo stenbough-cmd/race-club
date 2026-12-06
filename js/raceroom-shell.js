@@ -1158,14 +1158,29 @@
         li.setAttribute('data-rr-focus', i === focus ? 'true' : 'false');
       });
     }
+    /* A dropdown inside a table sits in a box that scrolls sideways, which would cut its list off. There the list is placed on the screen itself
+       (under the button, or above it when there is no room below) and closes when the page scrolls or the window changes size. */
+    var shut = null;
+    function placeFloating() {
+      if (!box.closest('.rr-table-wrap')) return;
+      var r = btn.getBoundingClientRect(), room = window.innerHeight - r.bottom, tall = Math.min(280, list.scrollHeight + 10);
+      list.style.position = 'fixed'; list.style.left = r.left + 'px'; list.style.minWidth = r.width + 'px'; list.style.maxHeight = '280px';
+      if (room < tall && r.top > room) { list.style.top = 'auto'; list.style.bottom = (window.innerHeight - r.top) + 'px'; }
+      else { list.style.bottom = 'auto'; list.style.top = r.bottom + 'px'; }
+      shut = function (e) { if (e && e.type === 'scroll' && e.target === list) return; open(false); };   /* scrolling inside the list itself keeps it open */
+      window.addEventListener('scroll', shut, true); window.addEventListener('resize', shut);
+    }
+    function unfloat() { if (shut) { window.removeEventListener('scroll', shut, true); window.removeEventListener('resize', shut); shut = null; } }
     function open(on) {
       if (on && openSelect && openSelect.box !== box) openSelect.close();
       list.hidden = !on;
+      if (!on) unfloat();
       btn.setAttribute('aria-expanded', on ? 'true' : 'false');
       focus = picked;
       mark();
       if (on) {
         openSelect = { box: box, close: function () { open(false); } };
+        placeFloating();
         var chosen = list.children[picked];
         if (chosen) list.scrollTop = chosen.offsetTop - 60;
       } else if (openSelect && openSelect.box === box) openSelect = null;
