@@ -116,12 +116,12 @@
       "Open [File a protest](protest.html) and choose the round. If the round is still inside its protest window, the form is on that page. If the season has a race password, you need it from the race reminder in Discord, so only league members can protest.",
       "Choose the race, the driver, the lap and a reason, then describe what happened. If you caused the contact yourself, tick Self report. You can file up to 6 protests for one round.",
       "A protest must be filed within 12 hours of the scheduled start of the round.",
-      "The league admin rules on every protest. They can dismiss it or give a penalty.",
+      "The league admin rules on every protest. They can dismiss it or give a penalty. All steward decisions are final.",
       "Protests are private until the stewards rule on them. Only a protest that ends in a penalty is shown, and it names only the driver who got the penalty, the infraction, the steward\u2019s comment and the points. Dismissed protests are never shown, and nobody who filed a protest is ever named.",
       "Filing a false or misleading protest, including one filed in another driver\u2019s name, is against Race Club\u2019s rules and the spirit of fair competition."
     ]),
     panel('Good to know', [
-      "A ruling never changes the race result itself. It is added on top, and it can be reversed.",
+      "A ruling never changes the race result itself. It is added on top.",
       "The league can ban a driver from its servers.",
       "A driver can ask to be left out of the news stories by name by emailing the admin. The link is on the [About page](about.html). The story then calls them the driver of their car."
     ])
